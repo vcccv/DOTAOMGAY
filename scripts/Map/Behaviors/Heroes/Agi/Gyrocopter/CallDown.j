@@ -30,7 +30,7 @@ scope CallDown
         elseif stage == 4 then
             set enumGroup = AllocationGroup(440)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(enumGroup, x, y, 600, Condition(function DHX))
+            call GroupEnumUnitsInArea(enumGroup, x, y, 600, Condition(function FilterLivingEnemyNonStructureNonWard))
             loop
                 set first = FirstOfGroup(enumGroup)
                 exitwhen first == null
@@ -45,7 +45,7 @@ scope CallDown
         elseif stage == 6 then
             set enumGroup = AllocationGroup(441)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(enumGroup, x, y, 600, Condition(function DHX))
+            call GroupEnumUnitsInArea(enumGroup, x, y, 600, Condition(function FilterLivingEnemyNonStructureNonWard))
             loop
                 set first = FirstOfGroup(enumGroup)
                 exitwhen first == null

@@ -30,7 +30,7 @@ scope ShadowWalk
                 call FlushChildHashtable(HY, h)
                 call DestroyTrigger(t)
                 if (LoadInteger(HY, GetHandleId(attacker), HY_KEY_BONUS_DAMAGE_LOCK) == 1) == false then
-                    call EPX(attacker, HY_KEY_BONUS_DAMAGE_LOCK, .5)
+                    call StartTimedUnitFlag(attacker, HY_KEY_BONUS_DAMAGE_LOCK, .5)
                     if IsUnitType(target, UNIT_TYPE_STRUCTURE) == false and IsUnitEnemy(target, GetOwningPlayer(attacker)) then
                         call UnitDamageTargetEx(attacker, target, 2, 30 * level)
                         call CommonTextTag(I2S(R2I(30 * level)), 1, attacker, .027, 216, 0, 0, 216)
@@ -172,7 +172,7 @@ scope ShadowWalk
         local unit caster = GetTriggerUnit()
         local integer level = GetUnitAbilityLevel(caster, GetSpellAbilityId())
 
-        call EPX(caster, HY_KEY_FADE_LOCK, 1.25 - 0.25 * level - 0.01)
+        call StartTimedUnitFlag(caster, HY_KEY_FADE_LOCK, 1.25 - 0.25 * level - 0.01)
         call TriggerRegisterTimerEvent(t, 10 + 5 * level, false)
         call TriggerRegisterAnyUnitEvent(t, EVENT_PLAYER_UNIT_ATTACKED)
         call TriggerRegisterUnitEvent(t, caster, EVENT_UNIT_SPELL_CAST)

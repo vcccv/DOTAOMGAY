@@ -125,7 +125,7 @@ scope Pounce
             call UnitRemoveAbility(caster, 'A1J6')
             call KillTreeByCircle(GetUnitX(caster), GetUnitY(caster), 100)
             if target != null and IsUnitMagicImmune(target) == false then
-                call EPX(target, 4408, 5)
+                call StartTimedUnitFlag(target, 4408, 5)
                 call AttachLeash(caster, target, level)
             endif
             call FlushChildHashtable(HY, h)

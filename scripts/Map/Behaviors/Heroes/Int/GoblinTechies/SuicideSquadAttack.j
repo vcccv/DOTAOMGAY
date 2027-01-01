@@ -81,7 +81,7 @@ scope SuicideSquadAttack
 
         // 共享 HY 键 'suic'（自杀死亡判定）与 'A06B'（自爆击杀经验判定）
         call SaveBoolean(HY, GetHandleId(caster), 'suic', true)
-        call EPX(caster, 'A06B', 0.1)
+        call StartTimedUnitFlag(caster, 'A06B', 0.1)
 
         set owner = null
         set g = null

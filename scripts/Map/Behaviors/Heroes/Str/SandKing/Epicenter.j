@@ -47,7 +47,7 @@ scope Epicenter
         set TempUnit = caster
         set enumCaster = caster
         set enumSlowDummy = slowDummies[GetPlayerId(GetOwningPlayer(caster))]
-        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function OnEnumPulse)
         call DeallocateGroup(g)
         call BNX(.03, false, x, y, 150 + 100 * pulseIndex, 150 + 100 * pulseIndex, 72, .03, 512)

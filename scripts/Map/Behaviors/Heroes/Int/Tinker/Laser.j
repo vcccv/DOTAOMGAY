@@ -5,7 +5,7 @@ scope Laser
     endglobals
 
     private function ScepterBounceFilter takes nothing returns boolean
-        return DPX() and IsHeroUnitId(GetUnitTypeId(GetFilterUnit())) and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit)) and not IsUnitWard(GetFilterUnit()) and LoadInteger(HY, GetHandleId(GetFilterUnit()), HY_KEY_SCEPTER_BOUNCED) != 1
+        return FilterNonMagicImmuneLivingEnemy() and IsHeroUnitId(GetUnitTypeId(GetFilterUnit())) and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit)) and not IsUnitWard(GetFilterUnit()) and LoadInteger(HY, GetHandleId(GetFilterUnit()), HY_KEY_SCEPTER_BOUNCED) != 1
     endfunction
 
     private function ScepterBounce takes unit caster, unit originTarget returns nothing
@@ -25,7 +25,7 @@ scope Laser
             call TriggerRegisterUnitEvent(UnitEventMainTrig, dummy, EVENT_UNIT_SPELL_EFFECT)
             call IssueTargetOrderById(dummy, 852585, nextTarget)
             set dummy = null
-            call EPX(nextTarget, HY_KEY_SCEPTER_BOUNCED, .5)
+            call StartTimedUnitFlag(nextTarget, HY_KEY_SCEPTER_BOUNCED, .5)
             set current = nextTarget
             call GroupRemoveUnit(g, nextTarget)
         endloop
@@ -50,7 +50,7 @@ scope Laser
             call UnitAddAbilityToTimed(target, 'A3Q0', 1, 2.5 + level * .5, 'B02P')
             call UnitDamageTargetEx(caster, target, 3, level * 80)
             if GetSpellAbilityId() == 'A33G' then
-                call EPX(target, HY_KEY_SCEPTER_BOUNCED, .5)
+                call StartTimedUnitFlag(target, HY_KEY_SCEPTER_BOUNCED, .5)
                 call ScepterBounce(caster, target)
             endif
         endif

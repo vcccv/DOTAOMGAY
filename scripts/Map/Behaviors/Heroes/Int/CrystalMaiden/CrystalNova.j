@@ -8,7 +8,7 @@ scope CrystalNova
         local group g = AllocationGroup(156)
         local unit target
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, x, y, 400, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, x, y, 400, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         loop
             set target = FirstOfGroup(g)
         exitwhen target == null

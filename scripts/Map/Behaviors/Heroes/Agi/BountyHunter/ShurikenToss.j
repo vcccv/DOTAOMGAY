@@ -86,7 +86,7 @@ scope ShurikenToss
         local unit target = LoadUnitHandle(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 1)
         local integer level = LoadInteger(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 0)
 
-        call T4V(reflector)
+        call PlayLotusReflectEffect(reflector)
         if UnitHasSpellShield(target) == false then
             call LaunchMissileDummyById(reflector, target, 'h02K', "ShurikenTossOnMissileHit", 1000, true, true)
             call SaveInteger(ObjectHashTable, GetHandleId(reflector), SHURIKEN_TOSS_ABILITY_ID, level - 1)

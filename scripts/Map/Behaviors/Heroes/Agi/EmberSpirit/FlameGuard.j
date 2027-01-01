@@ -37,7 +37,7 @@ scope FlameGuard
             set s_caster = caster
             set s_level = level
             set enumGroup = AllocationGroup(464)
-            call GroupEnumUnitsInArea(enumGroup, GetUnitX(caster), GetUnitY(caster), 400, Condition(function DJX))
+            call GroupEnumUnitsInArea(enumGroup, GetUnitX(caster), GetUnitY(caster), 400, Condition(function FilterLivingEnemyNotMagicImmune))
             call ForGroup(enumGroup, function OnEnumTarget)
             call DeallocateGroup(enumGroup)
         endif

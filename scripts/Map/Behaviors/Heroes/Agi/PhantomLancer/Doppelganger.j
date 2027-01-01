@@ -63,14 +63,14 @@ scope Doppelganger
                         if IsUnitAlly(iter, LocalPlayer) or IsPlayerObserverEx(LocalPlayer) then
                             set fxPath = "Abilities\\Spells\\Items\\AIda\\AIdaTarget.mdl"
                         endif
-                        call ARX(fxPath, iter, "head", 8)
+                        call AttachEffectUntilDeathOrTimeout(fxPath, iter, "head", 8)
                     endif
                     if GetUnitAbilityLevel(iter, 'B46G') > 0 then
                         set fxPath = ""
                         if IsUnitAlly(iter, LocalPlayer) or IsPlayerObserverEx(LocalPlayer) then
                             set fxPath = "war3mapImported\\PLPower.mdx"
                         endif
-                        call ARX(fxPath, iter, "overhead", 8)
+                        call AttachEffectUntilDeathOrTimeout(fxPath, iter, "overhead", 8)
                     endif
                 else
                     call GroupAddUnit(g, iter)

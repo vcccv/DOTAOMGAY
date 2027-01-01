@@ -114,7 +114,7 @@ scope WhirlingAxes
                 set x = GetUnitX(axe)
                 set y = GetUnitY(axe)
                 set TempUnit = caster
-                call GroupEnumUnitsInArea(enumGroup, x, y, 125, Condition(function DJX))
+                call GroupEnumUnitsInArea(enumGroup, x, y, 125, Condition(function FilterLivingEnemyNotMagicImmune))
                 call ForGroup(enumGroup, function OnEnumRangedTarget)
                 call GroupClear(enumGroup)
             endif
@@ -247,10 +247,10 @@ scope WhirlingAxes
         set s_dummy = dummy
         set s_hitGroup = hitGroup
         set s_level = level
-        call GroupEnumUnitsInArea(enumGroup, GetUnitX(axe1), GetUnitY(axe1), 125, Condition(function DHX))
+        call GroupEnumUnitsInArea(enumGroup, GetUnitX(axe1), GetUnitY(axe1), 125, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(enumGroup, function OnEnumMeleeTarget)
         set TempUnit = caster
-        call GroupEnumUnitsInArea(enumGroup, GetUnitX(axe2), GetUnitY(axe2), 125, Condition(function DHX))
+        call GroupEnumUnitsInArea(enumGroup, GetUnitX(axe2), GetUnitY(axe2), 125, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(enumGroup, function OnEnumMeleeTarget)
         call DeallocateGroup(enumGroup)
         if GetTriggerEvalCount(trig) > 100 then

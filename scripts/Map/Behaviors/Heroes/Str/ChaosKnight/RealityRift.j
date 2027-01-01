@@ -54,7 +54,7 @@ scope RealityRift
             set destX = sx + (dist - 25) * Cos(angle * bj_DEGTORAD)
             set destY = sy + (dist - 25) * Sin(angle * bj_DEGTORAD)
             // 共享跨技能短暂无视碰撞标记
-            call EPX(target, 4405, 1)
+            call StartTimedUnitFlag(target, 4405, 1)
             call SetUnitX(target, destX)
             call SetUnitY(target, destY)
             call SetUnitFacing(target, angle)

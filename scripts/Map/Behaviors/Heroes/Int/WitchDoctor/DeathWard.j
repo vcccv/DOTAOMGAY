@@ -34,7 +34,7 @@ scope DeathWard
 
     private function OnSummonWard takes nothing returns boolean
         if GetUnitTypeId(GetSummonedUnit()) == 'o000' or GetUnitTypeId(GetSummonedUnit()) == 'o001' or GetUnitTypeId(GetSummonedUnit()) == 'o00A' or GetUnitTypeId(GetSummonedUnit()) == 'o00X' then
-            call EPX(GetSummoningUnit(), 4265, 8)
+            call StartTimedUnitFlag(GetSummoningUnit(), 4265, 8)
         endif
         return false
     endfunction

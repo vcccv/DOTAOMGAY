@@ -69,7 +69,7 @@ scope OverwhelmingOdds
 
         call DestroyEffect(AddSpecialEffect("war3mapImported\\OverwhelmingOdds.mdx", tx, ty))
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, tx, ty, 330, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, tx, ty, 330, Condition(function FilterLivingEnemyNonStructureNonWard))
         set creepCount = 0
         set heroCount = 0
         set castLevel = level

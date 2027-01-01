@@ -94,7 +94,7 @@ scope Snowball
         if GetDistanceBetween(x, y, tx, ty) < stepDist * 2 or tick == 150 then
             call KillTreeByCircle(x, y, 200)
             set g = AllocationGroup(452)
-            call GroupEnumUnitsInArea(g, x, y, radius, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, radius, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function DamageTargetEnum)
             call DeallocateGroup(g)
             set g = null
@@ -119,7 +119,7 @@ scope Snowball
             if ModuloInteger(tick, 5) == 0 then
                 call KillTreeByCircle(x, y, 200)
                 set g = AllocationGroup(453)
-                call GroupEnumUnitsInArea(g, x, y, radius, Condition(function DHX))
+                call GroupEnumUnitsInArea(g, x, y, radius, Condition(function FilterLivingEnemyNonStructureNonWard))
                 call ForGroup(g, function DamageTargetEnum)
                 call DeallocateGroup(g)
                 set g = null
@@ -211,7 +211,7 @@ scope Snowball
     function SnowballOnEchoShellReflect takes nothing returns nothing
         local unit reflectedCaster = LoadUnitHandle(OtherHashTable2, 'A3E9', 0)
 
-        call T4V(reflectedCaster)
+        call PlayLotusReflectEffect(reflectedCaster)
         call Launch(reflectedCaster, reflectedCaster, LoadInteger(OtherHashTable2, 'A3E9', 0))
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
         set reflectedCaster = null

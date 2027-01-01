@@ -59,7 +59,7 @@ scope TimeLapse
             call AddSpecialEffect("Abilities\\Spells\\NightElf\\Blink\\BlinkTarget.mdl", GetUnitX(target), GetUnitY(target))
             call SetUnitX(target, x)
             call SetUnitY(target, y)
-            call EPX(target, 'AFRZ', .03)
+            call StartTimedUnitFlag(target, 'AFRZ', .03)
             call SetWidgetLife(target, hp)
             call SetUnitState(target, UNIT_STATE_MANA, mp)
             if IsUnitType(target, UNIT_TYPE_SUMMONED) == false then

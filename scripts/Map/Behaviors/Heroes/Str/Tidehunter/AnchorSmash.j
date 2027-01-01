@@ -23,7 +23,7 @@ scope AnchorSmash
         endif
 
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 500, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 500, Condition(function FilterLivingEnemyNonStructureNonWard))
         loop
             set first = FirstOfGroup(g)
             exitwhen first == null

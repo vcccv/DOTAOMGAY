@@ -105,7 +105,7 @@ scope IceVortex
 
         set VortexLevel = LoadInteger(HY, h, HY_KEY_LEVEL)
         set TempUnit = caster
-        call GroupEnumUnitsInArea(curGroup, x, y, RADIUS, Condition(function DHX))
+        call GroupEnumUnitsInArea(curGroup, x, y, RADIUS, Condition(function FilterLivingEnemyNonStructureNonWard))
         call GroupRemoveGroup(curGroup, prevGroup)
         call ForGroup(prevGroup, function RemoveIceVortexDebuffEnum)
         call ForGroup(curGroup, function ApplyIceVortexDebuffEnum)

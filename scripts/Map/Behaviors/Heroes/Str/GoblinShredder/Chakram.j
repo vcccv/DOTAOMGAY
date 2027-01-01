@@ -161,7 +161,7 @@ scope Chakram
             set enumLevel = LoadInteger(HY, h, HY_KEY_LEVEL)
             set enumHitGroup = hitGroup
             set g = AllocationGroup(477)
-            call GroupEnumUnitsInArea(g, x, y, 200, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, 200, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnPassDamageEnum)
             call DeallocateGroup(g)
 
@@ -181,7 +181,7 @@ scope Chakram
                 set enumCaster = caster
                 set enumLevel = LoadInteger(HY, h, HY_KEY_LEVEL)
                 set g = AllocationGroup(478)
-                call GroupEnumUnitsInArea(g, x, y, 200, Condition(function DHX))
+                call GroupEnumUnitsInArea(g, x, y, 200, Condition(function FilterLivingEnemyNonStructureNonWard))
                 call ForGroup(g, function OnStayDamageEnum)
                 call DeallocateGroup(g)
 
@@ -212,7 +212,7 @@ scope Chakram
             set enumLevel = LoadInteger(HY, h, HY_KEY_LEVEL)
             set enumHitGroup = hitGroup
             set g = AllocationGroup(479)
-            call GroupEnumUnitsInArea(g, x, y, 200, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, 200, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnPassDamageEnum)
             call DeallocateGroup(g)
 

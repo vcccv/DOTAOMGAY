@@ -42,7 +42,7 @@ scope DarkPact
             call GBX(caster)
             set enumGroup = AllocationGroup(427)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(enumGroup, x, y, 325, Condition(function DHX))
+            call GroupEnumUnitsInArea(enumGroup, x, y, 325, Condition(function FilterLivingEnemyNonStructureNonWard))
             loop
                 set first = FirstOfGroup(enumGroup)
                 exitwhen first == null

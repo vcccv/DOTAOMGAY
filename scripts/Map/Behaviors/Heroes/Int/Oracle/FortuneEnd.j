@@ -76,7 +76,7 @@ scope FortuneEnd
             start_group_enum(tx, ty, area)
             if IsUnitInRangeXY(first, tx, ty, area) and IsAliveNotStrucNotWard(first) then
                 if IsUnitEnemy(first, GetOwningPlayer(caster)) then
-                    call ARX("war3mapImported\\FortunesEndTarget.mdx", first, "origin", 3)
+                    call AttachEffectUntilDeathOrTimeout("war3mapImported\\FortunesEndTarget.mdx", first, "origin", 3)
                     if not IsUnitMagicImmune(first) then
                         call UnitDispelBuffs(first, true)
                         call UnitRemoveAbility(first, 'A2T4')
@@ -85,7 +85,7 @@ scope FortuneEnd
                     endif
                 elseif isAlly then
                     call UnitDispelBuffs(first, false)
-                    call ARX("war3mapImported\\FortunesEndTarget.mdx", first, "origin", 3)
+                    call AttachEffectUntilDeathOrTimeout("war3mapImported\\FortunesEndTarget.mdx", first, "origin", 3)
                 endif
             endif
             end_group_enum()

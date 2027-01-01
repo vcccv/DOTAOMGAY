@@ -151,7 +151,7 @@ scope Marksmanship
                 if GetUnitAbilityLevel(attacker, 'A3TZ') == 1 then
                     call StartUnitAbilityCooldownAbsolute(attacker, 'A3TZ')
                 endif
-                call EPX(attacker, 'bash', 2.3)
+                call StartTimedUnitFlag(attacker, 'bash', 2.3)
                 call TGA(attacker, target, 4)
             endif
         endif

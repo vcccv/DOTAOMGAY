@@ -30,7 +30,7 @@ scope StormHammer
             call ExecuteFunc("StormHammerOnReflect")
         endif
         set TempUnit = PlayerHeroes[GetPlayerId(casterPlayer)]
-        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 255, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 255, Condition(function FilterLivingEnemyNotMagicImmune))
         call GroupAddUnit(g, target)
         set enumDummy = dummyCaster
         set Temp__ArrayUnit[0] = target
@@ -140,7 +140,7 @@ scope StormHammer
     endfunction
 
     function StormHammerOnReflect takes nothing returns nothing
-        call T4V(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
+        call PlayLotusReflectEffect(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
         call Launch(LoadUnitHandle(OtherHashTable2, 'A3E9', 0), LoadUnitHandle(OtherHashTable2, 'A3E9', 1), LoadInteger(OtherHashTable2, 'A3E9', 0))
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
     endfunction

@@ -32,7 +32,7 @@ scope ColdSnap
                 call DisableTrigger(trig)
                 call ApplyFreezeProc(caster, target, level)
                 call EnableTrigger(trig)
-                call EFX(trig, 4263, .6)
+                call StartTimedTriggerFlag(trig, 4263, .6)
             endif
         else
             call DestroyEffect(LoadEffectHandle(HY, h, HY_KEY_FX))

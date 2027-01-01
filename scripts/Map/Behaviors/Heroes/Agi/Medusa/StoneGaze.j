@@ -140,7 +140,7 @@ scope StoneGaze
     endfunction
 
     private function IsValidGazeTarget takes nothing returns boolean
-        return DHX() and IsFacingCaster(TempUnit, GetFilterUnit())
+        return FilterLivingEnemyNonStructureNonWard() and IsFacingCaster(TempUnit, GetFilterUnit())
     endfunction
 
     private function OnStoneGazeTick takes nothing returns boolean

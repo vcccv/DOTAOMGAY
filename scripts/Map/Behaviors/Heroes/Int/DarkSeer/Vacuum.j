@@ -99,7 +99,7 @@ scope Vacuum
         set TempUnit = GetTriggerUnit()
         call PlaySoundAtPosition(snd_DivineShieldDeath, x, y)
         call DestroyEffect(AddSpecialEffect("war3mapImported\\Star Aura.mdx", x, y))
-        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         set enumCenterX = x
         set enumCenterY = y
         set enumLevel = level

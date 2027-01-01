@@ -81,7 +81,7 @@ scope RemoteMines
         call SaveUnitHandle(OtherHashTable2, 'A0AM', 0, mine)
         call SavePlayerHandle(OtherHashTable2, 'A0AM', 1, GetOwningPlayer(mine))
         call GroupEnumUnitsInArea(g, x, y, 425, Condition(function RemoteMineDamageTargetFilter))
-        call ABX("Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl", x, y, 5)
+        call CreateTimedPointEffect("Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl", x, y, 5)
         call CreateFogModifierTimedForPlayer(GetOwningPlayer(mine), 3, x, y, 500)
         call SaveReal(OtherHashTable2, 'A0AM', 0, damage)
         set X4 = isSilent == false

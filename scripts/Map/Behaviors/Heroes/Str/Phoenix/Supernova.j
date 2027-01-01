@@ -22,7 +22,7 @@ scope Supernova
         local unit caster = enumCaster
         local unit target = GetEnumUnit()
         call UnitDamageTargetEx(caster, target, 1, 40 + 20 * enumLevel)
-        call ARX("Doodads\\Cinematic\\FireTrapUp\\FireTrapUp.mdl", target, "origin", 1)
+        call AttachEffectUntilDeathOrTimeout("Doodads\\Cinematic\\FireTrapUp\\FireTrapUp.mdl", target, "origin", 1)
         set caster = null
         set target = null
     endfunction
@@ -41,7 +41,7 @@ scope Supernova
             set enumCaster = caster
             set enumLevel = level
             set g = AllocationGroup(434)
-            call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 1000, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 1000, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnBurnEnumApply)
             call DeallocateGroup(g)
             set g = null
@@ -178,13 +178,13 @@ scope Supernova
                         call ClearSelection()
                         call SelectUnit(ally, true)
                     endif
-                    call EPX(ally, 'AFRZ', .03)
+                    call StartTimedUnitFlag(ally, 'AFRZ', .03)
                     call SetWidgetLife(ally, GetUnitState(ally, UNIT_STATE_MAX_LIFE))
                     call SetUnitState(ally, UNIT_STATE_MANA, GetUnitState(ally, UNIT_STATE_MAX_MANA))
                 endif
                 call ShowUnit(fxDummy, false)
                 call ShowUnit(visionDummy, false)
-                call EPX(caster, 'AFRZ', .03)
+                call StartTimedUnitFlag(caster, 'AFRZ', .03)
                 call SetWidgetLife(caster, GetUnitState(caster, UNIT_STATE_MAX_LIFE))
                 call SetUnitState(caster, UNIT_STATE_MANA, GetUnitState(caster, UNIT_STATE_MAX_MANA))
                 set dummy = CreateUnit(GetOwningPlayer(caster), 'e00E', GetUnitX(caster), GetUnitY(caster), 0)

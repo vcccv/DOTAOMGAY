@@ -16,13 +16,13 @@ scope FireWall
             set g = AllocationGroup(159)
             set TempUnit = u
             set damageValue =(level * 15+ 10.)/ 2.
-            call GroupEnumUnitsInArea(g, GetUnitX(u), GetUnitY(u), 175, Condition(function DJX))
+            call GroupEnumUnitsInArea(g, GetUnitX(u), GetUnitY(u), 175, Condition(function FilterLivingEnemyNotMagicImmune))
             loop
                 set u2 = FirstOfGroup(g)
             exitwhen u2 == null
                 call GroupRemoveUnit(g, u2)
                 if LoadInteger(HY, GetHandleId(u2),'frwl') != 1 then
-                    call EPX(u2,'frwl', .49)
+                    call StartTimedUnitFlag(u2,'frwl', .49)
                     call UnitAddAbilityToTimed(u2,'A452', 1, 1,'B452')
                     call UnitDamageTargetEx(u, u2, 1, damageValue)
                 endif

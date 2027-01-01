@@ -89,10 +89,10 @@ scope NaturalOrder
         endif
         set TempUnit = owner
         set enumAuraLevel = GetUnitAbilityLevel(owner, 'A1CD')
-        call GroupEnumUnitsInArea(curGroup, x, y, 325, Condition(function DHX))
+        call GroupEnumUnitsInArea(curGroup, x, y, 325, Condition(function FilterLivingEnemyNonStructureNonWard))
         if spirit != null then
             set spiritGroup = AllocationGroup(269)
-            call GroupEnumUnitsInArea(spiritGroup, GetWidgetX(spirit), GetWidgetY(spirit), 325, Condition(function DHX))
+            call GroupEnumUnitsInArea(spiritGroup, GetWidgetX(spirit), GetWidgetY(spirit), 325, Condition(function FilterLivingEnemyNonStructureNonWard))
             call GroupAddGroup(spiritGroup, curGroup)
             call DeallocateGroup(spiritGroup)
             set spiritGroup = null

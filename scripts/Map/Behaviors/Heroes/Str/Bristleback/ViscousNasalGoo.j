@@ -99,7 +99,7 @@ scope ViscousNasalGoo
         local group g = AllocationGroup(138)
         local unit candidate
         set TempUnit = GetTriggerUnit()
-        call GroupEnumUnitsInArea(g, GetUnitX(TempUnit), GetUnitY(TempUnit), 700, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, GetUnitX(TempUnit), GetUnitY(TempUnit), 700, Condition(function FilterLivingEnemyNotMagicImmune))
         loop
             set candidate = FirstOfGroup(g)
         exitwhen candidate == null

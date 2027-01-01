@@ -15,7 +15,7 @@ scope SplitEarth
         if IssuePointOrderByIdLoc(dummy, 852224, targetLoc) == false then
             call IssuePointOrderByIdLoc(dummy, 852232, targetLoc)
         endif
-        call ABX("Abilities\\Spells\\Orc\\EarthQuake\\EarthQuakeTarget.mdl", GetLocationX(targetLoc), GetLocationY(targetLoc), 2)
+        call CreateTimedPointEffect("Abilities\\Spells\\Orc\\EarthQuake\\EarthQuakeTarget.mdl", GetLocationX(targetLoc), GetLocationY(targetLoc), 2)
         call TerrainDeformationRippleBJ(0.3, false, targetLoc, 0, 300, 100, 0.4, 20)
         call RemoveLocation(targetLoc)
 

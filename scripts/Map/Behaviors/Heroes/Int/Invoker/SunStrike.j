@@ -26,7 +26,7 @@ scope SunStrike
         local integer count
         set TempUnit = caster
         call CreateFogModifierTimedForPlayer(GetOwningPlayer(caster), 4, x, y, 400)
-        call GroupEnumUnitsInArea(g, x, y, 200, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, x, y, 200, Condition(function FilterLivingEnemyNonStructureNonWard))
         set count = CountUnitsInGroup(g)
         if count > 0 then
             set TempReal1 = damage / count

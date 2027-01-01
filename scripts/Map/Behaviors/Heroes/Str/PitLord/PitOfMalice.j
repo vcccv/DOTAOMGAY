@@ -43,7 +43,7 @@ scope PitOfMalice
         set TempUnit = caster
         set enumCaster = caster
         set enumHitGroup = hitGroup
-        call GroupEnumUnitsInArea(g, x, y, 275, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, x, y, 275, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function OnPitEnumApply)
         call DeallocateGroup(g)
         if GetTriggerEvalCount(trig) > 7 * 10 then

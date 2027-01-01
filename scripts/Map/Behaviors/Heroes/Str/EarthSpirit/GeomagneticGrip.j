@@ -172,7 +172,7 @@ scope GeomagneticGrip
             set enumGroupRef = hitGroup
             set enumCaster   = caster
             set enumLevel    = GetUnitAbilityLevel(caster, GEOMAGNETIC_GRIP_ABILITY_ID)
-            call GroupEnumUnitsInArea(enumGroup, nextX, nextY, 180, Condition(function DJX))
+            call GroupEnumUnitsInArea(enumGroup, nextX, nextY, 180, Condition(function FilterLivingEnemyNotMagicImmune))
             call ForGroup(enumGroup, function OnEnumGripCollide)
             call DeallocateGroup(enumGroup)
             set enumGroup = null

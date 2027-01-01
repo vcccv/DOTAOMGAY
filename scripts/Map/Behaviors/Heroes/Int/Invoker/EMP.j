@@ -39,7 +39,7 @@ scope EMP
         local group g = AllocationGroup(336)
         local unit iter
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, GetUnitX(orbDummy), GetUnitY(orbDummy), 675, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, GetUnitX(orbDummy), GetUnitY(orbDummy), 675, Condition(function FilterLivingEnemyNonStructureNonWard))
         loop
             set iter = FirstOfGroup(g)
             exitwhen iter == null

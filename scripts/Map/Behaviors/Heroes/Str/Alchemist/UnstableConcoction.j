@@ -113,7 +113,7 @@ scope UnstableConcoction
         local integer level = LoadInteger(OtherHashTable2, 'A3E9', '0lvl')
 
         call LaunchProjectile(caster, target, chargeDur, level, true)
-        call T4V(caster)
+        call PlayLotusReflectEffect(caster)
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
 
         set caster = null

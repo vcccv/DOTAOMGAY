@@ -101,11 +101,11 @@ scope IceWall
             exitwhen i > 7
                 set x = sx + 80 * i * Cos((facing + 90) * bj_DEGTORAD)
                 set y = sy + 80 * i * Sin((facing + 90) * bj_DEGTORAD)
-                call GroupEnumUnitsInArea(g, x, y, 105, Condition(function DPX))
+                call GroupEnumUnitsInArea(g, x, y, 105, Condition(function FilterNonMagicImmuneLivingEnemy))
                 call ForGroup(g, function OnEnumApplySlow)
                 set x = sx + 80 * i * Cos((facing - 90) * bj_DEGTORAD)
                 set y = sy + 80 * i * Sin((facing - 90) * bj_DEGTORAD)
-                call GroupEnumUnitsInArea(g, x, y, 105, Condition(function DPX))
+                call GroupEnumUnitsInArea(g, x, y, 105, Condition(function FilterNonMagicImmuneLivingEnemy))
                 call ForGroup(g, function OnEnumApplySlow)
                 set i = i + 1
             endloop

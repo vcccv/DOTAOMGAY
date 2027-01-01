@@ -18,7 +18,7 @@ scope SlithereenCrush
         call SetUnitAbilityLevel(dummy, 'A0M9', level)
         call IssueImmediateOrderById(dummy, 852096)
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, x, y, 350, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, x, y, 350, Condition(function FilterLivingEnemyNonStructureNonWard))
         loop
             set iter = FirstOfGroup(g)
             exitwhen iter == null

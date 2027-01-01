@@ -44,7 +44,7 @@ scope SoulCatcher
         local real ampRatio
 
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, x, y, 450, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, x, y, 450, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         set target = LoadUnitHandle(HY, GetHandleId(caster), SHADOW_DEMON_HY_KEY_DISRUPTED_TARGET)
         if target != null then
             if IsUnitInRangeXY(target, x, y, 450) and IsUnitEnemy(target, GetOwningPlayer(caster)) then

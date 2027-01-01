@@ -22,7 +22,7 @@ scope FireShow
             set TempUnit = DESource
             set x = GetUnitX(DETarget) + 250* Cos(a * bj_DEGTORAD)
             set y = GetUnitY(DETarget) + 250* Sin(a * bj_DEGTORAD)
-            call GroupEnumUnitsInArea(g, x, y, 250, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, 250, Condition(function FilterLivingEnemyNonStructureNonWard))
             call GroupAddUnit(g, DETarget)
             if IsUnitType(DETarget, UNIT_TYPE_HERO) then
                 set damageValue = GetHeroStr(DETarget, true) + GetHeroAgi(DETarget, true) + GetHeroInt(DETarget, true) + GetHeroStr(DESource, true) + GetHeroAgi(DESource, true) + GetHeroInt(DESource, true)

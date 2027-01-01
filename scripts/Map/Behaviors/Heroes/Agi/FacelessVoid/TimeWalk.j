@@ -62,7 +62,7 @@ scope TimeWalk
         endif
         set TempUnit = caster
         set s_hitGroup = hitGroup
-        call GroupEnumUnitsInArea(enumGroup, x, y, 300, Condition(function DJX))
+        call GroupEnumUnitsInArea(enumGroup, x, y, 300, Condition(function FilterLivingEnemyNotMagicImmune))
         call ForGroup(enumGroup, function OnEnumTarget)
         call DeallocateGroup(enumGroup)
         call SaveReal(HY, h, HY_KEY_CUR_X, x * 1.)

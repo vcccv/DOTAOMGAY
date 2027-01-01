@@ -57,10 +57,10 @@ scope ReapersScythe
         call TriggerRegisterTimerEvent(t, 1., false)
         call TriggerAddCondition(t, Condition(function ReapersScytheOnExpire))
         // 共享 HY 键 4333（击杀归属）与 4418（神杖禁止买活）
-        call EPX(target, 4333, 1.5)
+        call StartTimedUnitFlag(target, 4333, 1.5)
         call SavePlayerHandle(HY, GetHandleId(target), 4333, GetOwningPlayer(caster))
         if scepterLevel > 0 then
-            call EPX(target, 4418, 1.51)
+            call StartTimedUnitFlag(target, 4418, 1.51)
         endif
 
         set t = null

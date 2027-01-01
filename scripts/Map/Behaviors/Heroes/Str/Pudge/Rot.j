@@ -27,7 +27,7 @@ scope Rot
         elseif IsUnitHidden(owner) == false then
             set g = AllocationGroup(379)
             set TempUnit = owner
-            call GroupEnumUnitsInArea(g, GetUnitX(owner), GetUnitY(owner), 275, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(owner), GetUnitY(owner), 275, Condition(function FilterLivingEnemyNonStructureNonWard))
             set damage = 7 * GetUnitAbilityLevel(owner, 'A06K')
             loop
                 set first = FirstOfGroup(g)

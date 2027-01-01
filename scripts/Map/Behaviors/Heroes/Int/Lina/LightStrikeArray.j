@@ -25,7 +25,7 @@ scope LightStrikeArray
         local real damage = 40 + 40 * level
 
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, tx, ty, 225, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, tx, ty, 225, Condition(function FilterLivingEnemyNotMagicImmune))
         loop
             set first = FirstOfGroup(g)
             exitwhen first == null

@@ -51,7 +51,7 @@ scope Tether
             set TempUnit = caster
             set x = x1 + dist * i / 8 * Cos(angle)
             set y = y1 + dist * i / 8 * Sin(angle)
-            call GroupEnumUnitsInArea(g, x, y, 100, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, 100, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function SlowEnemyEnum)
             call GroupClear(g)
             set i = i + 1

@@ -81,7 +81,7 @@ scope CurseOfTheSilent
         set TempUnit = GetTriggerUnit()
         call GroupEnumUnitsInArea(g, GetSpellTargetX(), GetSpellTargetY(), 350, Condition(function IsValidCurseTarget))
         call CurseOfTheSilentApplyToGroup(g, GetUnitAbilityLevel(TempUnit, CURSE_ABILITY_ID))
-        call ABX("war3mapImported\\CotS.mdx", GetSpellTargetX(), GetSpellTargetY(), 5)
+        call CreateTimedPointEffect("war3mapImported\\CotS.mdx", GetSpellTargetX(), GetSpellTargetY(), 5)
         call DeallocateGroup(g)
 
         set g = null

@@ -75,7 +75,7 @@ scope Shackleshot
         set TempUnit = missile
         set TempReal1 = Atan2(GetUnitY(target) - CasterStartY, GetUnitX(target) - CasterStartX)
         set MissileHitTargetUnit = target
-        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 600, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 600, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         call ForGroup(g, function FindBestUnitEnum)
         call DeallocateGroup(g)
 
@@ -222,7 +222,7 @@ scope Shackleshot
         local unit target = LoadUnitHandle(OtherHashTable2, 'A3E9', 1)
         local integer level = LoadInteger(OtherHashTable2, 'A3E9', 0)
 
-        call T4V(caster)
+        call PlayLotusReflectEffect(caster)
         call LaunchShackleshot(caster, target, level, true)
 
         set caster = null

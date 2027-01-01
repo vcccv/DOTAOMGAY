@@ -1662,8 +1662,8 @@ function GetHeroFootAttachPointName takes unit u returns string
 	return "foot"
 endfunction
 
-function T4V takes unit u returns nothing
-	call DestroyEffect(AddSpecialEffectTarget(GetAbilityEffectById('A3E9', EFFECT_TYPE_EFFECT, 0), u, GetAbilityEffectById('A3E9', EFFECT_TYPE_EFFECT, 1)))
+function PlayLotusReflectEffect takes unit target returns nothing
+	call DestroyEffect(AddSpecialEffectTarget(GetAbilityEffectById('A3E9', EFFECT_TYPE_EFFECT, 0), target, GetAbilityEffectById('A3E9', EFFECT_TYPE_EFFECT, 1)))
 endfunction
 function GetPlayerChacheKey takes integer i returns string
 	if i == 10 then
@@ -4243,23 +4243,25 @@ function EIX takes string s returns nothing
 	endif
 endfunction
 
-function EDX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	call SaveInteger(HY, GetHandleId(LoadTriggerHandle(HY, h, 35)), LoadInteger(HY, h, 33), 2)
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
+// 限时标记以触发器或单位为主体，HY 中 1 表示生效，2 表示已到期。
+// 每次调用独立计时。同一主体和键再次启动时，之前的计时仍会写回 2。
+function OnTimedTriggerFlagExpired takes nothing returns boolean
+	local trigger expiryTrigger = GetTriggeringTrigger()
+	local integer triggerId = GetHandleId(expiryTrigger)
+	call SaveInteger(HY, GetHandleId(LoadTriggerHandle(HY, triggerId, 35)), LoadInteger(HY, triggerId, 33), 2)
+	call FlushChildHashtable(HY, triggerId)
+	call DestroyTrigger(expiryTrigger)
+	set expiryTrigger = null
 	return false
 endfunction
-function EFX takes trigger t, integer EGX, real EHX returns nothing
-	local trigger t2 = CreateTrigger()
-	call TriggerAddCondition(t2, Condition(function EDX))
-	call TriggerRegisterTimerEvent(t2, EHX, false)
-	call SaveInteger(HY, GetHandleId(t), EGX, 1)
-	call SaveTriggerHandle(HY, GetHandleId(t2), 35, t)
-	call SaveInteger(HY, GetHandleId(t2), 33, EGX)
-	set t2 = null
+function StartTimedTriggerFlag takes trigger ownerTrigger, integer flagKey, real duration returns nothing
+	local trigger expiryTrigger = CreateTrigger()
+	call TriggerAddCondition(expiryTrigger, Condition(function OnTimedTriggerFlagExpired))
+	call TriggerRegisterTimerEvent(expiryTrigger, duration, false)
+	call SaveInteger(HY, GetHandleId(ownerTrigger), flagKey, 1)
+	call SaveTriggerHandle(HY, GetHandleId(expiryTrigger), 35, ownerTrigger)
+	call SaveInteger(HY, GetHandleId(expiryTrigger), 33, flagKey)
+	set expiryTrigger = null
 endfunction
 function GetHeroName takes unit u returns string
 	if u == null then
@@ -4281,23 +4283,24 @@ function GetHeroIconFilePath takes unit u returns string
 	return HerosIconFilePath[LoadInteger(HY, GetPlayerId(GetOwningPlayer(u)),'hHid')]
 endfunction
 
-function EMX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	call SaveInteger(HY, GetHandleId(LoadUnitHandle(HY, h, 14)), LoadInteger(HY, h, 33), 2)
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
+// 到期触发器用键 33 保存标记键，键 14 保存单位，键 35 保存所属触发器。
+function OnTimedUnitFlagExpired takes nothing returns boolean
+	local trigger expiryTrigger = GetTriggeringTrigger()
+	local integer triggerId = GetHandleId(expiryTrigger)
+	call SaveInteger(HY, GetHandleId(LoadUnitHandle(HY, triggerId, 14)), LoadInteger(HY, triggerId, 33), 2)
+	call FlushChildHashtable(HY, triggerId)
+	call DestroyTrigger(expiryTrigger)
+	set expiryTrigger = null
 	return false
 endfunction
-function EPX takes unit EQX, integer EGX, real EHX returns nothing
-	local trigger t = CreateTrigger()
-	call TriggerAddCondition(t, Condition(function EMX))
-	call TriggerRegisterTimerEvent(t, EHX, false)
-	call SaveInteger(HY, GetHandleId(EQX), EGX, 1)
-	call SaveUnitHandle(HY, GetHandleId(t), 14, EQX)
-	call SaveInteger(HY, GetHandleId(t), 33, EGX)
-	set t = null
+function StartTimedUnitFlag takes unit whichUnit, integer flagKey, real duration returns nothing
+	local trigger expiryTrigger = CreateTrigger()
+	call TriggerAddCondition(expiryTrigger, Condition(function OnTimedUnitFlagExpired))
+	call TriggerRegisterTimerEvent(expiryTrigger, duration, false)
+	call SaveInteger(HY, GetHandleId(whichUnit), flagKey, 1)
+	call SaveUnitHandle(HY, GetHandleId(expiryTrigger), 14, whichUnit)
+	call SaveInteger(HY, GetHandleId(expiryTrigger), 33, flagKey)
+	set expiryTrigger = null
 endfunction
 function ESX takes nothing returns nothing
 	local timer t = GetExpiredTimer()
@@ -5338,44 +5341,44 @@ function Y68 takes nothing returns nothing
 		call DisplayTimedTextToPlayer(GetEnumPlayer(), 0, 0, ZJ, HJ)
 	endif
 endfunction
-function AOX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	call DestroyEffect((LoadEffectHandle(HY, h, 32)))
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger((t))
-	set t = null
+function OnAttachedEffectEnd takes nothing returns boolean
+	local trigger cleanupTrigger = GetTriggeringTrigger()
+	local integer triggerId = GetHandleId(cleanupTrigger)
+	call DestroyEffect((LoadEffectHandle(HY, triggerId, 32)))
+	call FlushChildHashtable(HY, triggerId)
+	call DestroyTrigger((cleanupTrigger))
+	set cleanupTrigger = null
 	return false
 endfunction
-function ARX takes string AIX, unit whichUnit, string AAX, real EHX returns nothing
-	local effect fx = AddSpecialEffectTarget(AIX, whichUnit, AAX)
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	call SaveEffectHandle(HY, h, 32,(fx))
-	call TriggerRegisterDeathEvent(t, whichUnit)
-	call TriggerRegisterTimerEvent(t, EHX, false)
-	call TriggerAddCondition(t, Condition(function AOX))
+function AttachEffectUntilDeathOrTimeout takes string modelName, unit target, string attachPointName, real duration returns nothing
+	local effect fx = AddSpecialEffectTarget(modelName, target, attachPointName)
+	local trigger cleanupTrigger = CreateTrigger()
+	local integer triggerId = GetHandleId(cleanupTrigger)
+	call SaveEffectHandle(HY, triggerId, 32,(fx))
+	call TriggerRegisterDeathEvent(cleanupTrigger, target)
+	call TriggerRegisterTimerEvent(cleanupTrigger, duration, false)
+	call TriggerAddCondition(cleanupTrigger, Condition(function OnAttachedEffectEnd))
 	set fx = null
-	set t = null
+	set cleanupTrigger = null
 endfunction
-function ANX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	call DestroyEffect((LoadEffectHandle(HY, h, 32)))
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger((t))
-	set t = null
+function OnPointEffectExpired takes nothing returns boolean
+	local trigger cleanupTrigger = GetTriggeringTrigger()
+	local integer triggerId = GetHandleId(cleanupTrigger)
+	call DestroyEffect((LoadEffectHandle(HY, triggerId, 32)))
+	call FlushChildHashtable(HY, triggerId)
+	call DestroyTrigger((cleanupTrigger))
+	set cleanupTrigger = null
 	return false
 endfunction
-function ABX takes string AIX, real x, real y, real EHX returns nothing
-	local effect fx = AddSpecialEffect(AIX, x, y)
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	call SaveEffectHandle(HY, h, 32,(fx))
-	call TriggerRegisterTimerEvent(t, EHX, false)
-	call TriggerAddCondition(t, Condition(function ANX))
+function CreateTimedPointEffect takes string modelName, real x, real y, real duration returns nothing
+	local effect fx = AddSpecialEffect(modelName, x, y)
+	local trigger cleanupTrigger = CreateTrigger()
+	local integer triggerId = GetHandleId(cleanupTrigger)
+	call SaveEffectHandle(HY, triggerId, 32,(fx))
+	call TriggerRegisterTimerEvent(cleanupTrigger, duration, false)
+	call TriggerAddCondition(cleanupTrigger, Condition(function OnPointEffectExpired))
 	set fx = null
-	set t = null
+	set cleanupTrigger = null
 endfunction
 function ACX takes unit whichUnit, integer itemId returns item
 	local integer index = 0
@@ -6614,14 +6617,17 @@ endfunction
 function DGX takes nothing returns boolean
 	return(IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) and(IsAliveNotStrucNotWard(GetFilterUnit())) and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit))) != null
 endfunction
-function DHX takes nothing returns boolean
+// 这组敌军筛选以 TempUnit 判断敌我，只保留存活的非建筑、非守卫单位。
+// 基础筛选保留魔免和远古单位。
+function FilterLivingEnemyNonStructureNonWard takes nothing returns boolean
 	return IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) and IsAliveNotStrucNotWard(GetFilterUnit())
 endfunction
-function DJX takes nothing returns boolean
+// 先检查敌我和单位类型，最后排除魔免。
+function FilterLivingEnemyNotMagicImmune takes nothing returns boolean
 	return IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) and IsAliveNotStrucNotWard(GetFilterUnit()) and IsUnitMagicImmune(GetFilterUnit()) == false
 endfunction
 function DKX takes nothing returns boolean
-	return DHX() and IsNotAncientOrBear(GetFilterUnit())
+	return FilterLivingEnemyNonStructureNonWard() and IsNotAncientOrBear(GetFilterUnit())
 endfunction
 function DLX takes nothing returns boolean
 	return((((IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) and(IsAliveNotStrucNotWard(GetFilterUnit())) and IsNotAncientOrBear(GetFilterUnit())) and IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO))))
@@ -6629,11 +6635,13 @@ endfunction
 function DMX takes nothing returns boolean
 	return((IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) and(IsAliveNotStrucNotWard(GetFilterUnit())) and IsNotAncientOrBear(GetFilterUnit()))) != null
 endfunction
-function DPX takes nothing returns boolean
+// 与 FilterLivingEnemyNotMagicImmune 条件相同，先检查魔免，保留原短路顺序。
+function FilterNonMagicImmuneLivingEnemy takes nothing returns boolean
 	return IsUnitMagicImmune(GetFilterUnit()) == false and IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) and(IsAliveNotStrucNotWard(GetFilterUnit()))
 endfunction
-function DQX takes nothing returns boolean
-	return DPX() and IsNotAncientOrBear(GetFilterUnit())
+// 额外排除远古单位，熊灵例外。
+function FilterNonMagicImmuneEnemyNotAncientOrBear takes nothing returns boolean
+	return FilterNonMagicImmuneLivingEnemy() and IsNotAncientOrBear(GetFilterUnit())
 endfunction
 function DSX takes nothing returns boolean
 	return(IsUnitMagicImmune(GetFilterUnit()) == false and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit)) and IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) and(IsAliveNotStrucNotWard(GetFilterUnit())) and IsNotAncientOrBear(GetFilterUnit())) != null
@@ -6688,7 +6696,7 @@ function FEX takes nothing returns boolean
 	return((IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and(IsAliveNotStrucNotWard(GetFilterUnit())) and IsNotAncientOrBear(GetFilterUnit())))
 endfunction
 function FXX takes nothing returns boolean
-	return DHX() and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit)) and GetUnitTypeId(GetFilterUnit())!='n0F5'
+	return FilterLivingEnemyNonStructureNonWard() and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit)) and GetUnitTypeId(GetFilterUnit())!='n0F5'
 endfunction
 function FOX takes nothing returns boolean
 	return(IsUnitMagicImmune(GetFilterUnit()) == false and((IsAliveNotStrucNotWard(GetFilterUnit())) and IsNotAncientOrBear(GetFilterUnit())) and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit))) != null
@@ -14972,7 +14980,7 @@ function IUO takes nothing returns nothing
 	local trigger t
 	local integer h
 	if ((LoadInteger(HY,(GetHandleId((whichUnit))),(4309))) != 1) then
-		call EPX(whichUnit, 4309, .2)
+		call StartTimedUnitFlag(whichUnit, 4309, .2)
 		if GetUnitPseudoRandom(whichUnit,'MAIM'+ 1, 16) then
 			set t = CreateTrigger()
 			set h = GetHandleId(t)
@@ -15034,7 +15042,7 @@ function I_O takes nothing returns nothing
 	local trigger t
 	local integer h
 	if ((LoadInteger(HY,(GetHandleId((whichUnit))),(4309))) == 1) == false then
-		call EPX(whichUnit, 4309, .2)
+		call StartTimedUnitFlag(whichUnit, 4309, .2)
 		if GetUnitPseudoRandom(whichUnit,'MAIM', 15) then
 			set t = CreateTrigger()
 			set h = GetHandleId(t)
@@ -15114,7 +15122,7 @@ function I6O takes unit killingUnit, unit triggerUnit returns nothing
 			if i > 0 then
 				set g = AllocationGroup(22)
 				set TempUnit = triggerUnit
-				call GroupEnumUnitsInArea(g, GetUnitX(triggerUnit), GetUnitY(triggerUnit), 300, Condition(function DHX))
+				call GroupEnumUnitsInArea(g, GetUnitX(triggerUnit), GetUnitY(triggerUnit), 300, Condition(function FilterLivingEnemyNonStructureNonWard))
 				if IsUnitType(killingUnit, UNIT_TYPE_STRUCTURE) == false and IsUnitEnemy(triggerUnit, GetOwningPlayer(killingUnit)) then
 					call GroupAddUnit(g, killingUnit)
 				endif
@@ -15327,7 +15335,7 @@ function AOO takes nothing returns nothing
 				endif
 				call SaveTriggerHandle(HY, GetHandleId(u),'ARML', t)
 				set t = null
-				call EPX(u, 4298, .6)
+				call StartTimedUnitFlag(u, 4298, .6)
 			endif
 		endif
 	endif
@@ -16941,7 +16949,7 @@ function BLO takes nothing returns nothing
 		call InterfaceErrorForPlayer(GetOwningPlayer(GetEnumUnit()), GetObjectName('n02M') + " " + GetUnitName(GetEnumUnit()) + " " + GetObjectName('n02S'))
 	else
 		if IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) then
-			call EPX(GetEnumUnit(), 4258, 25)
+			call StartTimedUnitFlag(GetEnumUnit(), 4258, 25)
 		endif
 		call SetWidgetLife(GetEnumUnit(), GetWidgetLife(GetEnumUnit()) + 250)
 	endif
@@ -16960,7 +16968,7 @@ function BMO takes nothing returns nothing
 		call InterfaceErrorForPlayer(GetOwningPlayer(GetEnumUnit()), GetObjectName('n02M'))
 	else
 		if IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) then
-			call EPX(GetEnumUnit(), 4278, 50)
+			call StartTimedUnitFlag(GetEnumUnit(), 4278, 50)
 		endif
 		if GetUnitAbilityLevel(GetEnumUnit(),'B0BT') == 0 and GetUnitAbilityLevel(GetEnumUnit(),'B0BU') == 0 then
 			call IssueTargetOrderById(DCV, 852186, GetEnumUnit())
@@ -17107,11 +17115,11 @@ function B_O takes nothing returns nothing
 		set g = AllocationGroup(29)
 		set u =(LoadUnitHandle(HY, h, 2))
 		set dummyCaster = CreateUnit(GetOwningPlayer(u),'e00E', GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()), 0)
-		call EPX(GetTriggerUnit(), 4257, 1)
+		call StartTimedUnitFlag(GetTriggerUnit(), 4257, 1)
 		call UnitAddAbility(dummyCaster,'A0K6')
 		set TA = u
 		set SA = 6
-		call GroupEnumUnitsInRange(g, GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()), 925, Condition(function DQX))
+		call GroupEnumUnitsInRange(g, GetUnitX(GetTriggerUnit()), GetUnitY(GetTriggerUnit()), 925, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
 		if GetUnitDistanceEx(GetTriggerUnit(), GetEventDamageSource())< 900 then
 			if IssueTargetOrderById(dummyCaster, 852587, BYO(GetEventDamageSource())) then
 				set SA = 5
@@ -17992,7 +18000,7 @@ function HJE takes nothing returns nothing
 	else
 		call SetWidgetLife(whichUnit, 1)
 	endif
-	call ARX("Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkZapTarget.mdl", whichUnit, "origin", 2)
+	call AttachEffectUntilDeathOrTimeout("Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkZapTarget.mdl", whichUnit, "origin", 2)
 	call SetUnitState(whichUnit, UNIT_STATE_MANA, DDO + 150)
 	call TriggerRegisterTimerEvent(t, .05, true)
 	call TriggerRegisterDeathEvent(t, whichUnit)
@@ -18771,7 +18779,7 @@ function FWO takes nothing returns nothing
 	call TriggerRegisterTimerEvent(t, 5, false)
 	call TriggerAddCondition(t, Condition(function FUO))
 	call SaveUnitHandle(HY, h, 14,(u))
-	call EPX(u, 4304, 5)
+	call StartTimedUnitFlag(u, 4304, 5)
 	set t = null
 	set u = null
 endfunction
@@ -18873,7 +18881,7 @@ function F3O takes integer id returns boolean
 		set hp = GetWidgetLife(u)
 		call FZO(u, Item_ArmletOfMordiggianActivated, 1, it)
 		call UnitRemoveBEimAbility(u)
-		call EPX(u, 4298, .6)
+		call StartTimedUnitFlag(u, 4298, .6)
 	elseif id == Item_ArmletOfMordiggianActivated then
 		set AXO = GetUnitState(u, UNIT_STATE_MAX_LIFE)-GetWidgetLife(u)
 		call FZO(u, Item_ArmletOfMordiggianDeactivated, 1, it)
@@ -32773,7 +32781,7 @@ function QHA takes nothing returns boolean
 	return(IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and IsUnitAlly(GetFilterUnit(), GetOwningPlayer(TempUnit)) and IsUnitDeath(GetFilterUnit()) == false and LoadInteger(HY, GetHandleId(GetFilterUnit()),'CRMS') != 1) != null
 endfunction
 function QJA takes nothing returns nothing
-	call EPX(GetEnumUnit(),'CRMS', 70)
+	call StartTimedUnitFlag(GetEnumUnit(),'CRMS', 70)
 	call CXX(GetEnumUnit(),'A42L', 1, 10)
 	call UnitMakeAbilityPermanent(GetEnumUnit(), true,'A42K')
 	call CNX(GetEnumUnit(),'A42N', 1, 10,'B0HG')
@@ -32918,7 +32926,7 @@ function GDE takes nothing returns nothing
 	exitwhen u == null
 		if LoadInteger(HY, GetHandleId(u), 4258) != 1 then
 			if IsUnitType(u, UNIT_TYPE_HERO) then
-				call EPX(u, 4258, 25)
+				call StartTimedUnitFlag(u, 4258, 25)
 			endif
 			call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Items\\AIre\\AIreTarget.mdl", u, "origin"))
 			call DestroyEffect(AddSpecialEffectTarget("Unleash.mdx", u, "chest"))
@@ -33265,7 +33273,7 @@ function TPA takes nothing returns nothing
 				//call YDWESetUnitAbilityState(DESource,'A3TZ', 1, 2.3)
 				call StartUnitAbilityCooldownAbsolute(DESource, 'A3TZ')
 			endif
-			call EPX(DESource,'bash', 2.3)
+			call StartTimedUnitFlag(DESource,'bash', 2.3)
 			call TGA(DESource, DETarget, 4)
 		endif
 	elseif not IsUnitBroken(DESource) then
@@ -33973,7 +33981,7 @@ function UXA takes nothing returns nothing
 	call TriggerRegisterUnitEvent(UnitEventMainTrig, u, EVENT_UNIT_SPELL_CHANNEL)
 	call TriggerRegisterUnitEvent(UnitEventMainTrig, u, EVENT_UNIT_SPELL_ENDCAST)
 	call SaveUnitHandle(HY, GetHandleId(u), 0, t)
-	call T4V(t)
+	call PlayLotusReflectEffect(t)
 	call UnitAddAbility(u, id)
 	call SetUnitAbilityLevel(u, id, GetUnitAbilityLevel(whichUnit, id))
 	if id =='A04P' then
@@ -34046,7 +34054,7 @@ function UAA takes nothing returns nothing
 	local timer t = GetExpiredTimer()
 	local integer h = GetHandleId(t)
 	call EXStopUnit(LoadUnitHandle(HY, h, 0))
-	call T4V(LoadUnitHandle(HY, h, 1))
+	call PlayLotusReflectEffect(LoadUnitHandle(HY, h, 1))
 	call FlushChildHashtable(HY, h)
 	call DestroyTimer(t)
 	set t = null
@@ -34693,7 +34701,7 @@ endfunction
 function YBA takes nothing returns nothing
 	local unit t = GetEnumUnit()
 	if LoadInteger(HY, GetHandleId(t), 4341) != 1 then
-		call EPX(t, 4341, .99)
+		call StartTimedUnitFlag(t, 4341, .99)
 		call UnitDamageTargetEx(SQX(H), t, 1, 50)
 	endif
 	call UnitAddAbilityToTimed(t,'A3Q1', 1, 1.,'B3DJ')
@@ -34717,7 +34725,7 @@ function YCA takes nothing returns boolean //辉耀，此物品本身自带龙�
 		if UnitAlive(u) then
 			set g = AllocationGroup(495)
 			set TempUnit = u
-			call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), 725, Condition(function DPX))
+			call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), 725, Condition(function FilterNonMagicImmuneLivingEnemy))
 			set H = u
 			call EnableAttackEffectByTime(N, 2.)
 			//set bj_makeUnitRescuableUnit = CreateUnit(GetOwningPlayer(u),'e00E', 0, 0, 0)
@@ -35492,9 +35500,9 @@ function ZOA takes nothing returns nothing
 	if id == 851993 then
 		if LoadBoolean(HY, h,'ACQR') == false then
 			if LoadInteger(HY, h,'ACQR') != 1 then
-				call EPX(u,'ACQR', .2)
+				call StartTimedUnitFlag(u,'ACQR', .2)
 			else
-				call EPX(u,'ACQR', 0)
+				call StartTimedUnitFlag(u,'ACQR', 0)
 				call ZVA(u)
 				if IsPlayerScourge(GetOwningPlayer(u)) then
 					call SetPlayerAlliance(GetOwningPlayer(u), ScourgePlayers[0], ALLIANCE_HELP_RESPONSE, false)

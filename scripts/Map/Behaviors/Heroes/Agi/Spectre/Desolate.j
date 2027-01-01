@@ -21,7 +21,7 @@ scope Desolate
             endif
             call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\DeathandDecay\\DeathandDecayTarget.mdl", target, "overhead"))
             // 4275 为荒芜内置冷却键
-            call EPX(attacker, 4275, .3)
+            call StartTimedUnitFlag(attacker, 4275, .3)
             call UnitDamageTargetEx(attacker, target, 3, damage)
         endif
         call DeallocateGroup(enumGroup)

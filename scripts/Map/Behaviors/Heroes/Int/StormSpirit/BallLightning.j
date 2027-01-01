@@ -117,7 +117,7 @@ scope BallLightning
         set ActiveTriggerHandle = h
         set ActiveLevel = level
         set ActiveTraveledDistance = traveled
-        call GroupEnumUnitsInArea(g, nextX, nextY, 50 + 75 * level, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, nextX, nextY, 50 + 75 * level, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function BallLightningDamageEnumUnit)
         call DeallocateGroup(g)
 

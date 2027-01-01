@@ -100,7 +100,7 @@ scope Torrent
         call DestroyEffect(AddSpecialEffect("effects\\TidalErruption.mdx", x, y))
         set TempUnit = caster
         set enumLevel = level
-        call GroupEnumUnitsInArea(g, x, y, 225, Condition(function DPX))
+        call GroupEnumUnitsInArea(g, x, y, 225, Condition(function FilterNonMagicImmuneLivingEnemy))
         call ForGroup(g, function OnEnumApply)
         call DeallocateGroup(g)
         set trig = null

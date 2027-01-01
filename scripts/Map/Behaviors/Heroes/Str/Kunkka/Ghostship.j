@@ -203,7 +203,7 @@ scope Ghostship
         if count == LoadInteger(HY, h, HY_KEY_MAX_TICKS) then
             set g = AllocationGroup(125)
             set TempUnit = shipDummy
-            call GroupEnumUnitsInArea(g, nx, ny, 425, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, nx, ny, 425, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnCrashEnumApply)
             call DeallocateGroup(g)
             call KillUnit(shipDummy)

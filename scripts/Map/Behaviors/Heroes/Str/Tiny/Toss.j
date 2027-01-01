@@ -268,7 +268,7 @@ scope Toss
 
         // 反弹直接传递被投单位，不经过反弹者自己的施法前摇。
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
-        call T4V(caster)
+        call PlayLotusReflectEffect(caster)
         if tossed != null then
             call Launch(caster, tossed, destination, level, true)
         endif

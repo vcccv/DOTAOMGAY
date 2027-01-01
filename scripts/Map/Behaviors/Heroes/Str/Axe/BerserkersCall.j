@@ -22,7 +22,7 @@ scope BerserkersCall
     endfunction
 
     private function IsValidTauntFilter takes nothing returns boolean
-        return DHX() and RFX(GetFilterUnit()) == false
+        return FilterLivingEnemyNonStructureNonWard() and RFX(GetFilterUnit()) == false
     endfunction
 
     private function DestroyTargetEffects takes integer h, integer fxCount returns nothing

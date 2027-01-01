@@ -38,7 +38,7 @@ scope WrathOfNature
             set enumTargetY = GetSpellTargetY()
             set TempUnit = caster
             set g = AllocationGroup(202)
-            call GroupEnumUnitsInRange(g, 0, 0, 9999, Condition(function DHX))
+            call GroupEnumUnitsInRange(g, 0, 0, 9999, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnEnumFindNearest)
             call DeallocateGroup(g)
             set target = enumNearest

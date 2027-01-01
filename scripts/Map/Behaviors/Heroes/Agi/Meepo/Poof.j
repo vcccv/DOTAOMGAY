@@ -46,10 +46,10 @@ scope Poof
             set enumDamage = 60 + GetUnitAbilityLevel(GetTriggerUnit(), 'A0N8') * 40
             set g = AllocationGroup(351)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(g, sx, sy, 375, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, sx, sy, 375, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnEnumDamage)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(g, tx, ty, 375, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, tx, ty, 375, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnEnumDamage)
             call DeallocateGroup(g)
         endif

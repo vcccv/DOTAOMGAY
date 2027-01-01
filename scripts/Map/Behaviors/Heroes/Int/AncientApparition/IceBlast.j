@@ -176,7 +176,7 @@ scope IceBlast
             set BlastCaster = caster
             set BlastLevel = level
             set g = AllocationGroup(424)
-            call GroupEnumUnitsInArea(g, x, y, radius, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, radius, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function IceBlastExplosionEnumUnit)
             call DeallocateGroup(g)
             set g = null
@@ -187,7 +187,7 @@ scope IceBlast
             set BlastCaster = caster
             set BlastLevel = level
             set g = AllocationGroup(425)
-            call GroupEnumUnitsInArea(g, x, y, 300, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, 300, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function IceBlastPathEnumUnit)
             call DeallocateGroup(g)
             set g = null

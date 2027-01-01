@@ -8,7 +8,7 @@ scope BatteryAssault
     endglobals
 
     private function IsValidTarget takes nothing returns boolean
-        return DQX() and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit))
+        return FilterNonMagicImmuneEnemyNotAncientOrBear() and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit))
     endfunction
 
     private function FireShrapnel takes unit caster, integer level returns nothing

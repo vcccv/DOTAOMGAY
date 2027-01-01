@@ -403,7 +403,7 @@ scope SoulAssumption
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\AntiMagicShell\\AntiMagicShell.mdl", caster, "chest"))
         call SaveReal(HY, GetHandleId(caster), HY_KEY_DAMAGE_POOL, 0 * 1.)
         call RecalcSoulAssumptionCharges(caster, 0)
-        call EPX(caster, HY_KEY_COOLDOWN_LOCK, 4)
+        call StartTimedUnitFlag(caster, HY_KEY_COOLDOWN_LOCK, 4)
 
         set t = CreateTrigger()
         set h = GetHandleId(t)
@@ -425,7 +425,7 @@ scope SoulAssumption
         local unit target = LoadUnitHandle(OtherHashTable2, 'A3E9', 1)
         local integer charges = LoadInteger(OtherHashTable2, 'A3E9', 0)
 
-        call T4V(caster)
+        call PlayLotusReflectEffect(caster)
         if UnitHasSpellShield(target) == false then
             call LaunchSoulAssumption(caster, target, charges, true)
         endif

@@ -91,7 +91,7 @@ scope IceShards
         set enumCaster = caster
         set enumHitGroup = hitGroup
         set enumLevel = level
-        call GroupEnumUnitsInArea(g, nx, ny, 200, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, nx, ny, 200, Condition(function FilterLivingEnemyNotMagicImmune))
         call ForGroup(g, function OnHitEnum)
         call DeallocateGroup(g)
 

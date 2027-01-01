@@ -167,7 +167,7 @@ scope ShadowPoison
             call SetUnitX(missile, x)
             call SetUnitY(missile, y)
             set g = AllocationGroup(436)
-            call GroupEnumUnitsInArea(g, x, y, 190, Condition(function DPX))
+            call GroupEnumUnitsInArea(g, x, y, 190, Condition(function FilterNonMagicImmuneLivingEnemy))
             set disruptedTarget = LoadUnitHandle(HY, GetHandleId(caster), SHADOW_DEMON_HY_KEY_DISRUPTED_TARGET)
             if disruptedTarget != null then
                 if IsUnitInRangeXY(disruptedTarget, x, y, 190) and IsUnitEnemy(disruptedTarget, GetOwningPlayer(caster)) then

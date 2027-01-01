@@ -93,7 +93,7 @@ scope ChaosMeteor
                 set g = AllocationGroup(341)
                 set TempUnit = caster
                 set TempReal1 = 40 + 20 * level
-                call GroupEnumUnitsInArea(g, nx, ny, 275, Condition(function DHX))
+                call GroupEnumUnitsInArea(g, nx, ny, 275, Condition(function FilterLivingEnemyNonStructureNonWard))
                 set enumIsFinal = count > LoadInteger(HY, h, HY_KEY_MAX_TICKS)
                 call ForGroup(g, function OnEnumApply)
                 call DeallocateGroup(g)

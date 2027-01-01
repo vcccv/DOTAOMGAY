@@ -22,7 +22,7 @@ scope Assassinate
         local group g = AllocationGroup(258)
         local unit first
 
-        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 275, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 275, Condition(function FilterLivingEnemyNotMagicImmune))
         call GroupRemoveUnit(g, target)
         call DestroyEffect(AddSpecialEffect("Abilities\\Weapons\\Mortar\\MortarMissile.mdl", GetUnitX(target), GetUnitY(target)))
         loop

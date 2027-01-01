@@ -42,8 +42,8 @@ scope RipTide
 
         call DestroyEffect(AddSpecialEffect("war3mapImported\\RipTide09.mdx", x, y))
         set TempUnit = emitter
-        // DHX 为公共敌方存活非建筑非魔免单位过滤器
-        call GroupEnumUnitsInArea(g, x, y, 350, Condition(function DHX))
+        // 此处枚举包含魔免单位，排除建筑和守卫。
+        call GroupEnumUnitsInArea(g, x, y, 350, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function OnEnumHitEnemy)
         call DeallocateGroup(g)
 

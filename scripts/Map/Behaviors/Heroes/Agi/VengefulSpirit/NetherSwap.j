@@ -74,7 +74,7 @@ scope NetherSwap
         local boolean hasEchoShell = GetUnitAbilityLevel(target, 'A3E9') == 1
         if IsUnitDummy(caster) or (isAlly == false and hasEchoShell) then
             if not IsUnitDummy(caster) then
-                call T4V(target)
+                call PlayLotusReflectEffect(target)
                 call SetUnitPosition(target, x2, y2)
                 call SetUnitPosition(caster, x1, y1)
             endif

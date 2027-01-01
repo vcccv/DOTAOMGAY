@@ -14,7 +14,7 @@ scope DrunkenHaze
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\StrongDrink\\BrewmasterMissile.mdl", target, "origin"))
         set TempUnit = caster
         set g = AllocationGroup(319)
-        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 200, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 200, Condition(function FilterLivingEnemyNotMagicImmune))
         loop
             set candidate = FirstOfGroup(g)
         exitwhen candidate == null

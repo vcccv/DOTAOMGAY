@@ -134,7 +134,7 @@ scope BloodRite
         call IssuePointOrderById(dummy, 852592, x, y)
         set dummy = null
         set TempUnit = caster
-        call GroupEnumUnitsInArea(enumGroup, x, y, 600, Condition(function DHX))
+        call GroupEnumUnitsInArea(enumGroup, x, y, 600, Condition(function FilterLivingEnemyNonStructureNonWard))
         loop
             set first = FirstOfGroup(enumGroup)
             exitwhen first == null

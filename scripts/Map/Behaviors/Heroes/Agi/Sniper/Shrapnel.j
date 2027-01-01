@@ -20,7 +20,7 @@ scope Shrapnel
     endglobals
 
     private function IsValidTarget takes nothing returns boolean
-        return DHX() and IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) == false
+        return FilterLivingEnemyNonStructureNonWard() and IsUnitType(GetFilterUnit(), UNIT_TYPE_STRUCTURE) == false
     endfunction
 
     private function OnAreaTick takes nothing returns boolean

@@ -54,7 +54,7 @@ scope LightningGrapple
             set GrappleDamage = LoadInteger(HY, h, HY_KEY_LEVEL) * 50 + 50
             set g = AllocationGroup(168)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(g, x, y, 275, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, x, y, 275, Condition(function FilterLivingEnemyNonStructureNonWard))
             call GroupAddGroup(g, carriedGroup)
             call ForGroup(carriedGroup, function LightningGrappleImpactEnumUnit)
             call DeallocateGroup(g)

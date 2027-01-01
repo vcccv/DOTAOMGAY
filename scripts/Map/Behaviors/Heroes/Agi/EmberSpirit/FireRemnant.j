@@ -37,12 +37,12 @@ scope FireRemnant
     private function DetonateRemnant takes unit caster, unit remnant, real x, real y returns nothing
         local group enumGroup
         call KillUnit(remnant)
-        call ABX("war3mapImported\\Firaga_2.mdx", x, y, 2)
+        call CreateTimedPointEffect("war3mapImported\\Firaga_2.mdx", x, y, 2)
         set enumGroup = AllocationGroup(468)
         set TempUnit = caster
         set s_explodeCaster = caster
         set s_explodeLevel = GetUnitAbilityLevel(caster, 'A2JK')
-        call GroupEnumUnitsInArea(enumGroup, x, y, 450, Condition(function DJX))
+        call GroupEnumUnitsInArea(enumGroup, x, y, 450, Condition(function FilterLivingEnemyNotMagicImmune))
         call UnitRemoveAbility(caster, 'A04R')
         call ForGroup(enumGroup, function OnEnumExplodeTarget)
         call UnitAddPermanentAbility(caster, 'A04R')

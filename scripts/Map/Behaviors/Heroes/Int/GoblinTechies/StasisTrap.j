@@ -33,7 +33,7 @@ scope StasisTrap
             call SetUnitAnimationByIndex(trap, 3)
             set g = AllocationGroup(279)
             set TempUnit = trap
-            call GroupEnumUnitsInArea(g, GetUnitX(trap), GetUnitY(trap), 450, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(trap), GetUnitY(trap), 450, Condition(function FilterLivingEnemyNonStructureNonWard))
             loop
                 set target = FirstOfGroup(g)
                 exitwhen target == null

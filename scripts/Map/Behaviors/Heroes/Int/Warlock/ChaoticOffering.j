@@ -36,7 +36,7 @@ scope ChaoticOffering
             if multiplier > 0 and GetUnitAbilityLevel(infernal, 'A3J0') == 0 and (GetUnitTypeId(infernal) == 'n0KU' or GetUnitTypeId(infernal) == 'n0KV' or GetUnitTypeId(infernal) == 'n0KW') then
                 set g = AllocationGroup(413)
                 set TempUnit = infernal
-                call GroupEnumUnitsInArea(g, GetUnitX(infernal), GetUnitY(infernal), 250, Condition(function DHX))
+                call GroupEnumUnitsInArea(g, GetUnitX(infernal), GetUnitY(infernal), 250, Condition(function FilterLivingEnemyNonStructureNonWard))
                 call DestroyEffect(AddSpecialEffect("Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl", GetUnitX(infernal), GetUnitY(infernal)))
                 loop
                     set first = FirstOfGroup(g)
@@ -53,7 +53,7 @@ scope ChaoticOffering
         else
             set TempUnit = infernal
             set g = AllocationGroup(414)
-            call GroupEnumUnitsInArea(g, GetUnitX(infernal), GetUnitY(infernal), 300, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(infernal), GetUnitY(infernal), 300, Condition(function FilterLivingEnemyNonStructureNonWard))
             loop
                 set first = FirstOfGroup(g)
             exitwhen first == null
@@ -172,7 +172,7 @@ scope ChaoticOffering
                 set damageValue = 150
             endif
             set TempUnit = attacker
-            call GroupEnumUnitsInArea(g, GetUnitX(target) + 150 * Cos(angle), GetUnitY(target) + 150 * Sin(angle), 300, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(target) + 150 * Cos(angle), GetUnitY(target) + 150 * Sin(angle), 300, Condition(function FilterLivingEnemyNonStructureNonWard))
             loop
                 set first = FirstOfGroup(g)
             exitwhen first == null

@@ -29,7 +29,7 @@ scope PressTheAttack
         else
             call SetWidgetLife(target, GetWidgetLife(target) + 2 + 1 * level)
             if ModuloInteger(tickCount, 10) == 1 then
-                call ARX("Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkZapTarget.mdl", target, "chest", 1.9)
+                call AttachEffectUntilDeathOrTimeout("Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkZapTarget.mdl", target, "chest", 1.9)
             endif
         endif
 

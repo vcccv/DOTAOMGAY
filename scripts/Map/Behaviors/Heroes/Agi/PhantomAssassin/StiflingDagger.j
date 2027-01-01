@@ -75,7 +75,7 @@ scope StiflingDagger
     endfunction
 
     function StiflingDaggerOnEchoShellReflect takes nothing returns nothing
-        call T4V(MissileHitTargetUnit)
+        call PlayLotusReflectEffect(MissileHitTargetUnit)
         if UnitHasSpellShield(TempUnit) == false then
             call LaunchDagger(MissileHitTargetUnit, TempUnit, Q2)
         endif

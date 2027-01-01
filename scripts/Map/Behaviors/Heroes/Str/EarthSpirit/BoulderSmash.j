@@ -244,8 +244,8 @@ scope BoulderSmash
 
             set enumGroup = AllocationGroup(181)
             set TempUnit  = caster
-            // DJX 为公共敌方存活非建筑非魔免单位过滤器
-            call GroupEnumUnitsInArea(enumGroup, nextX, nextY, 225, Condition(function DJX))
+            // 碰撞目标排除建筑、守卫和魔免单位。
+            call GroupEnumUnitsInArea(enumGroup, nextX, nextY, 225, Condition(function FilterLivingEnemyNotMagicImmune))
             call GroupRemoveUnit(enumGroup, target)
             call ForGroup(enumGroup, function OnEnumSmashCollide)
             call DeallocateGroup(enumGroup)

@@ -21,7 +21,7 @@ scope FingerOfDeath
         local real damage = 575. + 150. * LoadInteger(HY, h, HY_KEY_LEVEL)
 
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 300, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 300, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         call GroupRemoveUnit(g, target)
         loop
             set first = FirstOfGroup(g)

@@ -144,7 +144,7 @@ scope HellfireBlast
         local unit target = LoadUnitHandle(OtherHashTable2, 'A3E9', 1)
         local integer level = LoadInteger(OtherHashTable2, 'A3E9', 0)
 
-        call T4V(caster)
+        call PlayLotusReflectEffect(caster)
         if UnitHasSpellShield(target) == false then
             call Launch(caster, target, level, true)
         endif

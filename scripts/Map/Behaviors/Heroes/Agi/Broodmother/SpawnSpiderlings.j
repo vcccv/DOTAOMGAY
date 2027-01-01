@@ -21,7 +21,7 @@ scope SpawnSpiderlings
             // 莲花清莲宝珠反射
             if GetUnitAbilityLevel(target, 'A3E9') == 1 and IsUnitType(caster, UNIT_TYPE_HERO) and isReflected == false and IsUnitMagicImmune(caster) == false then
                 if UnitHasSpellShield(caster) == false then
-                    call T4V(target)
+                    call PlayLotusReflectEffect(target)
                     call LaunchMissileDummyById(target, caster, 'h07V', "SpawnSpiderlingsOnMissileHit", 1200, true, true)
                 else
                     call UnitRemoveSpellShield(caster)

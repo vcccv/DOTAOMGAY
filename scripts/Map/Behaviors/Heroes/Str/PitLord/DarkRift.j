@@ -14,7 +14,7 @@ scope DarkRift
     private function OnTeleportAlly takes nothing returns nothing
         local unit ally = GetEnumUnit()
         call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Items\\AIil\\AIilTarget.mdl", GetUnitX(ally), GetUnitY(ally)))
-        call EPX(ally, 4406, 1)
+        call StartTimedUnitFlag(ally, 4406, 1)
         call SetUnitPosition(ally, TempReal1, TempReal2)
         call PanCameraToTimedForPlayer(GetOwningPlayer(ally), TempReal1, TempReal2, 0)
         call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Items\\AIil\\AIilTarget.mdl", GetUnitX(ally), GetUnitY(ally)))

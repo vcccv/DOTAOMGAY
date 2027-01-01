@@ -14,7 +14,7 @@ scope ManaVoid
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Weapons\\SpiritOfVengeanceMissile\\SpiritOfVengeanceMissile.mdl", target, "chest"))
         call DestroyEffect(AddSpecialEffect("war3mapImported\\Enchantment.mdx", GetUnitX(target), GetUnitY(target)))
         set TempUnit = caster
-        call GroupEnumUnitsInArea(enumGroup, GetUnitX(target), GetUnitY(target), 500, Condition(function DHX))
+        call GroupEnumUnitsInArea(enumGroup, GetUnitX(target), GetUnitY(target), 500, Condition(function FilterLivingEnemyNonStructureNonWard))
         loop
             set first = FirstOfGroup(enumGroup)
             exitwhen first == null

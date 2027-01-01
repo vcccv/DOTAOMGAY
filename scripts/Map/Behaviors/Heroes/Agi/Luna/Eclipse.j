@@ -17,7 +17,7 @@ scope Eclipse
     endglobals
 
     private function IsValidBeamTarget takes nothing returns boolean
-        if DPX() and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit)) then
+        if FilterNonMagicImmuneLivingEnemy() and IsUnitVisibleToPlayer(GetFilterUnit(), GetOwningPlayer(TempUnit)) then
             if LoadInteger(HY, enumTriggerHandle, GetHandleId(GetFilterUnit())) < Q2 then
                 return true
             endif
@@ -55,12 +55,12 @@ scope Eclipse
         call DeallocateGroup(g)
         if isActive and target != null and GetUnitTypeId(target) != 'u009' then
             call SaveInteger(HY, enumTriggerHandle, GetHandleId(target), LoadInteger(HY, enumTriggerHandle, GetHandleId(target)) + 1)
-            call ARX("effects\\Eclipse.mdx", target, "origin", 3)
+            call AttachEffectUntilDeathOrTimeout("effects\\Eclipse.mdx", target, "origin", 3)
             call UnitDamageTargetEx(centerUnit, target, 1, 300)
         elseif isActive then
             set x = x + GetRandomInt(-350, 350)
             set y = y + GetRandomInt(-350, 350)
-            call ABX("effects\\Eclipse.mdx", x, y, 1.5)
+            call CreateTimedPointEffect("effects\\Eclipse.mdx", x, y, 1.5)
         endif
         if (GetTriggerEvalCount(t) + 1) == totalBeams or isActive == false then
             call FlushChildHashtable(HY, h)

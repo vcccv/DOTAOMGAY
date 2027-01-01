@@ -92,8 +92,8 @@ scope LightningBolt
         local unit target = LoadUnitHandle(OtherHashTable2, 'A3E9', 1)
         local integer level = LoadInteger(OtherHashTable2, 'A3E9', 0)
 
-        // T4V 播放莲花球反弹特效
-        call T4V(caster)
+        // 先在反弹者身上播放清莲宝珠特效，再施放雷击。
+        call PlayLotusReflectEffect(caster)
         call CastLightningBolt(caster, target, level, true, GetUnitX(target), GetUnitY(target))
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
 

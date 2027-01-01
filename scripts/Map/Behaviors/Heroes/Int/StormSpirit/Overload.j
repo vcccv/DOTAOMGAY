@@ -36,7 +36,7 @@ scope Overload
         set TempUnit = owner
         set OverloadCaster = owner
         set OverloadDamage = GetUnitAbilityLevel(owner, 'A0QW') * 20 + 10
-        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 275, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 275, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function OverloadSplashEnumUnit)
         call DeallocateGroup(g)
         call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\Thunderclap\\ThunderClapCaster.mdl", GetUnitX(target), GetUnitY(target)))

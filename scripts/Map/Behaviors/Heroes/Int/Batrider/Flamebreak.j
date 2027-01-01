@@ -142,7 +142,7 @@ scope Flamebreak
             set impactY = y
             set g = AllocationGroup(306)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(g, x, y, 375, Condition(function DPX))
+            call GroupEnumUnitsInArea(g, x, y, 375, Condition(function FilterNonMagicImmuneLivingEnemy))
             call ForGroup(g, function OnImpactEnum)
             call KillUnit(missile)
             call DeallocateGroup(g)

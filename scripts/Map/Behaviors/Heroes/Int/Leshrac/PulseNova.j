@@ -59,7 +59,7 @@ scope PulseNova
             set TempUnit = caster
             set NovaCaster = caster
             set g = AllocationGroup(354)
-            call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 450, Condition(function DPX))
+            call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 450, Condition(function FilterNonMagicImmuneLivingEnemy))
             call ForGroup(g, function PulseNovaDamageEnumUnit)
             call DeallocateGroup(g)
             set g = null

@@ -118,7 +118,7 @@ scope StickyNapalm
         local unit caster = GetTriggerUnit()
         local string sfx = "Objects\\Spawnmodels\\Undead\\UndeadBlood\\UndeadBloodGargoyle.mdl"
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, x, y, 375, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, x, y, 375, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function ApplyToEnumTarget)
         call CreateFogModifierTimedForPlayer(GetOwningPlayer(caster), 2, x, y, 500)
         call DestroyEffect(AddSpecialEffect(sfx, x, y))

@@ -133,7 +133,7 @@ scope MeatHook
                     if IsUnitType(target, UNIT_TYPE_HERO) then
                         call SaveInteger(OtherHashTable, playerH, 'HK_H', LoadInteger(OtherHashTable, playerH, 'HK_H') + 1)
                         call StoreDrCacheData("HA_Hits" + I2S(GetPlayerId(GetOwningPlayer(caster))), LoadInteger(OtherHashTable, playerH, 'HK_H'))
-                        call EPX(caster, 4400, 1.5)
+                        call StartTimedUnitFlag(caster, 4400, 1.5)
                     endif
                     call ApplyHookImpact(caster, target)
                     call UnitDamageTargetEx(caster, target, 7, 90 * level)

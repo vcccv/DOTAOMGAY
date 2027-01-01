@@ -164,7 +164,7 @@ scope ChainFrost
     function ChainFrostOnReflect takes nothing returns nothing
         local timer tm = CreateTimer()
         local integer h = GetHandleId(tm)
-        call T4V(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
+        call PlayLotusReflectEffect(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
         call TimerStart(tm, 0, false, function OnDelayedLaunch)
         call SaveUnitHandle(HY, h, HY_KEY_INIT_CASTER, LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
         call SaveUnitHandle(HY, h, HY_KEY_INIT_TARGET, LoadUnitHandle(OtherHashTable2, 'A3E9', 1))

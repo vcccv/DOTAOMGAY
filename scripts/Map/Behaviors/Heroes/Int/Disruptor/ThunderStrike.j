@@ -47,12 +47,12 @@ scope ThunderStrike
                 call IssueTargetOrderById(dummy, 852119, target)
                 call UnitDamageTargetEx(caster, target, 1, level * 20 + 20)
             endif
-            call ARX("war3mapImported\\ThunderStorm_Groundeffect.mdx", target, "origin", .6)
+            call AttachEffectUntilDeathOrTimeout("war3mapImported\\ThunderStorm_Groundeffect.mdx", target, "origin", .6)
             set TempUnit = caster
             set enumCaster = caster
             set enumPrimaryTarget = target
             set enumLevel = level
-            call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 240, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 240, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnEnumStrikeSplash)
             call DeallocateGroup(g)
             set enumCaster = null

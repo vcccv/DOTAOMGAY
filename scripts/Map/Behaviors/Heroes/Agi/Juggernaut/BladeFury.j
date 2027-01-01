@@ -28,7 +28,7 @@ scope BladeFury
             set s_caster = caster
             set s_level = LoadInteger(HY, h, HY_KEY_LEVEL)
             set enumGroup = AllocationGroup(207)
-            call GroupEnumUnitsInArea(enumGroup, GetUnitX(caster), GetUnitY(caster), 250, Condition(function DHX))
+            call GroupEnumUnitsInArea(enumGroup, GetUnitX(caster), GetUnitY(caster), 250, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(enumGroup, function OnEnumTarget)
             call DeallocateGroup(enumGroup)
             set enumGroup = null
@@ -52,7 +52,7 @@ scope BladeFury
         endif
         call TriggerEvaluate(trig)
         // 4252 为全局共享剑刃风暴状态键
-        call EPX(caster, 4252, 4)
+        call StartTimedUnitFlag(caster, 4252, 4)
         call UnitDispelBuffs(caster, false)
         call UnitDispelDisarmBuff(caster)
         set trig = null

@@ -63,7 +63,7 @@ scope SightSwarm
             call SetUnitAbilityLevel(d,'A1GG', GetUnitAbilityLevel(PlayerHeroes[GetPlayerId(GetTriggerPlayer())],'A0A8'))
         endif
         set TempUnit = u
-        call GroupEnumUnitsInArea(g, x, y, 300, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, x, y, 300, Condition(function FilterLivingEnemyNonStructureNonWard))
         loop
             set u2 = FirstOfGroup(g)
         exitwhen u2 == null

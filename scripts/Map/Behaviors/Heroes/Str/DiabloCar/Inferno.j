@@ -42,7 +42,7 @@ scope Inferno
         else
             set gg = AllocationGroup(161)
             set TempUnit = u
-            call GroupEnumUnitsInArea(gg, GetUnitX(u), GetUnitY(u), 350, Condition(function DHX))
+            call GroupEnumUnitsInArea(gg, GetUnitX(u), GetUnitY(u), 350, Condition(function FilterLivingEnemyNonStructureNonWard))
             set LTR =(level * 25 + 50)/ 5
             loop
                 set u2 = FirstOfGroup(gg)

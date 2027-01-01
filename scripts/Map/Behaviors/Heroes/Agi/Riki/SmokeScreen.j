@@ -23,7 +23,7 @@ scope SmokeScreen
         if tickCount < 60 then
             set enumGroup = AllocationGroup(259)
             set TempUnit = LoadUnitHandle(HY, h, HY_KEY_CASTER)
-            call GroupEnumUnitsInArea(enumGroup, LoadReal(HY, h, HY_KEY_CENTER_X), LoadReal(HY, h, HY_KEY_CENTER_Y), 250 + 25 * (LoadInteger(HY, h, HY_KEY_LEVEL) - 1), Condition(function DPX))
+            call GroupEnumUnitsInArea(enumGroup, LoadReal(HY, h, HY_KEY_CENTER_X), LoadReal(HY, h, HY_KEY_CENTER_Y), 250 + 25 * (LoadInteger(HY, h, HY_KEY_LEVEL) - 1), Condition(function FilterNonMagicImmuneLivingEnemy))
             loop
                 set first = FirstOfGroup(affectedGroup)
             exitwhen first == null

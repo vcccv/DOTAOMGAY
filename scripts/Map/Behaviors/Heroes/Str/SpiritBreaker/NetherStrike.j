@@ -31,7 +31,7 @@ scope NetherStrike
 
         set TempUnit = caster
         set enumCaster = caster
-        call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 250, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, GetUnitX(caster), GetUnitY(caster), 250, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function OnEnumBashTarget)
         call DeallocateGroup(g)
 
@@ -138,7 +138,7 @@ scope NetherStrike
     function NetherStrikeOnLotusReflect takes nothing returns nothing
         local unit target = LoadUnitHandle(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 1)
 
-        call T4V(LoadUnitHandle(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 0))
+        call PlayLotusReflectEffect(LoadUnitHandle(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 0))
         if UnitHasSpellShield(target) == false then
             call StartNetherStrike(LoadUnitHandle(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 0), target, LoadInteger(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 0), LoadInteger(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 1), true)
         else

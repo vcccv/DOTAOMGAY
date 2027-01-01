@@ -102,9 +102,9 @@ scope Decay
         set TempUnit = caster
         set enumCaster = caster
         set enumLevel = level
-        call GroupEnumUnitsInArea(g, x, y, 325, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, x, y, 325, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         call ForGroup(g, function OnEnumDecayTarget)
-        call EPX(caster, 'AFRZ', .03)
+        call StartTimedUnitFlag(caster, 'AFRZ', .03)
         call DeallocateGroup(g)
         call KillUnit(dummy)
 

@@ -41,7 +41,7 @@ scope ForceStaff
         local real a
         local integer i =-1
         local boolean C3O = false
-        call EPX(stg_u, 4414, 3)
+        call StartTimedUnitFlag(stg_u, 4414, 3)
         set a = GetUnitFacing(stg_u)
         loop
         exitwhen C3O or i == 23

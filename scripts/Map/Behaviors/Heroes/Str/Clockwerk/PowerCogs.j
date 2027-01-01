@@ -198,8 +198,8 @@ scope PowerCogs
         local group shockGroup = AllocationGroup(148)
 
         set TempUnit = caster
-        call GroupEnumUnitsInRect(innerGroup, innerRect, Condition(function DQX))
-        call GroupEnumUnitsInRect(outerGroup, outerRect, Condition(function DQX))
+        call GroupEnumUnitsInRect(innerGroup, innerRect, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
+        call GroupEnumUnitsInRect(outerGroup, outerRect, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         set DK = innerGroup
         set EK = shockGroup
         set TempReal1 = x

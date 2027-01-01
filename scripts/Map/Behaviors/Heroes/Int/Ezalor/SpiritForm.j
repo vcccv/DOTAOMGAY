@@ -178,7 +178,7 @@ scope SpiritForm
 
         call KillUnit(CreateUnit(GetOwningPlayer(caster), 'h06P', tx, ty, 0))
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, tx, ty, 675, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, tx, ty, 675, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         call TriggerRegisterTimerEvent(t, 0.4, false)
         call TriggerAddCondition(t, Condition(function BlindingLightOnDelayExpire))
         call SavePlayerHandle(HY, h, HY_KEY_PLAYER, GetOwningPlayer(caster))
@@ -225,7 +225,7 @@ scope SpiritForm
             set ty = GetUnitY(target)
             call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", cx, cy))
             call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl", tx, ty))
-            call EPX(target, 4410, 1)
+            call StartTimedUnitFlag(target, 4410, 1)
             call SetUnitPosition(target, GetUnitX(caster), GetUnitY(caster))
             call DestroyEffect(LoadEffectHandle(HY, h, HY_KEY_CASTER_FX))
             call DestroyEffect(LoadEffectHandle(HY, h, HY_KEY_TARGET_FX))

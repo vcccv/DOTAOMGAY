@@ -93,7 +93,7 @@ scope FatalBonds
         endif
         call SaveUnitHandle(HY, h, HY_KEY_CASTER, caster)
         call DrawBondLightning(caster, target)
-        call ARX(effectPath, target, "overhead", 25)
+        call AttachEffectUntilDeathOrTimeout(effectPath, target, "overhead", 25)
         set bondedUnits[1] = target
         call SaveUnitHandle(HY, h, HY_KEY_PRIMARY_TARGET, bondedUnits[1])
         call TriggerRegisterUnitEvent(t, bondedUnits[1], EVENT_UNIT_DAMAGED)
@@ -114,7 +114,7 @@ scope FatalBonds
                 call TriggerRegisterUnitEvent(t, bondedUnits[i], EVENT_UNIT_DAMAGED)
                 call GroupAddUnit(bondGroup, bondedUnits[i])
                 call GroupRemoveUnit(searchGroup, bondedUnits[i])
-                call ARX(effectPath, bondedUnits[i], "overhead", 25)
+                call AttachEffectUntilDeathOrTimeout(effectPath, bondedUnits[i], "overhead", 25)
                 set i = i + 1
             else
             exitwhen true

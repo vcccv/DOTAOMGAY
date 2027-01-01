@@ -38,7 +38,7 @@ scope Glimpse
             call DestroyEffect(LoadEffectHandle(HY, h, HY_KEY_TAIL_FX_2))
             call FlushChildHashtable(HY, h)
             call DestroyTrigger(t)
-            call EPX(target, 4411, 1)
+            call StartTimedUnitFlag(target, 4411, 1)
             call SetUnitPosition(target, destX, destY)
             call PanCameraToTimedForPlayer(GetOwningPlayer(target), destX, destY, 0)
         elseif IsUnitMagicImmune(target) then

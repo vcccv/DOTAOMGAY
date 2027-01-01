@@ -170,7 +170,7 @@ scope RollingBoulder
             set enumStoneConsumed  = consumed
             set enumMagnetizedHero = null
 
-            call GroupEnumUnitsInArea(enumGroup, GetUnitX(caster), GetUnitY(caster), 150, Condition(function DJX))
+            call GroupEnumUnitsInArea(enumGroup, GetUnitX(caster), GetUnitY(caster), 150, Condition(function FilterLivingEnemyNotMagicImmune))
             call ForGroup(enumGroup, function OnEnumRollCollide)
             call DeallocateGroup(enumGroup)
 

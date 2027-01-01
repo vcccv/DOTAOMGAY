@@ -161,9 +161,9 @@ scope PrecisionAura
         endif
     endfunction
 
-    // 主动开启强击光环：使全图远程非英雄友军享受 30 秒加成（EPX 为公共限时标记助手）
+    // 主动开启强击光环，使全图远程非英雄友军享受 30 秒加成。
     function PrecisionAuraOnSpellEffect takes nothing returns nothing
-        call EPX(GetTriggerUnit(), HY_KEY_ACTIVE_CREEP_BUFF, 30)
+        call StartTimedUnitFlag(GetTriggerUnit(), HY_KEY_ACTIVE_CREEP_BUFF, 30)
     endfunction
 
     function PrecisionAuraOnLearn takes nothing returns nothing

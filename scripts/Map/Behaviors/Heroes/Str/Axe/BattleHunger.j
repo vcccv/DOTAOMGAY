@@ -98,7 +98,7 @@ scope BattleHunger
         local group g = AllocationGroup(301)
         set TempUnit = owner
         set enumAfflictedCount = 0
-        call GroupEnumUnitsInRange(g, 0, 0, 9999, Condition(function DHX))
+        call GroupEnumUnitsInRange(g, 0, 0, 9999, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function OnCountAfflicted)
         call DeallocateGroup(g)
         if enumAfflictedCount == 0 then

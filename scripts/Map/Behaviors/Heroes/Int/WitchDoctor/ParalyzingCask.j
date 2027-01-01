@@ -13,7 +13,7 @@ scope ParalyzingCask
     private function FindNextTarget takes unit caster, unit fromUnit returns unit
         local group g = AllocationGroup(419)
         set TempUnit = caster
-        call GroupEnumUnitsInArea(g, GetUnitX(fromUnit), GetUnitY(fromUnit), 600, Condition(function DQX))
+        call GroupEnumUnitsInArea(g, GetUnitX(fromUnit), GetUnitY(fromUnit), 600, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
         call GroupRemoveUnit(g, fromUnit)
         set TempUnit = GroupPickRandomUnit(g)
         call DeallocateGroup(g)
@@ -130,7 +130,7 @@ scope ParalyzingCask
         local unit caster = LoadUnitHandle(OtherHashTable2, 'A3E9', 0)
         local unit target = LoadUnitHandle(OtherHashTable2, 'A3E9', 1)
         local integer level = LoadInteger(OtherHashTable2, 'A3E9', 0)
-        call T4V(caster)
+        call PlayLotusReflectEffect(caster)
         call StartCask(caster, target, level, true)
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
         set caster = null

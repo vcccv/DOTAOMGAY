@@ -176,7 +176,7 @@ scope Haunt
     private function OnEnumRealityDamage takes nothing returns nothing
         local unit victim = GetEnumUnit()
         if LoadInteger(HY, GetHandleId(victim), 'A0H9') != 1 then
-            call EPX(victim, 'A0H9', 6)
+            call StartTimedUnitFlag(victim, 'A0H9', 6)
             call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Orc\\SpiritLink\\SpiritLinkZapTarget.mdl", victim, "chest"))
             call UnitDamageTargetEx(s_realityCaster, victim, 1, GetUnitAbilityLevel(s_realityCaster, 'A0H9') * 50 + 50)
         endif
@@ -186,7 +186,7 @@ scope Haunt
     private function ExplodeIllusion takes unit caster, unit illusion returns nothing
         local group enumGroup = AllocationGroup(395)
         set TempUnit = caster
-        call GroupEnumUnitsInArea(enumGroup, GetUnitX(illusion), GetUnitY(illusion), 350, Condition(function DJX))
+        call GroupEnumUnitsInArea(enumGroup, GetUnitX(illusion), GetUnitY(illusion), 350, Condition(function FilterLivingEnemyNotMagicImmune))
         set s_realityCaster = caster
         call KillUnit(illusion)
         call ForGroup(enumGroup, function OnEnumRealityDamage)

@@ -25,7 +25,7 @@ scope FreezingField
         set enumCaster = caster
         set TempUnit = caster
         // 单次冰爆沿用原来的中心判定；扩大的是减速光环和冰爆生成区域。
-        call GroupEnumUnitsInRange(g, x, y, 275, Condition(function DJX))
+        call GroupEnumUnitsInRange(g, x, y, 275, Condition(function FilterLivingEnemyNotMagicImmune))
         call ForGroup(g, function OnEnumDamage)
         call DeallocateGroup(g)
         set g = null

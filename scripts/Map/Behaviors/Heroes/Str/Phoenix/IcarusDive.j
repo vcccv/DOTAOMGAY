@@ -143,7 +143,7 @@ scope IcarusDive
             set TempUnit = caster
             set enumCaster = caster
             set enumLevel = level
-            call GroupEnumUnitsInArea(g, x, y, 325, Condition(function DQX))
+            call GroupEnumUnitsInArea(g, x, y, 325, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
             call ForGroup(g, function OnEnumHitUnit)
             call DeallocateGroup(g)
         endif
@@ -166,8 +166,8 @@ scope IcarusDive
         local real ty = sy + 1400 / 2 * Sin(angle)
         local real hp = GetWidgetLife(caster)
         call SetWidgetLife(caster, hp - hp * .15)
-        call EPX(caster, 4301, 2)
-        call EPX(caster, 4415, 2)
+        call StartTimedUnitFlag(caster, 4301, 2)
+        call StartTimedUnitFlag(caster, 4415, 2)
         call TriggerRegisterTimerEvent(trig, .02, true)
         call TriggerRegisterDeathEvent(trig, caster)
         call TriggerRegisterUnitEvent(trig, caster, EVENT_UNIT_SPELL_EFFECT)

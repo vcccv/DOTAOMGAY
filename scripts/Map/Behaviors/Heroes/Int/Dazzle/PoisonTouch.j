@@ -121,7 +121,7 @@ scope PoisonTouch
         local unit target = LoadUnitHandle(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 1)
         local integer level = LoadInteger(OtherHashTable2, LOTUS_ORB_ABILITY_ID, 0)
 
-        call T4V(reflector)
+        call PlayLotusReflectEffect(reflector)
         if UnitHasSpellShield(target) == false then
             call LaunchPoisonTouch(reflector, target, level, true)
         endif

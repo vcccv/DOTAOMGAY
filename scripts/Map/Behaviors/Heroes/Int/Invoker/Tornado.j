@@ -59,7 +59,7 @@ scope Tornado
         set TempUnit = tornadoDummy
         set enumHitGroup = hitGroup
         set enumLevel = level
-        call GroupEnumUnitsInArea(enumGroup, x, y, 200, Condition(function DHX))
+        call GroupEnumUnitsInArea(enumGroup, x, y, 200, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(enumGroup, function OnEnumApply)
         call DeallocateGroup(enumGroup)
         if remDist <= 30 or GetTriggerEvalCount(trig) > LoadInteger(HY, h, HY_KEY_MAX_TICKS) then

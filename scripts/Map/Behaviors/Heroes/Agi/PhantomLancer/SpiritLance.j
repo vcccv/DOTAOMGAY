@@ -171,7 +171,7 @@ scope SpiritLance
 
     // 莲花球反射灵魂之矛
     function SpiritLanceOnEchoShellReflect takes nothing returns nothing
-        call T4V(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
+        call PlayLotusReflectEffect(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
         call LaunchLance(LoadUnitHandle(OtherHashTable2, 'A3E9', 0), LoadInteger(OtherHashTable2, 'A3E9', 0), LoadUnitHandle(OtherHashTable2, 'A3E9', 1), UnitHasSpellShield(LoadUnitHandle(OtherHashTable2, 'A3E9', 1)) == false)
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
     endfunction

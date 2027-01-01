@@ -96,10 +96,10 @@ scope Reincarnation
                 call SetUnitVertexColor(victim, 140, 120, 100, 70)
                 call DisableUnitBloodstone(victim)
                 if LoadInteger(HY, GetHandleId(victim), 4333) == 1 then
-                    call EPX(victim, 4334, 4.01)
+                    call StartTimedUnitFlag(victim, 4334, 4.01)
                 endif
                 if LoadInteger(HY, GetHandleId(victim), 4418) == 1 then
-                    call EPX(victim, 4419, 4.01)
+                    call StartTimedUnitFlag(victim, 4419, 4.01)
                 endif
             elseif LoadInteger(HY, h, HY_KEY_WRAITH_PHASE) == 1 then
                 call SaveInteger(HY, h, HY_KEY_WRAITH_PHASE, 2)
@@ -319,7 +319,7 @@ scope Reincarnation
             if GetUnitAbilityLevel(owner, 'A3DK') != 0 then
                 call UnitRemoveAbility(owner, 'A3DK')
             endif
-            call EPX(owner, 'A1AZ', 3.)
+            call StartTimedUnitFlag(owner, 'A1AZ', 3.)
             if IsTerrainPathable(GetUnitX(owner), GetUnitY(owner), PATHING_TYPE_WALKABILITY) then
                 call Y_X(owner)
             endif

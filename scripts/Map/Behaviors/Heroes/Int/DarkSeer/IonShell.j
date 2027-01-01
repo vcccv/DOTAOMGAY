@@ -41,7 +41,7 @@ scope IonShell
             set TempUnit = caster
             set enumCaster = caster
             set enumDamage = 1. + 2. * LoadInteger(HY, h, HY_KEY_LEVEL)
-            call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 250, Condition(function DJX))
+            call GroupEnumUnitsInArea(g, GetUnitX(target), GetUnitY(target), 250, Condition(function FilterLivingEnemyNotMagicImmune))
             call GroupRemoveUnit(g, target)
             call ForGroup(g, function OnEnumDamage)
             call DeallocateGroup(g)

@@ -60,7 +60,7 @@ scope StaticStorm
             set enumCaster = caster
             set enumDamage = .25 * (150 + 50 * level) * (count / 20.)
             set enumHasScepter = hasScepter
-            call GroupEnumUnitsInArea(g, GetUnitX(stormDummy), GetUnitY(stormDummy), 450, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(stormDummy), GetUnitY(stormDummy), 450, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function OnEnumStormTarget)
             call DeallocateGroup(g)
             set enumCaster = null

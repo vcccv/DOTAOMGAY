@@ -28,7 +28,7 @@ scope WintersCurse
     endfunction
 
     private function ReleaseTauntEnum takes nothing returns nothing
-        call EPX(GetEnumUnit(), HY_KEY_CURSE_TAUNT, .75)
+        call StartTimedUnitFlag(GetEnumUnit(), HY_KEY_CURSE_TAUNT, .75)
         if IsUnitType(GetEnumUnit(), UNIT_TYPE_HERO) then
             call SelectUnitAddForPlayer(GetEnumUnit(), GetOwningPlayer(GetEnumUnit()))
         endif
@@ -61,7 +61,7 @@ scope WintersCurse
             set enumTrigger = t
             set nearby = AllocationGroup(485)
             set TempUnit = caster
-            call GroupEnumUnitsInArea(nearby, GetUnitX(target), GetUnitY(target), 350, Condition(function DQX))
+            call GroupEnumUnitsInArea(nearby, GetUnitX(target), GetUnitY(target), 350, Condition(function FilterNonMagicImmuneEnemyNotAncientOrBear))
             call GroupRemoveUnit(nearby, target)
             call ForGroup(nearby, function AddAffectedEnum)
             call DeallocateGroup(nearby)

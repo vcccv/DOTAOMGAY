@@ -74,7 +74,7 @@ scope Powershot
         set ArrowTreesKilled = treesKilled
         set ArrowUnitsHit = unitsHit
         set TempUnit = missile
-        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function FilterLivingEnemyNotMagicImmune))
         call ForGroup(g, function PowershotDamageEnumUnit)
         call DeallocateGroup(g)
         call SaveInteger(HY, h, HY_KEY_UNITS_HIT, ArrowUnitsHit)

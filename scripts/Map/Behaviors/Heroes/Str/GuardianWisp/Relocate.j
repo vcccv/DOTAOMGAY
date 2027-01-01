@@ -100,7 +100,7 @@ scope Relocate
                 endif
                 if tethered != null and IsUnitDeath(tethered) == false and GetOwningPlayer(tethered) != SentinelPlayers[0] and GetOwningPlayer(tethered) != ScourgePlayers[0] and LoadBoolean(HY, GetHandleId(GetOwningPlayer(tethered)), 139) == false then
                     call DestroyEffect(AddSpecialEffect(fxPath, GetUnitX(tethered), GetUnitY(tethered)))
-                    call EPX(tethered, 4402, 1)
+                    call StartTimedUnitFlag(tethered, 4402, 1)
                     call SetUnitPosition(tethered, tx, ty)
                     if IsUnitType(tethered, UNIT_TYPE_HERO) and IsUnitDeath(tethered) == false then
                         call PanCameraToTimedForPlayer(GetOwningPlayer(tethered), tx, ty, 0)
@@ -116,7 +116,7 @@ scope Relocate
                 endif
                 if tethered != null and IsUnitDeath(tethered) == false and GetOwningPlayer(tethered) != SentinelPlayers[0] and GetOwningPlayer(tethered) != ScourgePlayers[0] and LoadBoolean(HY, GetHandleId(GetOwningPlayer(tethered)), 139) == false then
                     call DestroyEffect(AddSpecialEffect(fxPath, GetUnitX(tethered), GetUnitY(tethered)))
-                    call EPX(tethered, 4402, 1)
+                    call StartTimedUnitFlag(tethered, 4402, 1)
                     call SetUnitPosition(tethered, sx, sy)
                     if IsUnitType(tethered, UNIT_TYPE_HERO) and IsUnitDeath(tethered) == false then
                         call PanCameraToTimedForPlayer(GetOwningPlayer(tethered), sx, sy, 0)

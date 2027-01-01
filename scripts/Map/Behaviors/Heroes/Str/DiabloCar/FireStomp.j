@@ -11,7 +11,7 @@ scope FireStomp
         call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Other\\Doom\\DoomDeath.mdl", x, y))
         call DestroyEffect(AddSpecialEffect("Objects\\Spawnmodels\\Other\\NeutralBuildingExplosion\\NeutralBuildingExplosion.mdl", x, y))
         set TempUnit = u
-        call GroupEnumUnitsInArea(g, x, y, 350, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, x, y, 350, Condition(function FilterLivingEnemyNotMagicImmune))
         loop
             set u2 = FirstOfGroup(g)
         exitwhen u2 == null

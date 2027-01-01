@@ -89,7 +89,7 @@ scope ShadowWave
         call SetWidgetLife(caster, GetWidgetLife(caster) + healAmount)
         call DamageEnemiesAround(caster, caster, healAmount)
         call GroupAddUnit(hitGroup, caster)
-        call ARX(effectPath, caster, attachPoint, 2)
+        call AttachEffectUntilDeathOrTimeout(effectPath, caster, attachPoint, 2)
         if target == caster then
             set chainUnits[i] = PickNextBounceTarget(hitGroup, caster, caster)
         else
@@ -106,7 +106,7 @@ scope ShadowWave
         call SetWidgetLife(chainUnits[i], GetWidgetLife(chainUnits[i]) + healAmount)
         call DamageEnemiesAround(caster, chainUnits[i], healAmount)
         call GroupAddUnit(hitGroup, chainUnits[i])
-        call ARX(effectPath, chainUnits[i], attachPoint, 2)
+        call AttachEffectUntilDeathOrTimeout(effectPath, chainUnits[i], attachPoint, 2)
         call ALX("SPLK", GetUnitX(caster), GetUnitY(caster), GetUnitX(chainUnits[i]), GetUnitY(chainUnits[i]), .3, .5, .9, 1, .7)
 
         set i = 2
@@ -117,7 +117,7 @@ scope ShadowWave
                 set finished = true
             else
                 call GroupAddUnit(hitGroup, chainUnits[i])
-                call ARX(effectPath, chainUnits[i], attachPoint, 2)
+                call AttachEffectUntilDeathOrTimeout(effectPath, chainUnits[i], attachPoint, 2)
                 call SetWidgetLife(chainUnits[i], GetWidgetLife(chainUnits[i]) + healAmount)
                 call DamageEnemiesAround(caster, chainUnits[i], healAmount)
                 call ALX("SPLK", GetUnitX(chainUnits[i - 1]), GetUnitY(chainUnits[i - 1]), GetUnitX(chainUnits[i]), GetUnitY(chainUnits[i]), .3, .5, .9, 1, .7)

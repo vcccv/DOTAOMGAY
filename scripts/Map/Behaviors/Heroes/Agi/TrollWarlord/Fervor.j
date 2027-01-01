@@ -35,7 +35,7 @@ scope Fervor
             call SaveUnitHandle(HY, h, HY_KEY_LAST_TARGET, target)
         endif
         // 4271 为热血战魂内置冷却键
-        call EPX(attacker, 4271, .4)
+        call StartTimedUnitFlag(attacker, 4271, .4)
         set lastTarget = null
     endfunction
 

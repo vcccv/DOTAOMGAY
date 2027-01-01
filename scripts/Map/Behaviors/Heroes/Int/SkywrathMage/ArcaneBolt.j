@@ -33,7 +33,7 @@ scope ArcaneBolt
     endfunction
 
     function ArcaneBoltOnReflect takes nothing returns nothing
-        call T4V(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
+        call PlayLotusReflectEffect(LoadUnitHandle(OtherHashTable2, 'A3E9', 0))
         if UnitHasSpellShield(LoadUnitHandle(OtherHashTable2, 'A3E9', 1)) == false then
             call Launch(LoadUnitHandle(OtherHashTable2, 'A3E9', 0), LoadUnitHandle(OtherHashTable2, 'A3E9', 1), LoadInteger(OtherHashTable2, 'A3E9', 0))
         endif

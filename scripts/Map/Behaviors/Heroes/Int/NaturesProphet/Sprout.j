@@ -30,7 +30,7 @@ scope Sprout
         set enumCenterY = y
         if IsUnitAlly(caster, GetOwningPlayer(target)) or not UnitHasSpellShield(GetSpellTargetUnit()) then
             set TempUnit = caster
-            call GroupEnumUnitsInRange(g, x, y, 150, Condition(function DHX))
+            call GroupEnumUnitsInRange(g, x, y, 150, Condition(function FilterLivingEnemyNonStructureNonWard))
             call BEX(CreateFogModifierRadiusLocBJ(true, GetOwningPlayer(caster), FOG_OF_WAR_VISIBLE, targetLoc, 1000.), 2 + GetUnitAbilityLevel(caster, 'A21E'))
             set idx = 1
             set maxTrees = 8

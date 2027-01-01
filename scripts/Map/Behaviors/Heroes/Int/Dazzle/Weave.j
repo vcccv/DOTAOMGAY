@@ -83,10 +83,10 @@ scope Weave
     endfunction
 
     private function OnEnumAttachWeaveFx takes nothing returns nothing
-        call ARX("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "chest", 3)
-        call ARX("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "chest", 3)
-        call ARX("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "right hand", 3)
-        call ARX("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "left hand", 3)
+        call AttachEffectUntilDeathOrTimeout("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "chest", 3)
+        call AttachEffectUntilDeathOrTimeout("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "chest", 3)
+        call AttachEffectUntilDeathOrTimeout("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "right hand", 3)
+        call AttachEffectUntilDeathOrTimeout("Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl", GetEnumUnit(), "left hand", 3)
     endfunction
 
     function WeaveOnSpellEffect takes nothing returns nothing

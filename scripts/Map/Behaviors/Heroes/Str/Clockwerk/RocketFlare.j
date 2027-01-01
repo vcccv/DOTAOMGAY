@@ -33,7 +33,7 @@ scope RocketFlare
         set TempUnit = caster
         set enumCaster = caster
         set enumDamage = damage
-        call GroupEnumUnitsInArea(g, x, y, 575, Condition(function DHX))
+        call GroupEnumUnitsInArea(g, x, y, 575, Condition(function FilterLivingEnemyNonStructureNonWard))
         call ForGroup(g, function OnEnumDamageTarget)
         call DeallocateGroup(g)
 

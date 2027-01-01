@@ -65,7 +65,7 @@ scope DoubleEdge
         local unit caster = LoadUnitHandle(OtherHashTable2, 'A3E9', 0)
         local unit target = LoadUnitHandle(OtherHashTable2, 'A3E9', 1)
 
-        call T4V(caster)
+        call PlayLotusReflectEffect(caster)
         call ApplyDoubleEdge(caster, target, LoadInteger(OtherHashTable2, 'A3E9', 0), true)
         call FlushChildHashtable(OtherHashTable2, 'A3E9')
 

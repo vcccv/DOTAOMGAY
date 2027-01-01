@@ -82,7 +82,7 @@ scope TheSwarm
 
     private function TargetFilter takes nothing returns boolean
         local unit candidate = GetFilterUnit()
-        local boolean ok = DHX() and LoadInteger(HY, GetHandleId(candidate), 4290) != 1 and (IsUnitVisibleToPlayer(candidate, GetOwningPlayer(TempUnit)) or IsUnitCloaked(candidate) == false)
+        local boolean ok = FilterLivingEnemyNonStructureNonWard() and LoadInteger(HY, GetHandleId(candidate), 4290) != 1 and (IsUnitVisibleToPlayer(candidate, GetOwningPlayer(TempUnit)) or IsUnitCloaked(candidate) == false)
         set candidate = null
         return ok
     endfunction

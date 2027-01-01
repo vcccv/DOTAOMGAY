@@ -118,7 +118,7 @@ scope Magnetize
         set TempUnit         = caster
         set enumCaster       = caster
         set enumSpreadSource = originUnit
-        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function DJX))
+        call GroupEnumUnitsInArea(g, x, y, radius, Condition(function FilterLivingEnemyNotMagicImmune))
         call ForGroup(g, function OnEnumApplyMagnetize)
         call DeallocateGroup(g)
 

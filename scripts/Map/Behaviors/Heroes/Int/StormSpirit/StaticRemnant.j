@@ -50,7 +50,7 @@ scope StaticRemnant
             set TempUnit = remnant
             set RemnantDummy = remnant
             set RemnantDamage = 100 + 40 * level
-            call GroupEnumUnitsInArea(g, GetUnitX(remnant), GetUnitY(remnant), 260, Condition(function DHX))
+            call GroupEnumUnitsInArea(g, GetUnitX(remnant), GetUnitY(remnant), 260, Condition(function FilterLivingEnemyNonStructureNonWard))
             call ForGroup(g, function StaticRemnantDamageEnumUnit)
             call DeallocateGroup(g)
             call DestroyEffect(AddSpecialEffect("Abilities\\Weapons\\Bolt\\BoltImpact.mdl", GetUnitX(remnant), GetUnitY(remnant)))
