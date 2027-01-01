@@ -1,0 +1,7 @@
+#include "DebugCommands.j"
+#include "InfoCommands.j"
+#include "InventoryCommands.j"
+#include "HeroCommands.j"
+#include "SettingsCommands.j"
+#include "PresentationCommands.j"
+#include "RollCommands.j"
