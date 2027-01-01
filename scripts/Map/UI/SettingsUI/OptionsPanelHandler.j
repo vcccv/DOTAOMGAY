@@ -1,5 +1,5 @@
 
-library OptionsPanelHandler requires OptionsPanelFrame, PlayerSettingsLib
+library OptionsPanelHandler requires OptionsPanelFrame, PlayerSettingsLib, WidescreenSystem
     
     // 同步事件
     private function CheckBoxOnClickSync takes nothing returns nothing
@@ -8,14 +8,19 @@ library OptionsPanelHandler requires OptionsPanelFrame, PlayerSettingsLib
         local User    pid   = User[Frame.GetTriggerPlayer()]
 
         local Frame   highlight = GetSettingsPanelCheckBoxHighLightByIndex(index)
+        local boolean enabled   = not PlayerSettings[pid].IsSettingEnable(index)
 
-        call PlayerSettings[pid].EnableSetting(index, not PlayerSettings[pid].IsSettingEnable(index))
+        call PlayerSettings[pid].EnableSetting(index, enabled)
         if pid == User.LocalId then
-            call highlight.SetVisible(PlayerSettings[pid].IsSettingEnable(index))
-        endif
+            call highlight.SetVisible(enabled)
 
-        if index == PlayerSettings.SHOW_COMMAND_BUTTON_HOTKEY then
-            call MHUI_EnableDrawAbilsHotkey(PlayerSettings[pid].IsSettingEnable(index))
+            if index == PlayerSettings.SHOW_COMMAND_BUTTON_HOTKEY then
+                call MHUI_EnableDrawAbilsHotkey(enabled)
+            elseif index == PlayerSettings.ENABLE_WIDESCREEN then
+                call WidescreenSystem_SetEnabled(enabled)
+            elseif index == PlayerSettings.HUD_SIDE_PANELS then
+                call WidescreenSystem_SetHudSidePanelsEnabled(enabled)
+            endif
         endif
     endfunction
 
@@ -58,6 +63,12 @@ library OptionsPanelHandler requires OptionsPanelFrame, PlayerSettingsLib
 
         call SetCheckBoxData(PlayerSettings.HOLDING_ALT_SHOWS_TOWER_ATTACK_RANGE, "按住ALT键显示防御塔攻击范围", /*
         */ "按住ALT键会显示防御塔的攻击范围。")
+
+        call SetCheckBoxData(PlayerSettings.ENABLE_WIDESCREEN, "宽屏模式", /*
+        */ "开启后启用16:9/21:9宽屏视野与界面自适应缩放，关闭则退回4:3视图。(若外部已加载独立宽屏插件则由外部插件接管)")
+
+        call SetCheckBoxData(PlayerSettings.HUD_SIDE_PANELS, "平视显示侧栏", /*
+        */ "在这里开关平视显示侧栏。开启时显示底部两侧装饰侧栏，关闭时隐藏侧栏并允许点击侧翼世界区域。")
     endfunction
 
 endlibrary

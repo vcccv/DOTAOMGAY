@@ -3,12 +3,16 @@
 library UIManager /*
     */ requires /*
     */ UISystem, /*
+    */ PlayerSettingsLib, /*
+    */ WidescreenSystem, /*
     */ optional CommandButtonHelper,    /*
     */ optional CallCommandButton,      /*
     */ optional TownPortalScrollFrame,  /*
-    */ optional TownPortalScrollHandler /*
+    */ optional TownPortalScrollHandler,/*
     */ optional DisableResourceTrading, /*
-    */ optional SettingsPanelHandler  , /*
+    */ optional OptionsPanelFrame,      /*
+    */ optional OptionsPanelHandler,    /*
+    */ optional SettingsPanelHandler    /*
     */
 
     private function OnUdpate takes nothing returns nothing
@@ -33,6 +37,10 @@ library UIManager /*
         static if DEBUG_MODE then
             call BJDebugMsg("插件版本：" + MHGame_GetPluginVersion())
         endif
+
+        call WidescreenSystem_SetEnabled(PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.ENABLE_WIDESCREEN))
+        call WidescreenSystem_SetHudSidePanelsEnabled(PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.HUD_SIDE_PANELS))
+        call WidescreenSystem_Init()
         
         call DzFrameSetUpdateCallbackByCode(function OnUdpate)
 

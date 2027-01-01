@@ -175,6 +175,10 @@ library PlayerSettingsLib requires PlayerUtils
         static integer SHOW_COMMAND_BUTTON_HOTKEY           = 9
         // 显示冷却时间
         static integer SHOW_COMMAND_BUTTON_COOLDOWN         = 10
+        // 宽屏模式
+        static integer ENABLE_WIDESCREEN                    = 11
+        // 平视显示侧栏
+        static integer HUD_SIDE_PANELS                      = 12
 
         private static boolean array Options [16][500]
 
@@ -224,6 +228,8 @@ library PlayerSettingsLib requires PlayerUtils
         set i = 0
         loop
             exitwhen i > 15
+            call PlayerSettings[i].EnableSettingNotStore(PlayerSettings.ENABLE_WIDESCREEN, true)
+            call PlayerSettings[i].EnableSettingNotStore(PlayerSettings.HUD_SIDE_PANELS  , true)
             set i = i + 1
         endloop
 
@@ -241,6 +247,8 @@ library PlayerSettingsLib requires PlayerUtils
                 call PlayerSettings[i].EnableSettingNotStore(PlayerSettings.HOLDING_ALT_SHOWS_TOWER_ATTACK_RANGE, true)
                 call PlayerSettings[i].EnableSettingNotStore(PlayerSettings.SHOW_COMMAND_BUTTON_HOTKEY          , true)
                 call PlayerSettings[i].EnableSettingNotStore(PlayerSettings.SHOW_COMMAND_BUTTON_COOLDOWN        , true)
+                call PlayerSettings[i].EnableSettingNotStore(PlayerSettings.ENABLE_WIDESCREEN                   , true)
+                call PlayerSettings[i].EnableSettingNotStore(PlayerSettings.HUD_SIDE_PANELS                     , true)
 
                 set value = DzAPI_Map_GetServerValue(Player(i), "SOptions")
                 if StringLength(value) > 0 then

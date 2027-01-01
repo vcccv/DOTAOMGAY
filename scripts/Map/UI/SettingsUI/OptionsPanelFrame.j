@@ -43,6 +43,12 @@ library OptionsPanelFrame requires SettingsPanelFrame
 
         set frame = SettingsPanelCreateCheckBox(PanelFrame, PlayerSettings.HOLDING_ALT_SHOWS_TOWER_ATTACK_RANGE)
         call SetCheckBoxPoint(frame, 2, 2)
+
+        set frame = SettingsPanelCreateCheckBox(PanelFrame, PlayerSettings.ENABLE_WIDESCREEN)
+        call SetCheckBoxPoint(frame, 2, 3)
+
+        set frame = SettingsPanelCreateCheckBox(PanelFrame, PlayerSettings.HUD_SIDE_PANELS)
+        call SetCheckBoxPoint(frame, 2, 4)
     endfunction
 
 endlibrary
