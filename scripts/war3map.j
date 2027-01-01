@@ -1434,22 +1434,6 @@ function GetLocalAbilityId takes integer x, integer y returns integer
     return GetStartLocPrioSlot(x, y) // lua hook了此函数 返回的是message.button(x, y)
 endfunction
 
-// 修正单位的技能 变身会导致单位非法拥有被动技能
-function FixUnitSkillsBug takes unit u returns nothing
-	//local integer i = 1
-	//local integer lv
-	//loop
-	//	set lv = GetUnitAbilityLevel(u, PassiveSkill_Learned[i])
-	//	if lv == 0 and(GetUnitAbilityLevel(u, PassiveSkill_Real[i])> 0 or GetUnitAbilityLevel(u, PassiveSkill_SpellBook[i])> 0 or GetUnitAbilityLevel(u, PassiveSkill_Buff[i])> 0) then
-	//		call UnitRemoveAbility(u, PassiveSkill_Real[i])
-	//		call UnitRemoveAbility(u, PassiveSkill_SpellBook[i])
-	//		call UnitRemoveAbility(u, PassiveSkill_Buff[i])
-	//		call UnitRemoveAbility(u, PassiveSkill_Show[i])
-	//	endif
-	//	set i = i + 1
-	//exitwhen i > PassiveAbilityMaxCount
-	//endloop
-endfunction
 
 // 修正过后的BJ
 function YDWETriggerRegisterEnterRectSimpleNull takes trigger trig, rect r returns event
@@ -1480,24 +1464,9 @@ function GetSetupText takes string msg, boolean enable returns nothing
 	call DisplayTimedTextToPlayer(LocalPlayer, 0, 0, DisplayTextDuration[LocalPlayerId], "|CFFFF8000[设置]|R |c006699CC" + msg + GetEnableText(enable)) 
 endfunction
 
-function STV takes nothing returns nothing
-	local integer id = LoadInteger(HY, GetHandleId(GetExpiredTimer()), 0)
-	set IsAttackEffectEnabled[id] = false
-endfunction
 
-function EnableAttackEffectByTime takes integer i, real time returns nothing
-	set IsAttackEffectEnabled[i] = true
-	if time == 0 then
-		return
-	endif
-	if O[i]== null then
-		set O[i] = CreateTimer()
-		call SaveInteger(HY, GetHandleId(O[i]), 0, i)
-	endif
-	if TimerGetRemaining(O[i])< time then
-		call TimerStart(O[i], time, false, function STV)
-	endif
-endfunction
+#include "Map\\_CoreSystems\\AbilitySystem\\AttackEffects.j"
+
 
 function SingleDebug takes string s returns nothing
 	if TEST_MODE then
@@ -1662,100 +1631,9 @@ function GetHeroFootAttachPointName takes unit u returns string
 	return "foot"
 endfunction
 
-function GetPlayerChacheKey takes integer i returns string
-	if i == 10 then
-		return ":"
-	elseif i == 11 then
-		return ";"
-	endif
-	return I2S(i)
-endfunction
 
-function StorePlayerCacheData takes string missionKey, string key, integer value returns nothing
-	call StoreInteger(PlayerCache, missionKey, key, value)
-	call SyncStoredInteger(PlayerCache, missionKey, key)
-endfunction
-function StoreMetaCacheData takes string missionKey, string key, integer value returns nothing
-	call StoreInteger(MetaCache, missionKey, key, value)
-	call SyncStoredInteger(MetaCache, missionKey, key)
-endfunction
-function StoreMapIdCacheData takes string missionKey, string key, integer value returns nothing
-	call StoreInteger(MapIdCache, missionKey, key, value)
-	call SyncStoredInteger(MapIdCache, missionKey, key)
-endfunction
+#include "Map\\GamePlay\\MatchStats\\ResultCache.j"
 
-function UXV takes nothing returns boolean
-	local integer n = 0
-	local integer i = 1
-	local player p
-	local boolean b = false
-	loop
-		set p = Player(i)
-		if GetPlayerController(p) == MAP_CONTROL_USER and GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
-			set n = n + 1
-		endif
-		set i = i + 1
-		if i == 6 then
-			if (n == 0) then
-				set b = true
-			endif
-			set i = 7
-			set n = 0
-		elseif i == 12 then
-			if (n == 0) then
-				set b = true
-			endif
-		endif
-	exitwhen i > 11 or b
-	endloop
-	return b
-endfunction
-function GameEndStoreChacheData takes nothing returns nothing
-	local integer i = 0
-	local integer n = 1
-	if IsStoreGameEndChacheData then
-		return
-	endif
-	set IsStoreGameEndChacheData = true
-	loop
-		call StorePlayerCacheData("a", GetPlayerChacheKey(i), PlayerKillHerosCount[n])
-		call StorePlayerCacheData("b", GetPlayerChacheKey(i), PlayerHeroDeathCount[n])
-		call StorePlayerCacheData("c", GetPlayerChacheKey(i), PlayerAssistCount[n])
-		call StorePlayerCacheData("d", GetPlayerChacheKey(i), PlayerCreepLastHitCount[n])
-		call StorePlayerCacheData("e", GetPlayerChacheKey(i), PlayerCreepDenyCount[n])
-		call StorePlayerCacheData("f", GetPlayerChacheKey(i), LoadInteger(HY,(400 + n), 79))
-		set n = n + 1
-		set i = i + 1
-		if n == 6 then
-			set n = 7
-		endif
-	exitwhen i == 10
-	endloop
-endfunction
-function URV takes nothing returns nothing
-	set FA[GetPlayerId(GetTriggerPlayer())] = true
-	if UXV() then
-		call GameEndStoreChacheData()
-	endif
-endfunction
-function UIV takes nothing returns nothing
-	local integer i = 1
-	local trigger t = CreateTrigger()
-	local player p
-	loop
-		set p = Player(i)
-		if GetPlayerController(p) == MAP_CONTROL_USER and GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING then
-			call TriggerRegisterPlayerEventLeave(t, p)
-		endif
-		set i = i + 1
-		if i == 6 then
-			set i = 7
-		endif
-	exitwhen i == 12
-	endloop
-	call TriggerAddAction(t, function URV)
-	set t = null
-endfunction
 function UAV takes nothing returns nothing
 	call DisplayTextToPlayer(GetTriggerPlayer(), 0, 0, "UAV")
 endfunction
@@ -1826,188 +1704,21 @@ function ThrowLog takes nothing returns nothing
 	endif
 	call PreloadGenClear()
 endfunction
-function DestroyTimerAndFlushHT_P takes timer t returns nothing
-	call PauseTimer(t)
-	call FlushChildHashtable(ObjectHashTable, GetHandleId(t))
-	call DestroyTimer(t)
-endfunction
-function UPV takes unit u, string s returns nothing
-	call SaveStr(OtherHashTable, GetHandleId(u),'ORDR', s)
-endfunction
-function UQV takes unit u returns boolean
-	return LoadBoolean(OtherHashTable, GetHandleId(u),'ORDR')
-endfunction
-function USV takes unit u, integer UTV, real x, real y returns boolean
-	local boolean b
-	call SaveBoolean(OtherHashTable, GetHandleId(u),'ORDR', true)
-	set b = IssuePointOrderById(u, UTV, x, y)
-	call SaveBoolean(OtherHashTable, GetHandleId(u),'ORDR', false)
-	return b
-endfunction
-function UZV takes unit u, integer id returns boolean
-	local item it
-	local boolean U_V = false
-	local boolean U0V = true
-	set it = CreateItem(id, GetUnitX(u), GetUnitY(u))
-	if GetUnitAbilityLevel(u,'AInv') == 0 then
-		set U_V = true
-		call UnitAddPermanentAbility(u,'AInv')
-	endif
-	if UnitAddItem(u, it) == false then
-		set U0V = false
-	elseif GetWidgetLife(it)> 0 then
-		set U0V = false
-	endif
-	call RemoveItem(it)
-	if U_V then
-		call UnitRemoveAbility(u,'AInv')
-	endif
-	set it = null
-	return U0V
-endfunction
-function U1V takes unit d, integer orderId, unit u returns boolean
-	local boolean b = UnitRemoveAbility(u,'B0BI')
-	local boolean U2V = IssueTargetOrderById(d, orderId, u)
-	if b and U2V then
-		call UZV(u,'I0HM')
-	endif
-	return U2V
-endfunction
 
-function GetHeroMoveSpeed takes unit u returns real
-	return GetUnitMoveSpeed(u)
-endfunction
+#include "Map\\_CoreSystems\\UtilitiesSystem\\TimerCleanup.j"
+#include "Map\\_CoreSystems\\UtilitiesSystem\\GameTime.j"
 
-function WDV takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(t)
-	local integer buffId = LoadInteger(HY, h, 1)
-	local unit u = LoadUnitHandle(HY, h, 0)
-	call RemoveSavedHandle(HY, GetHandleId(u), buffId)
-	call UnitRemoveAbility(u, LoadInteger(HY, h, 0))
-	call UnitRemoveAbility(u, buffId)
-	call FlushChildHashtable(HY, h)
-	call DestroyTimer(t)
-	set t = null
-	set u = null
-endfunction
-function WHV takes unit u, integer buffId returns nothing
-	if GetUnitAbilityLevel(u, buffId) == 0 and(IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(u, LoadInteger(HY, GetHandleId(LoadTimerHandle(HY, GetHandleId(u), buffId)), 0)) == 0) then
-		return
-	endif
-	call TimerStart(LoadTimerHandle(HY, GetHandleId(u), buffId), .0, false, function WDV)
-	call UnitRemoveAbility(u, buffId)
-endfunction
-function UnitAddAbilityLevel1ToTimed takes unit u, integer abilId, integer buffId, real dur returns nothing
-	local timer   t = null
-	local integer h
-	set FK = false
-	if GetUnitAbilityLevel(u, buffId) == 0 then
-		set t = CreateTimer()
-	else
-		set t = LoadTimerHandle(HY, GetHandleId(u), buffId)
-	endif
-	set h = GetHandleId(t)
-	if HaveSavedInteger(HY, h, 0) and LoadInteger(HY, h, 0) != abilId then
-		call UnitRemoveAbility(u, LoadInteger(HY, h, 0))
-	endif
-	call SaveTimerHandle(HY, GetHandleId(u), buffId, t)
-	call UnitAddPermanentAbility(u, abilId)
-	set FK = true
-	call SaveUnitHandle(HY, h, 0, u)
-	call SaveInteger(HY, h, 0, abilId)
-	call SaveInteger(HY, h, 1, buffId)
-	if dur > 0 then
-		call TimerStart(t, dur, false, function WDV)
-	endif
-	set t = null
-endfunction
 
-function IsSpellingMorph takes nothing returns boolean //变身技能
-	local integer id = GetSpellAbilityId()
-	if id =='QM00' or id =='QM01' or id =='QB0K' or id =='QM02' or id =='QM03' or id =='QM04' or id =='A1RI' or id =='A332' then
-		return true
-	endif
-	return false
-endfunction
-function WSV takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(t)
-	local integer abilId = LoadInteger(ObjectHashTable, h, 0)
-	local unit u = LoadUnitHandle(ObjectHashTable, h, 0)
-	local integer abilLevel = GetUnitAbilityLevel(u, LoadInteger(ObjectHashTable, h, 2))
-	local boolean b = UnitRemoveAbility(u, LoadInteger(ObjectHashTable, h, 1)) == false
-	local integer playerIndex = GetPlayerId(GetOwningPlayer(u))
-	if abilId =='A065' and HeroSkill_BaseId[PlayerSkillIndices[playerIndex * MAX_SKILL_SLOTS + 6]]=='A065' then
-		set abilLevel = IP[GetPlayerId(GetOwningPlayer(u))* 2 + 2]
-	endif
-	set FK = false
-	call UnitAddAbility(u, abilId)
-	if GetUnitAbilityLevel(u, abilId) == 0 or b then
-		if b then
-			call UnitRemoveAbility(u, abilId)
-			set abilId = LoadInteger(ObjectHashTable, h, 3)
-			call UnitAddAbility(u, abilId)
-		else
-			set abilId = LoadInteger(ObjectHashTable, h, 3)
-		endif
-		call UnitRemoveAbility(u, LoadInteger(ObjectHashTable, h, 4))
-		set abilLevel = GetUnitAbilityLevel(u, LoadInteger(ObjectHashTable, h, 5))
-	endif
-	call UnitMakeAbilityPermanent(u, true, abilId)
-	call UnitSetAbilityLevelWhenAlive(u, abilId, abilLevel)
-	set FK = true
-	if LoadBoolean(ObjectHashTable, h, 0) then
-		call SaveBoolean(ObjectHashTable, GetHandleId(u), abilId, LoadBoolean(ObjectHashTable, abilId, 1))
-	endif
-	call DestroyTimerAndFlushHT_P(t)
-	set t = null
-	set u = null
-endfunction
-function WYV takes unit u, integer abilId, integer abilLevel returns nothing
-	local unit d = CreateUnit(Player( 14),'e00E', 0, 0, 0)
-	local timer t = CreateTimer()
-	local integer h = GetHandleId(t)
-	local integer WZV = LoadInteger(ObjectHashTable, abilId, 0)
-	local integer dummyUnit = LoadInteger(ObjectHashTable, abilId, 1)
-	local integer W0V = GetHandleId(u)
-	call SaveUnitHandle(ObjectHashTable, h, 0, u)
-	call SaveInteger(ObjectHashTable, h, 0, abilId)
-	call SaveInteger(ObjectHashTable, h, 1, WZV)
-	call SaveInteger(ObjectHashTable, h, 2, dummyUnit)
-	call SaveInteger(ObjectHashTable, h, 3, LoadInteger(ObjectHashTable, dummyUnit, 2))
-	call SaveInteger(ObjectHashTable, h, 4, LoadInteger(ObjectHashTable, abilId, 2))
-	call SaveInteger(ObjectHashTable, h, 5, LoadInteger(ObjectHashTable, abilId, 3))
-	set FK = false
-	call UnitRemoveAbility(u, abilId)
-	call UnitAddAbility(u, WZV)
-	call UnitSetAbilityLevelWhenAlive(u, WZV, abilLevel)
-	call UnitMakeAbilityPermanent(u, true, WZV)
-	call SaveTimerHandle(ObjectHashTable, W0V, abilId, t)
-	if LoadBoolean(ObjectHashTable, abilId, 0) then
-		call SaveBoolean(ObjectHashTable, h, 0, true)
-		call SaveBoolean(ObjectHashTable, W0V, abilId, LoadBoolean(ObjectHashTable, abilId, 1) == false)
-	endif
-	call UnitAddAbility(u,'A04R')
-	call UnitAddAbility(d,'A502')
-	call IssueTargetOrderById(d, 852248, u)
-	call UnitRemoveAbility(u,'A04R')
-	set FK = true
-	call TimerStart(t, LoadReal(ObjectHashTable, abilId, abilLevel), false, function WSV)
-	set d = null
-	set t = null
-endfunction
-function W1V takes unit u, integer abilId, integer abilLevel returns nothing
-	local integer W2V = LoadInteger(ObjectHashTable, abilId, 0)
-	if abilLevel == 1 then
-		call UnitAddAbility(u, W2V)
-		call UnitMakeAbilityPermanent(u, true, W2V)
-		return
-	endif
-	call UnitSetAbilityLevelWhenAlive(u, W2V, abilLevel)
-	call UnitSetAbilityLevelWhenAlive(u, LoadInteger(ObjectHashTable, abilId, 1), abilLevel)
-	call UnitSetAbilityLevelWhenAlive(u, LoadInteger(ObjectHashTable, abilId, 2), abilLevel)
-endfunction
+#include "Map\\_CoreSystems\\UnitSystem\\IssuedOrders.j"
+#include "Map\\_CoreSystems\\UnitSystem\\Proximity.j"
+
+
+#include "Map\\_CoreSystems\\ItemSystem\\Inventory\\TemporaryItems.j"
+#include "Map\\_CoreSystems\\ItemSystem\\Inventory\\ItemAccess.j"
+
+#include "Map\\_CoreSystems\\AbilitySystem\\Runtime\\_include"
+
+
 function W3V takes nothing returns nothing
 	call SaveBoolean(ObjectHashTable,'A065', 0, false)
 	call SaveInteger(ObjectHashTable,'A065', 0,'A528')
@@ -2104,10 +1815,6 @@ function S6E takes nothing returns nothing
 	endloop
 	set p = null
 endfunction
-function SetPlayerAbilityAvailableEx takes player p, integer abilId, boolean b returns nothing
-	call SaveBoolean(ObjectHashTable, GetHandleId(p), abilId, b == false)
-	call SetPlayerAbilityAvailable(p, abilId, b)
-endfunction
 function TVE takes integer id returns integer
 	local integer i = 0
 	loop
@@ -2119,39 +1826,7 @@ function TVE takes integer id returns integer
 	return - 1
 endfunction
 
-function TDE takes unit u, integer id, player p, boolean b, integer i returns nothing
-	local item it = UnitAddItemById(u, id)
-	call SetItemPlayer(it, p, b)
-	call SetItemUserData(it, i)
-	set it = null
-endfunction
 
-// 使得该技能不会受到重置单位所有冷却的影响
-function SetSkillDisableRefreshCoolDown takes integer skillId returns nothing
-	set DisableRefreshCoolDownSkillId[0] = DisableRefreshCoolDownSkillId[0] + 1
-	set DisableRefreshCoolDownSkillId[DisableRefreshCoolDownSkillId[0]] = skillId
-endfunction
-
-// 重置单位技能 但有一些技能是不会被重置的
-function UnitResetCooldownEx takes unit whichUnit returns nothing
-	//local integer i = 0
-	//loop
-	//exitwhen i > DisableRefreshCoolDownSkillId[0]
-	//	if GetUnitAbilityLevel(whichUnit, DisableRefreshCoolDownSkillId[i]) > 0 then
-	//		set Temp__ArrayReal[i] = YDWEGetUnitAbilityState(whichUnit, DisableRefreshCoolDownSkillId[i], 1)
-	//	endif
-	//	set i = i + 1
-	//endloop
-	call UnitResetCooldown(whichUnit)
-	//set i = 0
-	//loop
-	//exitwhen i > DisableRefreshCoolDownSkillId[0]
-	//	if Temp__ArrayReal[i] > 0 then
-	//		call YDWESetUnitAbilityState(whichUnit, DisableRefreshCoolDownSkillId[i], 1, Temp__ArrayReal[i])
-	//	endif
-	//	set i = i + 1
-	//endloop
-endfunction
 
 function TFE takes unit u returns nothing
 	local player p = GetOwningPlayer(u)
@@ -2415,9 +2090,6 @@ function WVE takes player p, boolean WXE returns nothing
 	call SetPlayerAbilityAvailable(p,'ACes', WXE)
 endfunction
 
-function GetGameTime takes nothing returns real
-	return TimerGetElapsed(GameTimer)
-endfunction
 
 function WRE takes nothing returns nothing
 	local timer t = GetExpiredTimer()
@@ -2537,18 +2209,6 @@ function WSE takes unit u returns nothing
 	call SaveUnitHandle(HY, GetHandleId(t), 0, u)
 	set t = null
 endfunction
-function GetUnitDistanceEx takes unit whichUnit, unit targetUnit returns real
-	local real sx = GetUnitX(whichUnit)
-	local real sy = GetUnitY(whichUnit)
-	local real tx = GetUnitX(targetUnit)
-	local real ty = GetUnitY(targetUnit)
-	if whichUnit == null or targetUnit == null then
-		return I2R( 1410065407)
-	else
-		return SquareRoot((sx -tx)*(sx -tx) +(sy -ty)*(sy -ty))
-	endif
-	return 1.
-endfunction
 function W1E takes unit u returns nothing	//召唤单位是否选择
 	if IsPlayerAutoSelectSummoned[GetPlayerId(GetOwningPlayer(u))]and GetUnitAbilityLevel(u,'B06L') == 0 and GetUnitAbilityLevel(u,'B098') == 0 and GetUnitDistanceEx(PlayerHeroes[GetPlayerId(GetOwningPlayer(u))], u)< 1000 then
 		if IsUnitHidden(u) == false then
@@ -2558,201 +2218,17 @@ function W1E takes unit u returns nothing	//召唤单位是否选择
 		endif
 	endif
 endfunction
-function W2E takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(t)
-	local unit u = LoadUnitHandle(HY, h, 0)
-	local integer k = LoadInteger(HY, h, 0)
-	local integer level = LoadInteger(HY, h, 1)
-	if UnitAlive(u) then
-		if GetUnitAbilityLevel(u, PassiveSkill_Real[k])< level then
-			call SetUnitAbilityLevel(u, PassiveSkill_Real[k], level)
-			call SetUnitAbilityLevel(u, PassiveSkill_Show[k], level)
-		endif
-		call FlushChildHashtable(HY, h)
-		call PauseTimer(t)
-		call DestroyTimer(t)
-	endif
-	set u = null
-	set t = null
-endfunction
-function W3E takes unit u, integer k, integer level returns nothing
-	local timer t = CreateTimer()
-	local integer h = GetHandleId(t)
-	call SaveUnitHandle(HY, h, 0, u)
-	call SaveInteger(HY, h, 0, k)
-	call SaveInteger(HY, h, 1, level)
-	call TimerStart(t, 1, true, function W2E)
-	set t = null
-endfunction
-function W4E takes integer id returns nothing
-	local unit u = GetTriggerUnit()
-	local player p = GetOwningPlayer(u)
-	local integer k = GetPassiveSkillIndexByLearnedId(id)
-	local integer level
-	if k > 0 then
-		set level = GetUnitAbilityLevel(u, PassiveSkill_Learned[k])
-		if level == 1 then
-			call UnitAddPermanentAbility(u, PassiveSkill_SpellBook[k])
-			call UnitMakeAbilityPermanent(u, true, PassiveSkill_Real[k])
-			call UnitAddPermanentAbility(u, PassiveSkill_Show[k])
-		else//如果单位死了 那不直接升级技能 而不是开个计时器循环检查单位是否存活
-			if UnitAlive(u) then
-				call SetUnitAbilityLevel(u, PassiveSkill_Real[k], level)
-				call SetUnitAbilityLevel(u, PassiveSkill_Show[k], level)
-				if PassiveSkill_Learned[k]=='Q0BK'then
-					call SetUnitAbilityLevel(u,'A0BM', level)
-				endif
-			elseif not Mode__DeathMatch  then
-				call W3E(u, k, level)
-			endif
-		endif
-	endif
-	set u = null
-	set p = null
-endfunction
-// 黑夜猎手 和 麻痹之咬
-function W5E takes nothing returns nothing
-	local integer id = GetLearnedSkill()
-	local unit u = GetTriggerUnit()
-	local player p = GetOwningPlayer(u)
-	local integer k = GetPassiveSkillIndexByLearnedId(id)
-	local integer level
-	if k > 0 then
-		set level = GetUnitAbilityLevel(u, PassiveSkill_Learned[k])
-		if level == 1 then
-			if id !='A086' then
-				call UnitAddPermanentAbility(u, PassiveSkill_SpellBook[k])
-				call UnitMakeAbilityPermanent(u, true, PassiveSkill_Real[k])
-				call UnitAddPermanentAbility(u, PassiveSkill_Show[k])
-			endif
-		elseif level > 0 then
-			if id !='A086' then
-				call UnitSetAbilityLevelWhenAlive(u, PassiveSkill_Real[k], level)
-				call UnitSetAbilityLevelWhenAlive(u, PassiveSkill_Show[k], level)
-				if PassiveSkill_Learned[k]=='Q0BK'then
-					call UnitSetAbilityLevelWhenAlive(u,'A0BM', level)
-				endif
-			endif
-		endif
-	endif
-	set u = null
-endfunction
-function W6E takes unit u, integer id returns nothing
-	if id =='A1IQ' then
-		if GetHeroLevel(u)> 4 and GetUnitAbilityLevel(u,'A524') == 0 then
-			call UnitAddPermanentAbility(u,'A524')
-		endif
-		if GetHeroLevel(u)> 13 then
-			call SetUnitAbilityLevel(u,'A524', 4)
-		elseif GetHeroLevel(u)> 10 then
-			call SetUnitAbilityLevel(u,'A524', 3)
-		elseif GetHeroLevel(u)> 7 then
-			call SetUnitAbilityLevel(u,'A524', 2)
-		endif
-	elseif id =='QB0G' or id =='A0AR' then
-		if GetHeroLevel(u)> 13 then
-			call SetUnitAbilityLevel(u,'A2AI', 4)
-		elseif GetHeroLevel(u)> 10 then
-			call SetUnitAbilityLevel(u,'A2AI', 3)
-		elseif GetHeroLevel(u)> 7 then
-			call SetUnitAbilityLevel(u,'A2AI', 2)
-		elseif GetHeroLevel(u)> 4 then
-			call UnitAddPermanentAbility(u,'A2AI')
-		endif
-	endif
-endfunction
-function W7E takes integer id returns integer
-	call W6E(GetTriggerUnit(), id)
-	//if id =='A2JR' then
-	//	return 'A2JK'
-	//else
-	//if id =='Z318' then
-	//	return 'A0BR'
-	//else
-		
-	if id =='QF87' then
-		return ATTRIBUTESHIFT_AGILITY_GAIN_ABILITY_ID
-	elseif id =='P247' then
-		return 'A086'
-	endif
-	return id
-endfunction
-function W8E takes integer W9E returns integer
-	local integer i = 1
-	local integer k = 0
-	loop
-		if W9E == PassiveSkill_Learned[i]or W9E == PassiveSkill_Show[i]or W9E == PassiveSkill_Real[i]or W9E == PassiveSkill_SpellBook[i] then
-			set k = i
-		endif
-		set i = i + 1
-	exitwhen k > 0 or i > PassiveAbilityMaxCount
-	endloop
-	return k
-endfunction
-function W8EP takes integer W9E returns integer
-	local integer i = 1
-	local integer k = 0
-	loop
-		if W9E == PassiveSkill_Learned[i]or W9E == PassiveSkill_Show[i]or W9E == PassiveSkill_Illusion[i] or W9E == PassiveSkill_Real[i]or W9E == PassiveSkill_SpellBook[i] then
-			set k = i
-		endif
-		set i = i + 1
-	exitwhen k > 0 or i > PassiveAbilityMaxCount
-	endloop
-	return k
-endfunction
 
-function YDWEId2S takes integer value returns string
-	local string charMap = bj_AllString
-	local string result = ""
-	local integer remainingValue = value
-	local integer charValue
-	local integer byteno
-	set byteno = 0
-	loop
-		set charValue = ModuloInteger(remainingValue, 256)
-		set remainingValue = remainingValue / 256
-		set result = SubString(charMap, charValue, charValue + 1) + result
-		set byteno = byteno + 1
-	exitwhen byteno == 4
-	endloop
-	return result
-endfunction
+#include "Map\\_CoreSystems\\SkillSystem\\PassiveSkills.j"
 
-function YDWES2Id takes string targetstr returns integer
-	local string originstr = bj_AllString
-	local integer strlength = StringLength(targetstr)
-	local integer a = 0
-	local integer b = 0
-	local integer numx = 1
-	local integer result = 0
-	loop
-	exitwhen b > strlength - 1
-		set numx = R2I(Pow(256, strlength - 1 - b))
-		set a = 1
-		loop
-		exitwhen a > 255
-			if SubString(targetstr, b, b + 1) == SubString(originstr, a, a + 1) then
-				set result = result + a * numx
-				set a = 256
-			endif
-			set a = a + 1
-		endloop
-		set b = b + 1
-	endloop
-	return result
-endfunction
+
+
+#include "Map\\_CoreSystems\\UtilitiesSystem\\StringConversion.j"
+
 
 #include "Map\\GamePlay\\HeroLifecycle\\LevelUp.j"
 
 
-// 立即停止一次单位的动作
-function EXStopUnit takes unit u returns nothing
-	call EXPauseUnit(u, true)
-	call IssueImmediateOrderById(u, 851972)
-	call EXPauseUnit(u, false)
-endfunction
 
 
 function YAE takes nothing returns nothing
@@ -2874,13 +2350,10 @@ function YYE takes integer playerIndex, boolean b returns nothing
 	endif
 	set p = null
 endfunction
-function AddPlayerResourceGold takes player p, integer goldBonus returns integer
-	if LoadReal(OtherHashTable, GetHandleId(p), 25)> GetGameTime() then
-		set goldBonus = R2I(goldBonus * .4)
-	endif
-	call SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, goldBonus + GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD))
-	return goldBonus
-endfunction
+
+#include "Map\\Player\\PlayerSystem\\Gold.j"
+#include "Map\\Player\\PlayerSystem\\Roster.j"
+
 function Y0E takes player p returns nothing
 	local integer Y1E = 0
 	if not(SM) then
@@ -2932,14 +2405,7 @@ function Y9E takes nothing returns nothing
 	endif
 	set whichUnit = null
 endfunction
-function GetDistanceBetween takes real x1, real y1, real x2, real y2 returns real
-	return SquareRoot((x1 -x2) * (x1 -x2) + (y1 -y2) * (y1 -y2))
-endfunction
 
-// 有再装填
-function IsUnitHaveRearmAbility takes unit u returns boolean
-	return GetUnitAbilityLevel(u,'Y076') == 1 or GetUnitAbilityLevel(u,'A065')> 0 or GetUnitAbilityLevel(u,'A527')> 0 or GetUnitAbilityLevel(u,'A528')> 0 or IsPlayerSkillPickedByIndex(GetOwningPlayer(u), 76)
-endfunction
 function ZME takes integer playerIndex, integer ZSE returns integer
 	local integer xx = 1
 	loop
@@ -3071,79 +2537,15 @@ function VMX takes nothing returns nothing
 	endloop
 endfunction
 
-// 多面板项目操作
-function SetMultiboardItemText takes multiboard mb, integer c, integer r, string s returns nothing
-	local multiboarditem mbt = null
-	set mbt = MultiboardGetItem(mb, r -1, c -1)
-	call MultiboardSetItemValue(mbt, s)
-	call MultiboardReleaseItem(mbt)
-	set mbt = null
-endfunction
-// c = 列; r = 行
-function SetMultiboardItemIcon takes multiboard mb, integer c, integer r, string s returns nothing
-	local multiboarditem mbt = null
-	set mbt = MultiboardGetItem(mb, r -1, c -1)
-	call MultiboardSetItemIcon(mbt, s)
-	call MultiboardReleaseItem(mbt)
-	set mbt = null
-endfunction
-function SetMultiboardItemStyle takes multiboard mb, integer c, integer r, boolean showValue, boolean showIcon returns nothing
-	local multiboarditem mbt = null
-	set mbt = MultiboardGetItem(mb, r -1, c -1)
-	call MultiboardSetItemStyle(mbt, showValue, showIcon)
-	call MultiboardReleaseItem(mbt)
-	set mbt = null
-endfunction
-function SetMultiboardItemValueColor takes multiboard mb, integer c, integer r, real V1X, real g, real b, real a returns nothing
-	local multiboarditem mbt = null
-	set mbt = MultiboardGetItem(mb, r -1, c -1)
-	call MultiboardSetItemValueColor(mbt, PercentTo255(V1X), PercentTo255(g), PercentTo255(b), PercentTo255(100. -a))
-	call MultiboardReleaseItem(mbt)
-	set mbt = null
-endfunction
-function SetMultiboardItemWidth takes multiboard mb, integer c, integer r, real w returns nothing
-	local multiboarditem mbt = null
-	set mbt = MultiboardGetItem(mb, r -1, c -1)
-	call MultiboardSetItemWidth(mbt, w /  100 )
-	call MultiboardReleaseItem(mbt)
-	set mbt = null
-endfunction
 
-function V3X takes integer i returns destructable
-	if i > 16000 then
-		return LY[i  -16000]
-	elseif i > 8000 then
-		return KY[i -8000]
-	else
-		return JY[i]
-	endif
-	return JY[i]
-endfunction
-function V4X takes integer i returns nothing
-	if i > 16000 then
-		set LY[i  -16000] = null
-	elseif i > 8000 then
-		set KY[i -8000] = null
-	else
-		set JY[i] = null
-	endif
-endfunction
-function V5X takes destructable d returns integer
-	set MY = MY + 1
-	if MY > 24000 then
-		set LY[MY  -16000] = d
-	elseif MY > 8000 then
-		set KY[MY -8000] = d
-	else
-		set JY[MY] = d
-	endif
-	return MY
-endfunction
+#include "Map\\UI\\GameplayUI\\Multiboard\\Cells.j"
 
-// 法术护盾
-function UnitHasSpellShield takes unit u returns boolean
-	return GetUnitAbilityLevel(u,'B0BI')> 0 or GetUnitAbilityLevel(u,'BNss')> 0 or GetUnitAbilityLevel(u,'B0EV')> 0
-endfunction
+
+
+#include "Map\\GamePlay\\World\\Destructables.j"
+#include "Map\\GamePlay\\World\\Pathing.j"
+
+
 
 // 意义不明
 /*
@@ -3160,30 +2562,6 @@ function V9X takes nothing returns boolean
 	return false
 endfunction
 */
-// 获取单位组中的最近单位(安全，不会破坏单位组)
-function GetClosestUnitInGroup takes group whichGroup, real x, real y returns unit
-	local group temporaryGroup = AllocationGroup(1)
-	local real  minDistance = 99999
-	local unit  first
-	local unit  closestUnit = null
-	local real  distance = .0
-	call GroupAddGroup(whichGroup, temporaryGroup)
-	loop
-		set first = FirstOfGroup(temporaryGroup)
-	exitwhen first == null
-		set distance = GetDistanceBetween(GetUnitX(first), GetUnitY(first), x, y)
-		if distance < minDistance then
-			set closestUnit = first
-			set minDistance = distance
-		endif
-		call GroupRemoveUnit(temporaryGroup, first)
-	endloop
-	set TempUnit = closestUnit
-	call DeallocateGroup(temporaryGroup)
-	set closestUnit = null
-	set temporaryGroup = null
-	return TempUnit
-endfunction
 function EIX takes string s returns nothing
 	if IsGameEnd == false and FQV == false then
 		call DisplayTimedTextToPlayer(LocalPlayer, 0, 0, 120, "|c00ff0303内部检验失败|r")
@@ -3196,25 +2574,11 @@ endfunction
 
 #include "Map\\_CoreSystems\\UtilitiesSystem\\TimedFlags.j"
 
-function GetHeroName takes unit u returns string
-	if u == null then
-		return GetObjectName('n09T')
-	endif
-	return GetObjectName(HeroListTypeId[GetUnitPointValue(u)])
-endfunction
-function GetHeroNameByIndex takes integer i returns string
-	if i == 0 then
-		return GetObjectName('n09T')
-	endif
-	return GetObjectName(HeroListTypeId[i])
-endfunction
 
-function GetHeroIconFilePath takes unit u returns string
-	if u == null then
-		return "UI\\Widgets\\Console\\Undead\\undead-inventory-slotfiller.blp"
-	endif
-	return HerosIconFilePath[LoadInteger(HY, GetPlayerId(GetOwningPlayer(u)),'hHid')]
-endfunction
+#include "Map\\_CoreSystems\\UnitSystem\\UnitChecks.j"
+#include "Map\\_CoreSystems\\UnitSystem\\Hero\\_include"
+#include "Map\\_CoreSystems\\UnitSystem\\Removal.j"
+
 
 function ESX takes nothing returns nothing
 	local timer t = GetExpiredTimer()
@@ -3262,28 +2626,6 @@ function E1X takes string EZX, real x, real y, real durtaion returns nothing
 	set e = null
 	set t = null
 endfunction
-function GetHeroMainAttributesType takes unit whichUnit returns integer
-	return MHHero_GetPrimaryAttr(whichUnit)
-endfunction
-function GetHeroMaxAttributeValue takes unit u returns integer
-	local integer int = GetHeroInt(u, true)
-	local integer agi = GetHeroAgi(u, true)
-	local integer str = GetHeroStr(u, true)
-	return IMaxBJ(IMaxBJ(str, int), agi)
-endfunction
-function GerHeroMainAttributesValue takes unit u returns integer
-	local integer i = GetHeroMainAttributesType(u)
-	if i == HERO_ATTRIBUTE_INT then
-		return GetHeroInt(u, true)
-	endif
-	if i == HERO_ATTRIBUTE_AGI then
-		return GetHeroAgi(u, true)
-	endif
-	if i == HERO_ATTRIBUTE_STR then
-		return GetHeroStr(u, true)
-	endif
-	return 0
-endfunction
 
 function E8X takes unit whichUnit returns boolean
 	return GetWidgetLife(whichUnit)< 1 or M2[GetPlayerId(GetOwningPlayer(whichUnit))]
@@ -3300,182 +2642,10 @@ function SaveUnitVictoryAnimation takes integer unitTypeId, string whichAnimatio
 	set VictoryAnimationListTypeId[VictoryAnimationListNumber] = unitTypeId
 endfunction
 
-function XJX takes nothing returns nothing
-	if (IsPlayerPlaying(GetEnumPlayer())) then
-		set bj_forceCountPlayers = bj_forceCountPlayers + 1
-	endif
-endfunction
-function XKX takes force f returns integer
-	set bj_forceCountPlayers = 0
-	call ForForce(f, function XJX)
-	return bj_forceCountPlayers
-endfunction
-function XLX takes nothing returns nothing
-	if GetPlayerSlotState(GetEnumPlayer()) == PLAYER_SLOT_STATE_PLAYING then
-		if GetEnumPlayer() != Player( 13) and GetEnumPlayer() != Player( 14) then
-			set bj_forceCountPlayers = bj_forceCountPlayers + 1
-		endif
-	endif
-endfunction
-function XMX takes force f returns integer
-	set bj_forceCountPlayers = 0
-	call ForForce(f, function XLX)
-	return bj_forceCountPlayers
-endfunction
-function XPX takes integer XQX, player p returns nothing
-	if IsNoHeroLimit then
-		call SetPlayerTechMaxAllowed(p, XQX, 0)
-		set YQ[GetUnitPointValueByType(XQX)] = true
-	endif
-endfunction
-function XSX takes integer XQX returns nothing
-	call XPX(XQX, SentinelPlayers[1])
-	call XPX(XQX, SentinelPlayers[2])
-	call XPX(XQX, SentinelPlayers[3])
-	call XPX(XQX, SentinelPlayers[4])
-	call XPX(XQX, SentinelPlayers[5])
-	call XPX(XQX, ScourgePlayers[1])
-	call XPX(XQX, ScourgePlayers[2])
-	call XPX(XQX, ScourgePlayers[3])
-	call XPX(XQX, ScourgePlayers[4])
-	call XPX(XQX, ScourgePlayers[5])
-endfunction
-function XTX takes integer XQX returns nothing
-	if IsNoHeroLimit then
-		call SetPlayerTechMaxAllowed(SentinelPlayers[1], XQX, 0)
-		call SetPlayerTechMaxAllowed(SentinelPlayers[2], XQX, 0)
-		call SetPlayerTechMaxAllowed(SentinelPlayers[3], XQX, 0)
-		call SetPlayerTechMaxAllowed(SentinelPlayers[4], XQX, 0)
-		call SetPlayerTechMaxAllowed(SentinelPlayers[5], XQX, 0)
-		call SetPlayerTechMaxAllowed(ScourgePlayers[1], XQX, 0)
-		call SetPlayerTechMaxAllowed(ScourgePlayers[2], XQX, 0)
-		call SetPlayerTechMaxAllowed(ScourgePlayers[3], XQX, 0)
-		call SetPlayerTechMaxAllowed(ScourgePlayers[4], XQX, 0)
-		call SetPlayerTechMaxAllowed(ScourgePlayers[5], XQX, 0)
-	endif
-endfunction
-function XUX takes player p returns nothing
-	local integer i = 1
-	local integer k = VWV
-	if IsNoHeroLimit then
-		loop
-		exitwhen i > k
-			call SetPlayerTechMaxAllowed(p, HeroListTypeId[i], 0)
-			set i = i + 1
-		endloop
-		set i = VYV
-		set k = HeroTypeMaxCount
-		loop
-		exitwhen i > k
-			call SetPlayerTechMaxAllowed(p, HeroListTypeId[i], 0)
-			set i = i + 1
-		endloop
-	endif
-endfunction
-function XWX takes nothing returns nothing
-	call XUX(SentinelPlayers[1])
-	call XUX(SentinelPlayers[2])
-	call XUX(SentinelPlayers[3])
-	call XUX(SentinelPlayers[4])
-	call XUX(SentinelPlayers[5])
-	call XUX(ScourgePlayers[1])
-	call XUX(ScourgePlayers[2])
-	call XUX(ScourgePlayers[3])
-	call XUX(ScourgePlayers[4])
-	call XUX(ScourgePlayers[5])
-endfunction
-function XYX takes player p returns nothing
-	local integer i = 1
-	local integer k = VWV
-	if IsNoHeroLimit then
-		loop
-		exitwhen i > k
-			call SetPlayerTechMaxAllowed(p, HeroListTypeId[i], 999)
-			set i = i + 1
-		endloop
-		set i = VYV
-		set k = HeroTypeMaxCount
-		loop
-		exitwhen i > k
-			call SetPlayerTechMaxAllowed(p, HeroListTypeId[i], 999)
-			set i = i + 1
-		endloop
-	endif
-endfunction
-function XZX takes nothing returns nothing
-	call XYX(SentinelPlayers[1])
-	call XYX(SentinelPlayers[2])
-	call XYX(SentinelPlayers[3])
-	call XYX(SentinelPlayers[4])
-	call XYX(SentinelPlayers[5])
-	call XYX(ScourgePlayers[1])
-	call XYX(ScourgePlayers[2])
-	call XYX(ScourgePlayers[3])
-	call XYX(ScourgePlayers[4])
-	call XYX(ScourgePlayers[5])
-endfunction
-function X_X takes nothing returns nothing
-	local integer i
-	local integer k
-	local integer a = 0
-	set i = 1
-	set k = VWV
-	loop
-	exitwhen i > k
-		set a = a + 1
-		set WO[a] = i
-		set i = i + 1
-	endloop
-	set i = VYV
-	set k = HeroTypeMaxCount
-	loop
-	exitwhen i > k
-		set a = a + 1
-		set WO[a] = i
-		set i = i + 1
-	endloop
-	set VO = a
-endfunction
-function X0X takes nothing returns integer
-	local integer X1X = GetRandomInt(1, VO)
-	local integer X2X = WO[X1X]
-	set X2X = WO[X1X]
-	if (1 == VO) then
-		set WO[X1X] = 0
-		return X2X
-	endif
-	if (X1X == VO) then
-		set VO = VO -1
-		return X2X
-	endif
-	set WO[X1X] = WO[VO]
-	set VO = VO -1
-	return X2X
-endfunction
 
-function X4X takes unit u returns boolean
-	return IsUnitType(u, UNIT_TYPE_MELEE_ATTACKER) == false and(GetUnitAbilityLevel(u,'A1N3')> 0 or GetUnitAbilityLevel(u,'A12Q') == 1 or UnitGetStateBonus(u, UNIT_BONUS_ATTACK_SPEED)> 200)
-endfunction
-function X5X takes string s returns integer
-	if s == "a"then
-		return  10
-	elseif s == "b"then
-		return  11
-	elseif s == "c"then
-		return  12
-	elseif s == "d"then
-		return  13
-	elseif s == "e"then
-		return  14
-	elseif s == "f"then
-		return  15
-	else
-		return S2I(s)
-	endif
-endfunction
-function X6X takes string s returns integer
-	return X5X(SubString(s, 0, 1))* 16 + X5X(SubString(s, 1, 2))
-endfunction
+#include "Map\\GamePlay\\SkillDraft\\HeroPool.j"
+
+
 
 function GetTowerLevel takes unit whichUnit returns integer
 	local integer unitTypeId = GetUnitTypeId(whichUnit)
@@ -3489,64 +2659,6 @@ function GetTowerLevel takes unit whichUnit returns integer
 		return 4
 	endif
 	return 0
-endfunction
-// 技能Id是攻击特效
-function IsAutocastOrb takes integer id returns boolean
-	return id =='A0DY' or id =='A1WB' or id =='A026' or id =='A09V' or id =='AHfa' or id =='A0LZ' or id =='A0OI'
-endfunction
-function IsDodgeableAbilityId takes integer id returns boolean
-	return id =='A0ME' or id =='AEbl' or id =='AIbk' or id =='QB08' or id =='A3FJ' or id =='A01O' or id =='A0FN' or id =='A14O'
-endfunction
-function GivePlayerGoldBonus takes player whichPlayer, integer goldBonus returns nothing
-	local texttag t
-	if goldBonus > 0 then
-		set goldBonus = AddPlayerResourceGold(whichPlayer, goldBonus)
-		set t = CreateTextTag()
-		call SetTextTagText(t, "+" + I2S(goldBonus), .025)
-		call SetTextTagPosUnit(t, PlayerHeroes[GetPlayerId(whichPlayer)], 0)
-		call SetTextTagColor(t, 255, 220, 0, 255)
-		call SetTextTagVelocity(t, 0, .03)
-		call SetTextTagVisibility(t, LocalPlayer == whichPlayer)
-		call SetTextTagFadepoint(t, 2)
-		call SetTextTagLifespan(t, 3)
-		call SetTextTagPermanent(t, false)
-		set t = null
-	endif
-endfunction
-function AddPlayerReliableGold takes player p, integer goldBonus returns nothing
-	call GivePlayerGoldBonus(p, goldBonus)
-	set PlayersReliableGold[GetPlayerId(p)] = PlayersReliableGold[GetPlayerId(p)] + goldBonus // EUV = 可靠金钱？
-endfunction
-function AddReliableGoldToTeam takes integer team, integer goldBonus returns nothing
-	if team == 0 then
-		call AddPlayerReliableGold(SentinelPlayers[1], goldBonus)
-		call AddPlayerReliableGold(SentinelPlayers[2], goldBonus)
-		call AddPlayerReliableGold(SentinelPlayers[3], goldBonus)
-		call AddPlayerReliableGold(SentinelPlayers[4], goldBonus)
-		call AddPlayerReliableGold(SentinelPlayers[5], goldBonus)
-	else
-		call AddPlayerReliableGold(ScourgePlayers[1], goldBonus)
-		call AddPlayerReliableGold(ScourgePlayers[2], goldBonus)
-		call AddPlayerReliableGold(ScourgePlayers[3], goldBonus)
-		call AddPlayerReliableGold(ScourgePlayers[4], goldBonus)
-		call AddPlayerReliableGold(ScourgePlayers[5], goldBonus)
-	endif
-endfunction
-function RaxDeathGoldBouns takes unit u, boolean ranged returns nothing
-	local integer goldBonus
-	if ranged then
-		set goldBonus = 225
-	else
-		set goldBonus = 275
-	endif
-	if IsUnitAlly(GetDyingUnit(), GetOwningPlayer(u)) then
-		set goldBonus = goldBonus / 2
-	endif
-	if GetOwningPlayer(GetDyingUnit()) == ScourgePlayers[0] then
-		call AddReliableGoldToTeam(0, goldBonus)
-	else
-		call AddReliableGoldToTeam(1, goldBonus)
-	endif
 endfunction
 function OFX takes player p, integer at returns nothing
 	local integer i
@@ -3647,206 +2759,15 @@ function OKX takes player p returns nothing
 	call RemoveLocation(OGX)
 	set OGX = null
 endfunction
-function OLX takes player p returns boolean
-	return LoadBoolean(V, 0, VPV[GetPlayerId(p)])
-endfunction
 
-function IsTreeDestructable takes destructable d returns boolean
-	return GetDestructableTypeId(d)=='CTtr' or GetDestructableTypeId(d)=='NTtc' or GetDestructableTypeId(d)=='NTtw' or GetDestructableTypeId(d)=='ATtr' or GetDestructableTypeId(d)=='B002' or GetDestructableTypeId(d)=='B003' or GetDestructableTypeId(d)=='B005' or GetDestructableTypeId(d)=='ITtw' or GetDestructableTypeId(d)=='CTtr'
-endfunction
 
-function OYX takes unit u returns boolean
-	return HaveSavedHandle(HY, GetHandleId(u),'FRZH')
-endfunction
-function OZX takes unit O_X returns boolean
-	return IsUnitWard(O_X) and IsPlayerValid(GetOwningPlayer(O_X))
-endfunction
 function IsDamageValidForProcessing takes real d returns boolean
 	return 2 < d and d < 3000
 endfunction
-function GetHostPlayer takes nothing returns nothing
-	local integer i = 1
-	set HostPlayer = SentinelPlayers[1]
-	loop
-	exitwhen IsPlayerPlaying(HostPlayer) or i > 5
-		set i = i + 1
-		set HostPlayer = SentinelPlayers[i]
-	endloop
-	if IsPlayerPlaying(HostPlayer) == false then
-		set HostPlayer = ScourgePlayers[1]
-		set i = 1
-		loop
-		exitwhen IsPlayerPlaying(HostPlayer) or i > 5
-			set i = i + 1
-			set HostPlayer = ScourgePlayers[i]
-		endloop
-	endif
-endfunction
-function O4X takes unit u returns boolean
-	return IsUnitType(u, UNIT_TYPE_HERO) and IsUnitIllusion(u) == false and GetUnitTypeId(u)!='H00M' and GetUnitTypeId(u)!='H00Y' and GetUnitTypeId(u)!='H07G' and GetUnitTypeId(u)!='H0B8' and GetUnitTypeId(PlayerHeroes[GetPlayerId(GetOwningPlayer(u))]) != GetUnitTypeId(u)
-endfunction
-function O5X takes integer XVX returns integer
-	local integer i = 1
-	loop
-	exitwhen i > HeroTypeMaxCount
-		if XVX == HeroListTypeId[i] then
-			return i
-		endif
-		set i = i + 1
-	endloop
-	return 0
-endfunction
-
-function O6X takes nothing returns boolean
-	return GetTimeOfDay()> 6. and GetTimeOfDay()< 18.
-endfunction
-
-// 判断技能Id是否为变身技能
-function IsMetamorphosisSkill takes integer id returns boolean
-	return id =='A0AG' or id =='QM01' or id =='A0BE' or id =='QM00' or id =='QB0K' or id =='ANcr' or id =='QB0L' or id =='A2H0' or id =='QM02' or id =='QM03' or id =='QM04' or id =='A1RI' or id =='A332' or id =='A2M0' or id =='A2H1'
-endfunction
 
 
-function REX takes integer RXX returns integer
-	local integer id = O5X(RXX)
-	local string ROX = I2S(2 * id -2)
-	local integer l = StringLength(ROX)
-	if RXX =='N01H' or RXX =='H600' then
-		return 'M500'
-	elseif RXX =='N01T' or RXX =='H601' then
-		return 'M502'
-	elseif RXX =='N01J' or RXX =='H602' then
-		return 'M504'
-	elseif RXX =='H00F' then
-		return 'M506'
-	elseif RXX =='H00E' then
-		return 'M508'
-	elseif RXX =='H00G' then
-		return 'M510'
-	elseif RXX =='O017' then
-		return 'M512'
-	elseif RXX =='H06X' then
-		return 'M514'
-	elseif RXX =='H06Y' then
-		return 'M516'
-	elseif RXX =='H06W' then
-		return 'M518'
-	elseif RXX =='N013' then
-		return 'M520'
-	elseif RXX =='N014' then
-		return 'M522'
-	elseif RXX =='N015' then
-		return 'M524'
-	elseif RXX =='E015' then
-		return 'M526'
-	elseif RXX =='H07I' then
-		return 'M528'
-	elseif RXX =='Eevm' then
-		return 'M530'
-	elseif RXX =='E02V' then
-		return 'M532'
-	elseif RXX =='E02W' then
-		return 'M534'
-	elseif RXX =='E02U' then
-		return 'M536'
-	elseif RXX =='H08D' then
-		return 'M538'
-	elseif RXX =='H08C' then
-		return 'M540'
-	elseif RXX =='H084' then
-		return 'M542'
-	elseif RXX =='H08B' then
-		return 'M544'
-	elseif RXX =='N017' then
-		return 'M546'
-	elseif RXX =='N02B' then
-		return 'M548'
-	elseif RXX =='N0MB' then
-		return 'M550'
-	elseif RXX =='N0MC' then
-		return 'M552'
-	elseif RXX =='N0MO' then
-		return 'M554'
-	elseif RXX =='N0MA' then
-		return 'M556'
-	elseif RXX =='U01X' then
-		return 'M558'
-	elseif RXX =='QTW2' then
-		return 'M562'
-	elseif RXX =='QTW3' then
-		return 'M564'
-	elseif RXX =='KODO' then
-		return 'M566'
-	elseif RXX =='H00U' then
-		return 'M186'
-	elseif RXX =='H500' then
-		return 'M568'
-	elseif RXX =='H501' then
-		return 'M570'
-	elseif RXX =='H502' then
-		return 'M572'
-	elseif RXX =='H503' then
-		return 'M574'
-	elseif RXX =='H504' then
-		return 'M576'
-	elseif RXX =='H505' then
-		return 'M578'
-	elseif RXX =='H506' then
-		return 'M57A'
-	elseif RXX =='H507' then
-		return 'M57C'
-	endif
-	if id == 0 then
-		return 0
-	endif
-	if l == 1 then
-		set ROX = "M00" + ROX
-	elseif l == 2 then
-		set ROX = "M0" + ROX
-	elseif l == 3 then
-		set ROX = "M" + ROX
-	else
-		return 0
-	endif
-	return UDV(ROX)
-endfunction
-function RRX takes unit u returns integer
-	local integer RIX = REX(GetUnitTypeId(u))
-	if RIX !='M106'then
-		call UnitAddAbility(u,'A04R')
-		call UnitAddAbility(u, RIX)
-		call UnitRemoveAbility(u, RIX)
-		call UnitRemoveAbility(u,'A04R')
-	endif
-	call FixUnitSkillsBug(u)
-	return RIX
-endfunction
-function RAX takes unit u, integer RIX returns nothing
-	if RIX !='M107'then
-		call UnitAddAbility(u,'A04R')
-		call UnitAddAbility(u, RIX)
-		call UnitRemoveAbility(u, RIX)
-		call UnitRemoveAbility(u,'A04R')
-	endif
-	call FixUnitSkillsBug(u)
-endfunction
-function RNX takes unit trigUnit returns integer
-	local integer level = GetHeroLevel(trigUnit)
-	if level == 1 then
-		return  100 
-	elseif level == 2 then
-		return  120
-	elseif level == 3 then
-		return  140
-	elseif level == 4 then
-		return  160
-	elseif level == 5 then
-		return  180
-	else
-		return  100 * level -320
-	endif
-	return 0
-endfunction
+
+
 
 
 function RGX takes unit u, integer level returns nothing
@@ -3862,99 +2783,11 @@ function RGX takes unit u, integer level returns nothing
 endfunction
 
 
-function AlarmDamage takes unit s, unit t returns nothing
-	call UnitDamageTarget(s, t, 0., false, false, null, null, null)
-endfunction
 
-// 1 一般法术伤害(魔法伤害)
-// 2 英雄攻击伤害(物理伤害)
-// 3 英雄攻击魔法伤害(纯粹伤害)
-function UnitDamageTargetEx takes unit u, unit t, integer damageType, real d returns nothing
-	local real amp
-	if damageType == 0 or d < 0 then
-		return
-	endif
-	set amp = 1. + GetUnitSpellDamageAmplificationBonus(u)
-	set d = d * amp
+#include "Map\\_CoreSystems\\UnitSystem\\Damage\\_include"
 
-	set SpellDamageCount = SpellDamageCount + 1
-	set GX = damageType
-	if damageType == 1 then
-		// 普通攻击 法术伤害
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_FIRE, WEAPON_TYPE_WHOKNOWS)
-	elseif damageType == 2 then
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-	elseif damageType == 3 then
-		if IsUnitDefenseTypeFort(t) then
-			set d = d * 2
-		endif
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_HERO, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
-	elseif damageType == 4 then
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_PIERCE, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-	elseif damageType == 5 then
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-	elseif damageType == 6 or damageType == 11 then
-		// 生命移除
-		// 类型6会致死
-		call SetWidgetLife(t, RMaxBJ(GetWidgetLife(t)-d, 1))
-		if IsUnitType(t, UNIT_TYPE_HERO) then
-			call UnitDamageTarget(u, t, 0, true, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_FIRE, WEAPON_TYPE_WHOKNOWS)
-		endif
-		if damageType == 6 or GetUnitAbilityLevel(t,'B07D') == 0 and GetWidgetLife(t)< 2 and RFX(t) == false then
-			if IsUnitType(t, UNIT_TYPE_SUMMONED) == false then
-				call UnitRemoveBuffs(t, true, true)
-			endif
-			call UnitRemoveAbility(t,'Aetl')
-			call UnitDamageTarget(CreateUnit(GetOwningPlayer(u),'e00E', 0, 0, 0), t, 100000000., true, false, ATTACK_TYPE_MELEE, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-		endif
-	elseif damageType == 7 then
-		// 神圣伤害
-		if GetUnitAbilityLevel(t,'Aetl')> 0 or GetUnitAbilityLevel(t,'B01N')> 0 then
-			// 英雄攻击 魔法伤害
-			call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_HERO, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
-		else
-			// 英雄攻击 通用伤害
-			call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_HERO, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-		endif
-	elseif damageType == 8 then
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_HERO, DAMAGE_TYPE_ENHANCED, WEAPON_TYPE_WHOKNOWS)
-	elseif damageType == 9 then
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-	elseif damageType == 10 then
-		call UnitDamageTarget(u, t, d, true, true, ATTACK_TYPE_HERO, DAMAGE_TYPE_ENHANCED, WEAPON_TYPE_WHOKNOWS)
-	endif
-	set GX = 0
-	set SpellDamageCount = SpellDamageCount -1
-endfunction
 
-function IsNotItemAbility takes integer abilityId returns boolean
-	//local integer i = 1
-	//loop
-	//exitwhen i > EY
-		//if T0V == VY[i] then
-		return not LoadBoolean(ObjectData, OBJ_HTKEY_IS_ITEM_ABILITY, abilityId)	
-		//	return false
-		//endif
-	//	set i = i + 1
-	//endloop
-	//return true
-endfunction
 
-// 是终极技能
-function IsUltimateSkill takes integer id returns boolean
-	if not IsNotItemAbility(id) then
-		return false
-	endif
-	return GetAbilityReqLevelById(id) == 6
-endfunction
-
-//设置技能冷却
-function Japi_SetUnitAbilityCoolDown1 takes unit u, integer id, real cd returns nothing
-	if GetUnitAbilityLevel(u, id) == 0 or cd == 0.00 then
-		return
-	endif
-	call YDWESetUnitAbilityState(u, id, 1, cd)
-endfunction
 
 function TWE takes unit u, boolean TYE returns nothing
 	local integer abilId
@@ -4000,170 +2833,13 @@ function TWE takes unit u, boolean TYE returns nothing
 	set u = null
 endfunction
 
-function IVX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit whichUnit = LoadUnitHandle(HY, h, 2)
-	local unit targetUnit = LoadUnitHandle(HY, h, 30)
-	local integer IEX = LoadInteger(HY, h, 36)
-	local real damage = LoadReal(HY, h, 20)
-	call UnitDamageTargetEx(whichUnit, targetUnit, IEX, damage)
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
-	set whichUnit = null
-	set targetUnit = null
-	return false
-endfunction
-function IOX takes unit whichUnit, unit targetUnit, integer DT, real damage, real timeout returns nothing
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	call SaveUnitHandle(HY, h, 2, whichUnit)
-	call SaveUnitHandle(HY, h, 30,(targetUnit))
-	call SaveInteger(HY, h, 36, DT)
-	call SaveReal(HY, h, 20, damage * 1.)
-	call TriggerRegisterTimerEvent(t, timeout, false)
-	call TriggerAddCondition(t, Condition(function IVX))
-	set t = null
-endfunction
-function IRX takes player whichPlayer, string EZX returns nothing
-	local sound s = CreateSound(EZX, false, false, false, 10, 10, "DefaultEAXON")
-	if (LocalPlayer== whichPlayer) then
-		call StartSound(s)
-	endif
-	call KillSoundWhenDone(s)
-	set s = null
-endfunction
 
-function HideErrorTipText takes nothing returns nothing
+#include "Map\\UI\\GameplayUI\\Feedback\\_include"
 
 
 
-endfunction
+#include "Map\\_CoreSystems\\UtilitiesSystem\\Coordinates.j"
 
-function InterfaceErrorForPlayer takes player p, string str returns nothing
-	if (str != "") and (str != null) then
-		if (LocalPlayer== p) then
-			call MHUI_SendErrorMessage(str, 10., 0xFFFFCC00)
-			//call ClearTextMessages()
-			//call DisplayTimedTextToPlayer(p, .5,-1., 2., "|cffffcc00" + str + "|r")
-		endif
-	endif
-	// debug call SingleDebug("ErrorTip" + "|cffffcc00" + str + "|r")
-	if (LocalPlayer== p) then
-		call MHUI_PlayErrorSound()
-	endif
-endfunction
-//========================================坐标修正
-function CoordinateX50 takes real x returns real
-	local real dx = GetRectMinX(bj_mapInitialPlayableArea) + 50
-	if (x < dx) then
-		return dx
-	endif
-	set dx = GetRectMaxX(bj_mapInitialPlayableArea)-50
-	if (x > dx) then
-		return dx
-	endif
-	return x
-endfunction
-function CoordinateX75 takes real x returns real
-	local real dx = GetRectMinX(bj_mapInitialPlayableArea) + 75
-	if (x < dx) then
-		return dx
-	endif
-	set dx = GetRectMaxX(bj_mapInitialPlayableArea)-75
-	if (x > dx) then
-		return dx
-	endif
-	return x
-endfunction
-function CoordinateY50 takes real y returns real
-	local real dy = GetRectMinY(bj_mapInitialPlayableArea) + 50
-	if (y < dy) then
-		return dy
-	endif
-	set dy = GetRectMaxY(bj_mapInitialPlayableArea)-50
-	if (y > dy) then
-		return dy
-	endif
-	return y
-endfunction
-function CoordinateY75 takes real y returns real
-	local real dy = GetRectMinY(bj_mapInitialPlayableArea) + 75
-	if (y < dy) then
-		return dy
-	endif
-	set dy = GetRectMaxY(bj_mapInitialPlayableArea)-75
-	if (y > dy) then
-		return dy
-	endif
-	return y
-endfunction
-function EXRemoveHero takes unit whichUnit returns nothing
-	call SaveBoolean(HY,(GetHandleId(whichUnit)), 38,(false))
-	call FlushChildHashtable(HY,(GetHandleId(whichUnit)))
-	call RemoveUnit(whichUnit)
-endfunction
-function IHX takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(GetExpiredTimer())
-	local unit u = LoadUnitHandle(HY, h, 26)
-	call SetWidgetLife(u, GetWidgetLife(u) + LoadReal(HY, h, 20))
-	call FlushChildHashtable(HY, h)
-	call PauseTimer(t)
-	call DestroyTimer(t)
-	set u = null
-	set t = null
-endfunction
-// 延迟0.秒再减免伤害
-function UnitToDelaySetLife takes unit whichUnit, real damage returns nothing
-	local timer t = CreateTimer()
-	local integer h = GetHandleId(t)
-	call SaveReal(HY, h, 20, damage * 1.)
-	call SaveUnitHandle(HY, h, 26, whichUnit)
-	call TimerStart(t, 0, false, function IHX)
-	set t = null
-endfunction
-function ReduceDamageTextTag takes string s, real durtaion, unit u, real ILX, real IMX, integer r, integer g, integer b, integer a returns nothing
-	local texttag tt = CreateTextTag()
-	call SetTextTagText(tt, s, ILX)
-	call SetTextTagPosUnit(tt, u, IMX)
-	call SetTextTagColor(tt, r, g, b, a)
-	call SetTextTagVelocity(tt, 0, .0355)
-	call SetTextTagFadepoint(tt, 2)
-	call SetTextTagPermanent(tt, false)
-	call SetTextTagLifespan(tt, durtaion)
-	if IsPlayerObserverEx(LocalPlayer) then
-		call SetTextTagVisibility(tt, true)
-	else
-		call SetTextTagVisibility(tt, false)
-	endif
-	set tt = null
-endfunction
-// 设置单位减免伤害值
-function SetUnitToReduceDamage takes unit whichUnit, real reduceValue returns nothing
-	local real maxLife = GetUnitState(whichUnit, UNIT_STATE_MAX_LIFE)
-	local real currentLife = GetWidgetLife(whichUnit)
-	if reduceValue < 0.1 then
-		return
-	endif
-	if (GetWidgetLife(whichUnit)> .5) then
-		if reduceValue > (maxLife - currentLife) then
-			if reduceValue >= currentLife then
-				call SetWidgetLife(whichUnit, maxLife)
-				call UnitToDelaySetLife(whichUnit, reduceValue - (maxLife -currentLife) )
-			else
-				call UnitToDelaySetLife(whichUnit, reduceValue)
-			endif
-		else
-			call SetWidgetLife(whichUnit, GetWidgetLife(whichUnit) + reduceValue)
-		endif
-	endif
-	// call BJDebugMsg( "原伤害" +R2S(GetEventDamage()) +" "+ GetUnitName(whichUnit) + "减免伤害:" + R2S(reduceValue))
-	if GameHasObservers then
-		call ReduceDamageTextTag("+" + I2S(R2I(reduceValue)), 4, whichUnit, .028, 128, 0, 216, 0, 216)
-	endif
-endfunction
 function ITX takes nothing returns nothing
 	local trigger t = GetTriggeringTrigger()
 	local integer h = GetHandleId(t)
@@ -4220,177 +2896,12 @@ endfunction
 function I_X takes unit u returns unit
 	return IUX(u)
 endfunction
-function I0X takes unit whichUnit, location targetUnit returns real
-	local real sx = GetUnitX(whichUnit)
-	local real sy = GetUnitY(whichUnit)
-	local real tx = GetLocationX(targetUnit)
-	local real ty = GetLocationY(targetUnit)
-	if whichUnit == null then
-		return I2R( 1410065407)
-	else
-		return SquareRoot((sx -tx)*(sx -tx) +(sy -ty)*(sy -ty))
-	endif
-	return 1.
-endfunction
-
-
-
-function I8X takes unit u returns nothing
-	call SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
-endfunction
-function I9X takes nothing returns nothing
-	call DisplayTimedTextToPlayer(GetEnumPlayer(), 0, 0, ZJ, HJ)
-endfunction
-function DisplayTimedTextToAllPlayer takes force AEX, real EHX, string AXX returns nothing
-	if AEX == AllPlayerForce or AEX == bj_FORCE_ALL_PLAYERS then
-		call DisplayTimedTextToPlayer(LocalPlayer, 0, 0, EHX, AXX)
-		return
-	endif
-	set HJ = AXX
-	set ZJ = EHX
-	call ForForce(AEX, function I9X)
-endfunction
-function Y68 takes nothing returns nothing
-	if S3[GetPlayerId(GetEnumPlayer())] then
-		call DisplayTimedTextToPlayer(GetEnumPlayer(), 0, 0, ZJ, HJ)
-	endif
-endfunction
 
 #include "Map\\_CoreSystems\\UtilitiesSystem\\TimedEffects.j"
 
-function ACX takes unit whichUnit, integer itemId returns item
-	local integer index = 0
-	local item AFX
-	loop
-	exitwhen index == 6
-		set AFX = UnitItemInSlot(whichUnit, index)
-		if AFX != null and GetItemTypeId(AFX) == itemId then
-			set TempItem = AFX
-			set AFX = null
-			return TempItem
-		endif
-		set index = index + 1
-	endloop
-	set AFX = null
-	return null
-endfunction
-function DestroyTimerAndFlushHT_HY takes timer t returns nothing
-	call PauseTimer(t)
-	call FlushChildHashtable(HY,(GetHandleId(t)))
-	call DestroyTimer(t)
-endfunction
-function AngleBetweenUnit takes unit a, unit b returns real
-	return bj_RADTODEG * Atan2(GetUnitY(b)-GetUnitY(a), GetUnitX(b)-GetUnitX(a))
-endfunction
-function AngleBetweenXY takes real x1, real y1, real x2, real y2 returns real
-	return bj_RADTODEG * Atan2(y2 -y1, x2 -x1)
-endfunction
-// 弧度
-function RadianBetweenXY takes real x1, real y1, real x2, real y2 returns real
-	return Atan2(y2 -y1, x2 -x1)
-endfunction
-function AKX takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	call DestroyLightning((LoadLightningHandle(HY, GetHandleId(t), 41)))
-	call DestroyTimerAndFlushHT_HY(t)
-	set t = null
-endfunction
-function ALX takes string AMX, real x1, real y1, real x2, real y2, real r, real g, real b, real a, real EHX returns nothing
-	local timer t = CreateTimer()
-	local lightning APX = AddLightning(AMX, true, x1, y1, x2, y2)
-	call SetLightningColor(APX, r, g, b, a)
-	call SaveLightningHandle(HY,(GetHandleId(t)), 41,(APX))
-	call TimerStart(t, EHX, false, function AKX)
-	set t = null
-	set APX = null
-endfunction
-function AQX takes string s, real durtaion, unit u, real ILX, real IMX, integer r, integer g, integer b, integer a returns nothing
-	local texttag tt = CreateTextTag()
-	call SetTextTagText(tt, s, ILX)
-	call SetTextTagPosUnit(tt, u, IMX)
-	call SetTextTagColor(tt, r, g, b, a)
-	call SetTextTagVelocity(tt, 0, .0355)
-	call SetTextTagFadepoint(tt, 2)
-	call SetTextTagPermanent(tt, false)
-	call SetTextTagLifespan(tt, durtaion)
-	if IsPlayerObserverEx(LocalPlayer) then
-		call SetTextTagVisibility(tt, true)
-	else
-		call SetTextTagVisibility(tt, false)
-	endif
-	set tt = null
-endfunction
-function CommonTextTag takes string ATX, real EHX, unit AUX, real AWX, integer r, integer g, integer b, integer a returns nothing
-	local texttag tt = CreateTextTag()
-	call SetTextTagText(tt, ATX, AWX)
-	call SetTextTagPosUnit(tt, AUX, 64)
-	call SetTextTagColor(tt, r, g, b, a)
-	call SetTextTagVelocity(tt, 0, .0355)
-	call SetTextTagFadepoint(tt, 2)
-	call SetTextTagPermanent(tt, false)
-	call SetTextTagLifespan(tt, EHX)
-	call SetTextTagVisibility(tt, IsUnitVisibleToPlayer(AUX, LocalPlayer) or IsPlayerObserverEx(LocalPlayer))
-	set tt = null
-endfunction
-function AYX takes player p, string ATX, real EHX, unit AUX, real AWX, integer r, integer g, integer b, integer a returns nothing
-	local texttag tt = CreateTextTag()
-	call SetTextTagText(tt, ATX, AWX)
-	call SetTextTagPosUnit(tt, AUX, 64)
-	call SetTextTagColor(tt, r, g, b, a)
-	call SetTextTagVelocity(tt, 0, .0355)
-	call SetTextTagFadepoint(tt, 2)
-	call SetTextTagPermanent(tt, false)
-	call SetTextTagLifespan(tt, EHX)
-	call SetTextTagVisibility(tt, IsPlayerAlly(LocalPlayer, p) or IsPlayerObserverEx(LocalPlayer))
-	set tt = null
-endfunction
-function A2X takes nothing returns nothing
-	if IsTreeDestructable(GetEnumDestructable()) and IsDestructableAliveBJ(GetEnumDestructable()) then
-		set P2 = P2 + 1
-		call KillDestructable(GetEnumDestructable())
-	endif
-endfunction
-function KillTreeByCircle takes real x, real y, real d returns integer
-	local rect r = Rect(x -d, y -d, x + d, y + d)
-	set P2 = 0
-	call EnumDestructablesInRect(r, null, function A2X)
-	call RemoveRect(r)
-	set r = null
-	return P2
-endfunction
-function A4X takes real x, real y returns boolean
-	return(not(IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY)))
-endfunction
-function PlaySoundAtPosition takes sound whichSound, real x, real y returns nothing
-	call SetSoundPosition(whichSound, x, y, 0)
-	call SetSoundVolume(whichSound, 127)
-	set bj_lastPlayedSound = whichSound
-	if (whichSound != null) then
-		call StartSound(whichSound)
-	endif
-endfunction
-function FogModifierTimedForPlayerOnExpired takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local fogmodifier f =(LoadFogModifierHandle(HY, h, 42))
-	call FogModifierStop(f)
-	call DestroyFogModifier(f)
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
-	set f = null
-	return false
-endfunction
-function CreateFogModifierTimedForPlayer takes player p, real timeout, real x, real y, real radius returns nothing
-	local trigger t = CreateTrigger()
-	local fogmodifier fm = CreateFogModifierRadius(p, FOG_OF_WAR_VISIBLE, x, y, radius, true, true)
-	call FogModifierStart(fm)
-	call SaveFogModifierHandle(HY,(GetHandleId(t)), 42,(fm))
-	call TriggerRegisterTimerEvent(t, timeout, false)
-	call TriggerAddCondition(t, Condition(function FogModifierTimedForPlayerOnExpired))
-	set fm = null
-	set t = null
-endfunction
+
+#include "Map\\_CoreSystems\\UtilitiesSystem\\Effects\\_include"
+
 function A9X takes nothing returns nothing
 	call PauseUnit(GetEnumUnit(), true)
 endfunction
@@ -4410,429 +2921,8 @@ function GameEndPauseAllUnit takes nothing returns nothing
 	set t = null
 endfunction
 
+#include "Map\\_CoreSystems\\AbilitySystem\\Timed\\_include"
 
-
-function LaunchMissileByUnitDummyOnUpdate takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit 	  targetUnit
-	local unit 	  whichUnit
-	local real 	  speed
-	local unit 	  missileDummy
-	local real 	  x
-	local real 	  y
-	local real 	  tx
-	local real 	  ty
-	local real 	  vel
-	local real 	  angle
-	local real 	  targetX
-	local real 	  targetY
-	if GetTriggerEventId() == EVENT_UNIT_SPELL_EFFECT then
-		if IsDodgeableAbilityId(GetSpellAbilityId()) then
-			call SaveBoolean(HY, h,-1, true)
-			call SaveReal(HY, h,-1, GetUnitX(GetTriggerUnit()))
-			call SaveReal(HY, h,-2, GetUnitY(GetTriggerUnit()))
-		endif
-	else
-		set targetUnit = LoadUnitHandle(HY, h, 30)
-		set whichUnit = LoadUnitHandle(HY, h, 43)
-		set speed =(LoadReal(HY, h, 44))
-		set missileDummy =(LoadUnitHandle(HY, h, 45))
-		set x = GetUnitX(missileDummy)
-		set y = GetUnitY(missileDummy)
-		set tx = GetUnitX(targetUnit)
-		set ty = GetUnitY(targetUnit)
-		set vel = speed * .03
-		if (LoadBoolean(HY, h,-1)) then
-			set tx = LoadReal(HY, h,-1)
-			set ty = LoadReal(HY, h,-2)
-		endif
-		set angle = AngleBetweenXY(x, y, tx, ty)
-		set targetX = x + vel * Cos(angle * bj_DEGTORAD)
-		set targetY = y + vel * Sin(angle * bj_DEGTORAD)
-		call SetUnitX(missileDummy, targetX)
-		call SetUnitY(missileDummy, targetY)
-		call EXSetUnitFacing(missileDummy, angle)
-		if IsUnitDeath(targetUnit) and LoadBoolean(HY, h, 'a') then
-			call KillUnit(missileDummy)
-			call FlushChildHashtable(HY, h)
-			call DestroyTrigger(t)
-		elseif GetDistanceBetween(tx, ty, targetX, targetY)<= vel then
-			call KillUnit(missileDummy)
-			set TempUnit = whichUnit
-			set MissileHitTargetUnit = targetUnit
-			if LoadBoolean(HY, h,-1) == false then
-				if HaveSavedString(HY, h, 46) then
-					call ExecuteFunc(LoadStr(HY, h, 46))
-				endif
-			endif
-			call FlushChildHashtable(HY, h)
-			call DestroyTrigger(t)
-		endif
-	endif
-	set t = null
-	set targetUnit = null
-	set whichUnit = null
-	set missileDummy = null
-	return false
-endfunction
-
-function LaunchMissileDummyById takes unit whichUnit, unit targetUnit, integer unitTypeId, string callback, real speed, boolean canDodge, boolean checkAlive returns trigger
-	local trigger t      = CreateTrigger()
-	local integer h      = GetHandleId(t)
-	local real    sx     = GetUnitX(whichUnit)
-	local real    sy     = GetUnitY(whichUnit)
-	local real    facing = GetUnitFacing(whichUnit)
-	call TriggerRegisterTimerEvent(t, .03, true)
-	call TriggerAddCondition(t, Condition(function LaunchMissileByUnitDummyOnUpdate))
-	call SaveReal(HY, h, 44,((speed)* 1.))
-	call SaveUnitHandle(HY, h, 30,((targetUnit)))
-	call SaveStr(HY, h, 46,(callback))
-	call SaveUnitHandle(HY, h, 43,((whichUnit)))
-	call SaveBoolean(HY, h,-1, false)
-	call SaveBoolean(HY, h, 'a', checkAlive)
-	if canDodge then
-		call SaveReal(HY, h,-1, 0)
-		call SaveReal(HY, h,-2, 0)
-		call TriggerRegisterUnitEvent(t, targetUnit, EVENT_UNIT_SPELL_EFFECT)
-	endif
-	if IsUnitOwnedByPlayer(whichUnit, NeutralCreepPlayer) then
-		call SaveUnitHandle(HY, h, 45,(CreateUnit(GetOwningPlayer(whichUnit), unitTypeId, sx, sy, facing)))
-	else
-		call SaveUnitHandle(HY, h, 45,(CreateUnit(GetOwningPlayer(targetUnit), unitTypeId, sx, sy, facing)))
-	endif
-	set TempTrigger = t
-	set t = null
-	return TempTrigger
-endfunction
-
-function LaunchMissileDummyByUnit takes unit whichUnit, unit targetUnit, unit missileUnit, string callback, real speed, boolean canDodge, boolean checkAlive returns trigger
-	local trigger t   = CreateTrigger()
-	local integer h   = GetHandleId(t)
-	local real    sx  = GetUnitX(whichUnit)
-	local real    sy  = GetUnitY(whichUnit)
-	local real    facing = GetUnitFacing(whichUnit)
-	call TriggerRegisterTimerEvent(t, .03, true)
-	call TriggerAddCondition(t, Condition(function LaunchMissileByUnitDummyOnUpdate))
-	call SaveReal(HY, h, 44,((speed)* 1.))
-	call SaveUnitHandle(HY, h, 30,((targetUnit)))
-	call SaveStr(HY, h, 46,(callback))
-	call SaveUnitHandle(HY, h, 43,((whichUnit)))
-	call SaveBoolean(HY, h,-1, false)
-	call SaveBoolean(HY, h, 'a', checkAlive)
-	if canDodge then
-		call SaveReal(HY, h,-1, 0)
-		call SaveReal(HY, h,-2, 0)
-		call TriggerRegisterUnitEvent(t, targetUnit, EVENT_UNIT_SPELL_EFFECT)
-	endif
-	call SaveUnitHandle(HY, h, 45,(missileUnit))
-	set TempTrigger = t
-	set t = null
-	return TempTrigger
-endfunction
-
-// 暂不考虑抛物线 仅做平面位移
-function EffectMissileMoveCallBack takes nothing returns boolean
-	local trigger trig = GetTriggeringTrigger()
-	local integer h = GetHandleId( trig )
-	local unit targetUnit = LoadUnitHandle( HY, h, 1 )
-	local effect missileEffect = LoadEffectHandle( HY, h, 10 )
-	local real targetX = GetUnitX( targetUnit )
-	local real targetY = GetUnitY( targetUnit )
-	local real missileX = EXGetEffectX( missileEffect )
-	local real missileY = EXGetEffectY( missileEffect )
-	local real radian = RadianBetweenXY( missileX, missileY, targetX, targetY )
-	local real angle = radian
-	local real speed = LoadReal( HY, h , 20 )
-
-	if IsUnitInRangeXY( targetUnit, missileX, missileY, speed ) then
-		call MHEffect_ResetMatrix( missileEffect )
-		call MHEffect_SetYaw( missileEffect, angle )
-		call MHEffect_SetPosition( missileEffect, targetX, targetY, LoadReal( HY, h, 22 ) + MHGame_GetAxisZ(missileX, missileY))
-		call DestroyEffect( missileEffect )
-		if LoadStr( HY, h, 30 ) != null then
-			set Temp__ArrayUnit[0] = LoadUnitHandle( HY, h, 0 )
-			set Temp__ArrayUnit[1] = targetUnit
-			call ExecuteFunc( LoadStr( HY, h, 30 ) )
-		endif
-		call FlushChildHashtable( HY, h )
-		call DestroyTrigger( trig )
-	else
-		set missileX = CoordinateX75( missileX + speed * Cos( radian ) )
-		set missileY = CoordinateY75( missileY + speed * Sin( radian ) )
-		// 移动过远重置特效 特效如果超出镜头中心 则不会渲染  > 1000 (实际不止)
-		call MHEffect_ResetMatrix( missileEffect )
-		call MHEffect_SetYaw( missileEffect, angle )
-		call MHEffect_SetPosition( missileEffect, missileX, missileY, LoadReal( HY, h, 22 ) + MHGame_GetAxisZ(missileX, missileY) ) 
-
-	endif
-
-	set missileEffect = null
-	set targetUnit = null
-	set trig = null
-	return false
-endfunction
-
-// 发射一个特效
-function UnitLaunchesMissileToTarget takes unit whichUnit, unit targetUnit, string modelName, real speed, real arc, real height, string callback returns nothing
-	local integer h = CreateTimerEventTrigger( 0.02, true, function EffectMissileMoveCallBack )
-	local real startX = GetUnitX( whichUnit )
-	local real startY = GetUnitY( whichUnit )
-	local effect missileEffect = AddSpecialEffect( modelName, startX, startY )
-	local real angle = AngleBetweenXY( startX, startY, GetUnitX( targetUnit ), GetUnitY( targetUnit ) )
-	call SaveUnitHandle( HY, h, 0, whichUnit )
-	call SaveUnitHandle( HY, h, 1, targetUnit )
-	call SaveEffectHandle( HY, h, 10, missileEffect )
-
-	call SaveReal( HY, h, 20, speed * 0.02 )
-	call SaveReal( HY, h, 21, arc )
-	call SaveReal( HY, h, 22, height )
-	call SaveStr( HY, h, 23, modelName )
-	call SaveStr( HY, h, 30, callback )
-
-	call SaveReal( HY, h, 40, startX )
-	call SaveReal( HY, h, 41, startY )
-
-	call EXEffectMatRotateZ( missileEffect, angle )
-	call EXSetEffectZ( missileEffect, height + EXGetEffectZ( missileEffect ) )
-	set missileEffect = null
-endfunction
-
-// 模型缩放时间到期 删除Buff
-function SetUnitModelScaleByDuration__Remove takes nothing returns boolean
-	local trigger trig = GetTriggeringTrigger()
-	local integer h = GetHandleId(trig)
-	local unit whichUnit = LoadUnitHandle(HY, h, 1)
-	local real fixScale
-	local trigger addTrig = null
-	local trigger reduceTrig = null
-	local timer tempTimer = null
-	// 缩放触发器
-	set addTrig = LoadTriggerHandle( HY, h, 30 )
-	set reduceTrig = LoadTriggerHandle( HY, h, 31 )
-	if addTrig == null and reduceTrig == null then
-		// 常规状态, 清空缩放和计时器
-		set fixScale = LoadReal( HY, h, 20 )
-		call SetUnitCurrentScaleEx( whichUnit, GetUnitCurrentScale(whichUnit) - fixScale )
-		set tempTimer = LoadTimerHandle( HY, h, 41 )
-		call FlushChildHashtable( HY, GetHandleId( tempTimer ) )
-		call DestroyTimer( tempTimer )
-	endif
-	if addTrig != null then
-		// 放大状态
-		set fixScale = LoadReal( HY, GetHandleId( addTrig ), 0 )
-		call SetUnitCurrentScaleEx( whichUnit, GetUnitCurrentScale(whichUnit) - fixScale )
-		// 修正缩放 然后删除放大触发
-		set tempTimer = LoadTimerHandle( HY, h, 41 )
-		call FlushChildHashtable( HY, GetHandleId( tempTimer ) )
-		call DestroyTimer( tempTimer )
-		set tempTimer = null
-		call FlushChildHashtable( HY, GetHandleId( addTrig ) )
-		call DestroyTrigger( addTrig )
-		set addTrig = null
-	endif
-	if reduceTrig != null then
-		// 缩小状态
-		set fixScale = LoadReal( HY, GetHandleId( reduceTrig ), 0 )
-		call SetUnitCurrentScaleEx( whichUnit, GetUnitCurrentScale(whichUnit) - fixScale )
-		// 修正缩放 然后删除缩小触发
-		call FlushChildHashtable( HY, GetHandleId( reduceTrig ) )
-		call DestroyTrigger( reduceTrig )
-		set reduceTrig = null
-	endif
-	call DestroyTimer( LoadTimerHandle( HY, h, 40 ) ) // 持续时间计时器
-	// 清除key
-	call RemoveSavedHandle( ExtraHT, GetHandleId( whichUnit ), LoadInteger( HY, h, 10 ) )
-	// debug call SingleDebug( "移除Buff 当前缩放" + R2S( GetUnitCurrentScale(whichUnit) ) + " key " + I2S( LoadInteger( HY, h, 10 ) ) + GetUnitName( whichUnit ) )
-	call FlushChildHashtable( HY, h )
-	call DestroyTrigger( trig )
-
-	set trig = null
-	set whichUnit = null
-
-	return false
-endfunction
-
-// 减少模型大小
-function SetUnitModelScaleReduce__CallBack takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local integer iEvalCount = GetTriggerEvalCount(t)
-	local unit whichUnit = LoadUnitHandle(HY, h, 1)
-	local real addScale = LoadReal( HY, h, 20 )
-	local real currentScale = LoadReal(HY, h, 0 )
-	if iEvalCount > 40 then
-		call SetUnitCurrentScaleEx( whichUnit, GetUnitCurrentScale(whichUnit) )
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-	else
-		set currentScale = currentScale - addScale
-		call SaveReal( HY, h, 0, currentScale )
-		call SetUnitCurrentScaleEx(whichUnit, GetUnitCurrentScale(whichUnit) - addScale)
-	endif
-	set t = null
-	set whichUnit = null
-	return false
-endfunction
-
-function SetUnitModelScaleReduce takes nothing returns nothing
-	local timer expiredTimer = GetExpiredTimer()
-	local integer h = GetHandleId( expiredTimer )
-	local trigger reduceTrig = CreateTrigger()
-	local real addScale = LoadReal( HY, h, 20 )
-	local integer removeTrigId = LoadInteger( HY, h, 10 )
-	local unit whichUnit = LoadUnitHandle( HY, h, 1 )
-
-	call RemoveSavedHandle( HY, removeTrigId, 41 )
-	call SaveTriggerHandle( HY, removeTrigId, 31, reduceTrig )
-	call FlushChildHashtable( HY, h )
-	call DestroyTimer( expiredTimer )
-	set expiredTimer = null
-
-	set h = GetHandleId( reduceTrig )
-	call TriggerRegisterTimerEvent( reduceTrig, .025, true )
-	call TriggerAddCondition( reduceTrig, Condition(function SetUnitModelScaleReduce__CallBack) )
-	call SaveReal( HY, h, 20, addScale )
-	call SaveReal( HY, h, 0, addScale * 40 )
-	call SaveUnitHandle( HY, h, 1, whichUnit )
-
-	set whichUnit = null
-	set reduceTrig = null
-
-endfunction
-
-// 增加模型大小
-function SetUnitModelScaleAdd__CallBack takes nothing returns boolean
-	local trigger trig = GetTriggeringTrigger()
-	local integer h = GetHandleId( trig )
-	local integer iEvalCount = GetTriggerEvalCount( trig )
-	local unit whichUnit = LoadUnitHandle( HY, h, 1 ) 
-	local real addScale = LoadReal( HY, h, 20 )
-	local real currentScale = LoadReal( HY, h, 0 )
-	local timer durationTimer = null
-	// 0.025 * 40   1秒内完成缩放
-	if iEvalCount > 40 then
-		// 缩放结束
-		set durationTimer = CreateTimer()
-		call TimerStart( durationTimer, LoadReal( HY, h, 21 ) - 2, false, function SetUnitModelScaleReduce )
-		call SaveTimerHandle( HY, LoadInteger( HY, h, 10 ), 41, durationTimer ) // 将计时器存入移除触发器
-		call RemoveSavedHandle( HY, LoadInteger( HY, h, 10 ), 30 )
-		call SaveReal( HY, GetHandleId( durationTimer ), 20, LoadReal( HY, h, 20 ) ) // 存入变大缩放值
-		call SaveInteger( HY, GetHandleId( durationTimer ), 10, LoadInteger( HY, h, 10 ) ) // 存入移除触发器句柄
-		call SaveUnitHandle( HY, GetHandleId( durationTimer ), 1, whichUnit ) // 存入单位
-
-		call SetUnitCurrentScaleEx( whichUnit, GetUnitCurrentScale(whichUnit) )
-		call FlushChildHashtable( HY, h )
-		call DestroyTrigger( trig )
-		set durationTimer = null
-	else
-		set currentScale = currentScale + addScale
-		call SaveReal( HY, h, 0, currentScale )
-		call SetUnitCurrentScaleEx( whichUnit, GetUnitCurrentScale(whichUnit) + addScale )
-	endif
-	set trig = null
-	set whichUnit = null
-	return false
-endfunction
-
-// 缩放单位模型
-// 添加Buff - 增大缩放 - 结束前1秒减小缩放 - 移除Buff
-// 死亡或驱散 - 触发移除Buff触发器 
-function AddUnitModelScalePercentByDuration takes unit whichUnit, real duration, real addScale, integer buffId, integer key returns nothing
-	local trigger addTrig = null
-	local integer h
-	local real realScale = addScale * GetUnitModelScale(whichUnit)
-	local real targetTime = duration + GetGameTime()
-	local timer durationTimer = null
-	local trigger removeTrig = null
-
-	local real addValue = addScale * 0.025 // 计时器每次增加的数值
-	// 是以基础模型大小的倍数增加
-	if not HaveSavedHandle( ExtraHT, GetHandleId(whichUnit), key ) then
-		// 没存触发器 添加效果
-
-		set durationTimer = CreateTimer()
-		set removeTrig = CreateTrigger()
-		if duration > 3 then
-			set addTrig = CreateTrigger()
-			// 40 * 0.025 为 1秒缩放时间
-			call TriggerRegisterTimerEvent( addTrig, .025, true )
-			call TriggerAddCondition(addTrig, Condition(function SetUnitModelScaleAdd__CallBack))
-			set h = GetHandleId( addTrig )
-			call SaveInteger( HY, h, 10, GetHandleId( removeTrig ) ) // 存入移除触发器
-			call SaveInteger( HY, h, 11, buffId )
-			call SaveUnitHandle( HY, h, 1, whichUnit )
-			call SaveReal( HY, h, 20, addValue * 1. ) // 计时器每次增加的缩放大小
-			call SaveReal( HY, h, 21, duration ) // 持续时间
-		else // 如果时间太短来不及变大变小, 那就直接瞬间改变
-			call SetUnitScale(whichUnit, realScale, realScale, realScale)
-		endif
-
-		call TimerStart( durationTimer, duration, false, null )
-		call TriggerRegisterTimerExpireEvent( removeTrig, durationTimer )
-		call TriggerRegisterDeathEvent( removeTrig, whichUnit )
-		call TriggerAddCondition( removeTrig, Condition(function SetUnitModelScaleByDuration__Remove) )
-
-		// 传参
-		set h = GetHandleId( removeTrig )
-		call SaveUnitHandle( HY, h, 1, whichUnit )
-		call SaveInteger( HY, h, 10, key )
-		call SaveInteger( HY, h, 11, buffId )
-		call SaveReal( HY, h, 20, addScale * 1. )
-		//call SaveReal( HY, h, 21, targetTime )
-
-		// ========================================
-		call SaveTriggerHandle( HY, h, 30, addTrig )
-		call SaveTimerHandle( HY, h, 40, durationTimer )
-
-		// 将触发器绑定在单位身上
-		call SaveTriggerHandle( ExtraHT, GetHandleId( whichUnit ), key, removeTrig )
-
-		// debug call SingleDebug( "添加Buff 持续时间" + R2S( duration ) )
-	else
-		// 这个覆盖或者叠加之类的机制对缩放更改来说很尴尬
-		// 想了一堆办法 最后决定还是不管缩放只管持续时间 毕竟暴雪原版嗜血也是这个尿性
-		// debug call SingleDebug( "覆盖Buff 持续时间" + R2S( duration ) )
-		set removeTrig = LoadTriggerHandle( ExtraHT, GetHandleId(whichUnit), key )
-		set h = GetHandleId( removeTrig )
-		set durationTimer = LoadTimerHandle( HY, h, 40 )
-		if TimerGetRemaining( durationTimer ) < duration then
-			// 如果buff的剩余时间 小于此次buff持续时间 就重置持续时间
-			call TimerStart( durationTimer, duration, false, null )
-			if HaveSavedHandle( HY, h, 41 ) then
-				call TimerStart( LoadTimerHandle( HY, h, 41 ), duration - 2, false, function SetUnitModelScaleReduce )
-			endif
-		endif
-	endif
-	set removeTrig = null
-	set durationTimer = null
-endfunction
-
-function N_X takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit u =(LoadUnitHandle(HY, h, 14))
-	local integer id =(LoadInteger(HY, h, 52))
-	if u != null then
-		call UnitRemoveAbility(u, id)
-		call UnitRemoveAbility(u, 'B041')
-	endif
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
-	set u = null
-	return false
-endfunction
-function N1X takes unit u, integer id, real time returns nothing
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	call UnitAddPermanentAbility(u, id)
-	call TriggerRegisterTimerEvent(t, time, false)
-	call TriggerAddCondition(t, Condition(function N_X))
-	call SaveUnitHandle(HY, h, 14,(u))
-	call SaveInteger(HY, h, 52,(id))
-	set t = null
-endfunction
 function N2X takes nothing returns boolean
 	local trigger t = GetTriggeringTrigger()
 	local integer h = GetHandleId(t)
@@ -4889,48 +2979,6 @@ endfunction
 function N9X takes nothing returns nothing
 	set bj_groupCountUnits = bj_groupCountUnits + 1
 endfunction
-function BVX takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(t)
-	local fogmodifier fm =(LoadFogModifierHandle(HY, h, 42))
-	call FogModifierStop(fm)
-	call DestroyFogModifier(fm)
-	call FlushChildHashtable(HY, h)
-	call PauseTimer(t)
-	call DestroyTimer(t)
-	set t = null
-	set fm = null
-endfunction
-function BEX takes fogmodifier fm, real EHX returns nothing
-	local timer t = CreateTimer()
-	local integer h = GetHandleId(t)
-	call FogModifierStart(fm)
-	call SaveFogModifierHandle(HY, h, 42, fm)
-	call TimerStart(t, EHX, false, function BVX)
-	set t = null
-endfunction
-function BXX takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(t)
-	local integer BOX = LoadInteger(HY, h, 55)
-	local destructable d = V3X(BOX)
-	if d != null then
-		call RemoveDestructable(d)
-	endif
-	call V4X(BOX)
-	call FlushChildHashtable(HY, h)
-	call PauseTimer(t)
-	call DestroyTimer(t)
-	set d = null
-	set t = null
-endfunction
-function RemoveDestructableTimed takes destructable d, real timeout returns nothing
-	local timer t = CreateTimer()
-	local integer h = GetHandleId(t)
-	call TimerStart(t, timeout, false, function BXX)
-	call SaveInteger(HY, h, 55, V5X(d))
-	set t = null
-endfunction
 function BIX takes nothing returns nothing
 	local timer t = GetExpiredTimer()
 	local integer h = GetHandleId(t)
@@ -4961,319 +3009,16 @@ function BNX takes real EHX, boolean BBX, real x, real y, real BCX, real BDX, re
 	set BLX = BCX / BDX
 	call TerrainDeformRipple(x, y, BDX, BFX, R2I(EHX * 1000), 1, BJX, BKX, BLX, BBX)
 endfunction
-// 玩家p给单位u提供不可靠金钱
-// 钱加给玩家p 特效创给单位u 其实玩家p变量不太需要只用传个单位就完了
-function PlayerAddUnitUnreliableGold takes player p, unit u, integer g returns nothing
-	local texttag t
-	local string s = ""
-	local boolean b = LocalPlayer== p
-	local boolean bb = IsPlayerObserverEx(LocalPlayer)
-	set g = AddPlayerResourceGold(p, g)
-	set t = CreateTextTag()
-	if GetHandleId(t)> 0 then
-		call SetTextTagText(t, "+" + I2S(g), .025)
-		call SetTextTagPosUnit(t, u,-0.4)
-		if bb then
-			call SetTextTagColorBJ(t, VQV[GetPlayerId(p)], VSV[GetPlayerId(p)], VTV[GetPlayerId(p)], 15)
-		else
-			call SetTextTagColor(t, 255, 220, 0, 255)
-		endif
-		call SetTextTagVelocity(t, 0, .03)
-		call SetTextTagVisibility(t, b)
-		call SetTextTagFadepoint(t, 2)
-		call SetTextTagLifespan(t, 3)
-		call SetTextTagPermanent(t, false)
-	else
-		call DestroyTextTag(t)
-	endif
-	if b or bb then
-		set s = "UI\\Feedback\\GoldCredit\\GoldCredit.mdl"
-	endif
-	call DestroyEffect(AddSpecialEffectTarget(s, u, "overhead"))
-	set t = null
-endfunction
-function BPX takes nothing returns boolean
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(t)
-	call FlushChildHashtable(HY,(GetHandleId((LoadUnitHandle(HY, h, 26)))))
-	call ShowUnit(LoadUnitHandle(HY, h, 26), false)
-	call RemoveUnit(LoadUnitHandle(HY, h, 26))
-	call FlushChildHashtable(HY, h)
-	call PauseTimer(t)
-	call DestroyTimer(t)
-	set t = null
-	return false
-endfunction
-function RemoveUnitToTimed takes unit u, real d returns nothing
-	local timer t = CreateTimer()
-	local integer h = GetHandleId(t)
-	call TimerStart(t, d, false, function BPX)
-	call SaveUnitHandle(HY, h, 26, u)
-	set t = null
-endfunction
-function BSX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	call RemoveUnit((LoadUnitHandle(HY, h, 26)))
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
-	return false
-endfunction
-function BTX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	call KillUnit((LoadUnitHandle(HY, h, 26)))
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
-	return false
-endfunction
-function BUX takes unit u, real d returns nothing
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	call TriggerRegisterTimerEvent(t, d, false)
-	call TriggerAddCondition(t, Condition(function BTX))
-	call SaveUnitHandle(HY, h, 26,(u))
-	set t = CreateTrigger()
-	set h = GetHandleId(t)
-	call TriggerRegisterTimerEvent(t, d + .01, false)
-	call TriggerAddCondition(t, Condition(function BSX))
-	call SaveUnitHandle(HY, h, 26,(u))
-	set t = null
-endfunction
-function BWX takes sound whichSound returns nothing
-	if whichSound != null then
-		if T3[LocalPlayerId]== false then
-			call StartSound(whichSound)
-		endif
-	endif
-endfunction
-function BYX takes sound whichSound, player BZX returns nothing
-	if LocalPlayer== BZX and T3[GetPlayerId(BZX)]== false then
-		call StartSound(whichSound)
-	endif
-endfunction
 function B3X takes real n1, real n2 returns integer
 	if n1 / n2 -R2I(n1 / n2)>= .5 then
 		return R2I(n1 / n2) + 1
 	endif
 	return R2I(n1 / n2)
 endfunction
-function B4X takes player p returns nothing //esc清屏
-	if LocalPlayer== p then
-		call ClearTextMessages()
-		//call DzFrameShow( UIFrame__Text[1], false )
-	endif
-endfunction
 function B5X takes unit u, real d returns nothing
 	call SetWidgetLife(u, RMaxBJ(GetWidgetLife(u)-d, 1))
 endfunction 
 
-function B8X takes player p, integer goldBonus, unit u returns nothing
-	local texttag t = CreateTextTag()
-	local string s = "UI\\Feedback\\GoldCredit\\GoldCredit.mdl"
-	set goldBonus = AddPlayerResourceGold(p, goldBonus)
-	call SetTextTagText(t, "+" + I2S(goldBonus), .025)
-	call SetTextTagPosUnit(t, u, 0)
-	call SetTextTagColor(t, 255, 220, 0, 255)
-	call SetTextTagVelocity(t, 0, .03)
-	if LocalPlayer!= p then
-		set s = ""
-	endif
-	call SetTextTagVisibility(t, LocalPlayer== p)
-	if GetWidgetLife(u)> .5 then
-		call DestroyEffect(AddSpecialEffectTarget(s, u, "overhead"))
-	endif
-	call SetTextTagFadepoint(t, 2)
-	call SetTextTagLifespan(t, 3)
-	call SetTextTagPermanent(t, false)
-	set t = null
-endfunction
-function B9X takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit targetUnit =(LoadUnitHandle(HY, h, 17))
-	local integer CVX =(LoadInteger(HY, h, 59))
-	if UnitRemoveAbility(targetUnit, CVX) or GetUnitAbilityLevel(targetUnit, CVX) == 0 then
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-	endif
-	set t = null
-	set targetUnit = null
-	return false
-endfunction
-function CEX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit targetUnit =(LoadUnitHandle(HY, h, 17))
-	local integer CVX =(LoadInteger(HY, h, 59))
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	if UnitRemoveAbility(targetUnit, CVX) == false then
-		set t = CreateTrigger()
-		set h = GetHandleId(t)
-		call TriggerRegisterUnitEvent(t, targetUnit, EVENT_UNIT_DEATH)
-		call TriggerRegisterTimerEvent(t, 1, true)
-		call TriggerAddCondition(t, Condition(function B9X))
-		call SaveUnitHandle(HY, h, 17,(targetUnit))
-		call SaveInteger(HY, h, 59,(CVX))
-	endif
-	set t = null
-	set targetUnit = null
-	return false
-endfunction
-function CXX takes unit targetUnit, integer CVX, integer level, real EHX returns nothing
-	local trigger t
-	local integer h
-	if not UnitAlive(targetUnit) then
-		return
-	endif
-	set t = CreateTrigger()
-	set h = GetHandleId(t)
-	call UnitAddPermanentAbility(targetUnit, CVX)
-	call SetUnitAbilityLevel(targetUnit, CVX, level)
-	call TriggerRegisterDeathEvent(t, targetUnit)
-	call TriggerRegisterTimerEvent(t, EHX, false)
-	call TriggerAddCondition(t, Condition(function CEX))
-	call SaveUnitHandle(HY, h, 17,(targetUnit))
-	call SaveInteger(HY, h, 59,(CVX))
-	set t = null
-endfunction
-function COX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit targetUnit =(LoadUnitHandle(HY, h, 17))
-	local integer CVX =(LoadInteger(HY, h, 59))
-	local integer CRX =(LoadInteger(HY, h, 59))
-	call UnitRemoveAbility(targetUnit, CRX)
-	if UnitRemoveAbility(targetUnit, CVX) or GetUnitAbilityLevel(targetUnit, CVX) == 0 then
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-	endif
-	set t = null
-	set targetUnit = null
-	return false
-endfunction
-function CIX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit targetUnit =(LoadUnitHandle(HY, h, 17))
-	local integer T0V =(LoadInteger(HY, h, 59))
-	local integer CAX =(LoadInteger(HY, h, 60))
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	call UnitRemoveAbility(targetUnit, CAX)
-	if UnitRemoveAbility(targetUnit, T0V) == false then
-		set t = CreateTrigger()
-		set h = GetHandleId(t)
-		call TriggerRegisterUnitEvent(t, targetUnit, EVENT_UNIT_DEATH)
-		call TriggerRegisterTimerEvent(t, 1, true)
-		call TriggerAddCondition(t, Condition(function COX))
-		call SaveUnitHandle(HY, h, 17,(targetUnit))
-		call SaveInteger(HY, h, 59,(T0V))
-		call SaveInteger(HY, h, 60,(CAX))
-	endif
-	set t = null
-	set targetUnit = null
-	return false
-endfunction
-function CNX takes unit targetUnit, integer T0V, integer level, real durtaion, integer CAX returns nothing
-	local trigger t
-	local integer h
-	if not UnitAlive(targetUnit) then
-		return
-	endif
-	set t = CreateTrigger()
-	set h = GetHandleId(t)
-	call UnitAddPermanentAbility(targetUnit, T0V)
-	call SetUnitAbilityLevel(targetUnit, T0V, level)
-	call TriggerRegisterDeathEvent(t, targetUnit)
-	call TriggerRegisterTimerEvent(t, durtaion, false)
-	call TriggerAddCondition(t, Condition(function CIX))
-	call SaveUnitHandle(HY, h, 17,(targetUnit))
-	call SaveInteger(HY, h, 59,(T0V))
-	call SaveInteger(HY, h, 60,(CAX))
-	set t = null
-endfunction
-function UnitAddAbilityTimedEx_RemoveFix takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit u = LoadUnitHandle(HY, h, 17)
-	local integer CAX = LoadInteger(HY, h, 60)
-	local integer T0V = LoadInteger(HY, h, 59)
-	call UnitRemoveAbility(u, T0V)
-	if UnitRemoveAbility(u, CAX) or GetUnitAbilityLevel(u, CAX) == 0 then
-		call RemoveSavedHandle(ObjectHashTable, GetHandleId(u), 0 -T0V)
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-	endif
-	set t = null
-	set u = null
-	return false
-endfunction
-function CBX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit u = LoadUnitHandle(HY, h, 17)
-	local integer T0V = LoadInteger(HY, h, 59)
-	local integer CAX = LoadInteger(HY, h, 60)
-	local timer tt = LoadTimerHandle(HY, h, 10)
-	call SaveBoolean(HY, h, 0, true)
-	call UnitRemoveAbility(u, CAX)
-	call UnitRemoveAbility(u, T0V)
-	if GetUnitAbilityLevel(u, T0V) == 0 then
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-		call DestroyTimer(tt)
-		call RemoveSavedHandle(ObjectHashTable, GetHandleId(u), 0 -T0V)
-	else
-		call TimerStart(tt, 1, true, null)
-	endif
-	set u = null
-	set t = null
-	return false
-endfunction
-
-// 添加技能 多用于龙卷风减速光环 携带buffId在timeout后一起删除
-// 龙卷风减速光环设置等级有滞后，因此不应该多用
-function UnitAddAbilityToTimed takes unit u, integer abilityId, integer level, real timeout, integer buffId returns nothing
-	local trigger t
-	local integer h
-	local real lastRemaining
-	//local real ndur = GetGameTime() + timeout
-	local timer tt
-	if not UnitAlive(u) then
-		return
-	endif
-	if HaveSavedHandle(ObjectHashTable, GetHandleId(u), 0 -abilityId) then
-		set t = LoadTriggerHandle(ObjectHashTable, GetHandleId(u), 0 -abilityId)
-		set h = GetHandleId(t)
-		set tt = LoadTimerHandle(HY, h, 10)
-	else
-		set t = CreateTrigger()
-		set h = GetHandleId(t)
-		set tt = CreateTimer()
-		call FlushChildHashtable(HY, h)
-		call SaveUnitHandle(HY, h, 17, u)
-		call SaveInteger(HY, h, 59, abilityId)
-		call SaveInteger(HY, h, 60, buffId)
-		call SaveReal(HY, h, 0, 0)
-		call TriggerRegisterDeathEvent(t, u)
-		call SaveTimerHandle(HY, h, 10, tt)
-		call TriggerRegisterTimerExpireEvent(t, tt)
-		call TriggerAddCondition(t, Condition(function CBX))
-		call SaveTriggerHandle(ObjectHashTable, GetHandleId(u), 0 -abilityId, t)
-	endif
-	call RemoveSavedBoolean(HY, h, 0)
-	set lastRemaining = TimerGetRemaining(tt)
-	if lastRemaining < timeout then
-		call TimerStart(tt, timeout, false, null)
-	endif
-	set t = null
-	set tt = null
-	call UnitAddPermanentAbilitySetLevel(u, abilityId, level)
-endfunction
 
 function CFX takes nothing returns nothing
 	local timer t = GetExpiredTimer()
@@ -5286,51 +3031,6 @@ function CFX takes nothing returns nothing
 	call DestroyTimer(t)
 	set t = null
 	set u = null
-endfunction
-function CGX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit u1 = LoadUnitHandle(HY, h, 61)
-	local unit u2 = LoadUnitHandle(HY, h, 62)
-	local real EHX =(LoadReal(HY, h, 57))
-	local lightning APX =(LoadLightningHandle(HY, h, 41))
-	if I2R(GetTriggerEvalCount(t))* .025 > EHX then
-		call DestroyLightning(APX)
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-	else
-		call MoveLightning(APX, true, GetUnitX(u1), GetUnitY(u1), GetUnitX(u2), GetUnitY(u2))
-	endif
-	set t = null
-	set u1 = null
-	set u2 = null
-	set APX = null
-	return false
-endfunction
-function CHX takes string AMX, unit u1, unit u2, real r, real g, real b, real a, real EHX returns nothing
-	local real x1 = GetUnitX(u1)
-	local real y1 = GetUnitY(u1)
-	local real x2 = GetUnitX(u2)
-	local real y2 = GetUnitY(u2)
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	local lightning APX = AddLightning(AMX, true, x1, y1, x2, y2)
-	call SetLightningColor(APX, r, g, b, a)
-	call SaveLightningHandle(HY, h, 41,(APX))
-	call SaveUnitHandle(HY, h, 61,((u1)))
-	call SaveUnitHandle(HY, h, 62,((u2)))
-	call SaveReal(HY, h, 57,((EHX)* 1.))
-	call TriggerRegisterTimerEvent(t, .025, true)
-	call TriggerAddCondition(t, Condition(function CGX))
-	set t = null
-	set APX = null
-endfunction
-function CJX takes string CKX returns nothing
-	local sound CLX = CreateSound(CKX, false, false, false, 10, 10, "")
-	call SetSoundVolume(CLX, 0)
-	call StartSound(CLX)
-	call KillSoundWhenDone(CLX)
-	set CLX = null
 endfunction
 function CMX takes integer i returns boolean
 	return i =='o01J' or i =='o01K' or i =='o01L' or i =='o01M'
@@ -5392,36 +3092,6 @@ endfunction
 function DVX takes unit u returns boolean
 	return false
 endfunction
-function GetTerrainCliffFixLocation takes real x, real y returns location
-	local real targetX
-	local real targetY
-	local integer i = 0
-	loop
-	exitwhen i > 40
-		set targetX = x + i * 20
-		set targetY = y + i * 20
-		if IsPointInRegion(TerrainCliffRegion, targetX, targetY) == false then
-			return Location(targetX, targetY)
-		endif
-		set targetX = x + i * 20
-		set targetY = y -i * 20
-		if IsPointInRegion(TerrainCliffRegion, targetX, targetY) == false then
-			return Location(targetX, targetY)
-		endif
-		set targetX = x -i * 20
-		set targetY = y + i * 20
-		if IsPointInRegion(TerrainCliffRegion, targetX, targetY) == false then
-			return Location(targetX, targetY)
-		endif
-		set targetX = x -i * 20
-		set targetY = y -i * 20
-		if IsPointInRegion(TerrainCliffRegion, targetX, targetY) == false then
-			return Location(targetX, targetY)
-		endif
-		set i = i + 1
-	endloop
-	return Location(x, y)
-endfunction
 
 
 #include "Map\\_CoreSystems\\UnitSystem\\UnitFilters.j"
@@ -5445,306 +3115,10 @@ function FDX takes integer id returns boolean
 	return FCX(id) or id =='AIpg' or id =='A1SA' or id =='A594' or id =='A595' or id =='A02V' or id =='ACpu' or id =='A18D' or id == CREEPS_PURGE_ABILITY_ID 
 endfunction
 
-function FQX takes unit u, real dur returns real
-	local integer h
-	local real FSX
-	local integer c
-	local real ratio
-	if Mode__BalanceOff or not IsUnitType(u, UNIT_TYPE_HERO) then
-		return dur
-	endif
-	set h 	  = GetHandleId(u)
-	set c 	  = LoadInteger(OtherHashTable, h, 32)
-	set ratio = 1
-	if GetGameTime() - LoadReal(OtherHashTable, h, 32) < 6 and LoadReal(OtherHashTable, h, 32) != 0 then
-		if c == 1 then
-			set ratio = .75
-		elseif c == 2 then
-			set ratio = .5
-		else
-			set ratio = .25
-		endif
-		call SaveInteger(OtherHashTable, h, 32, c + 1)
-		// debug call SingleDebug(" 晕眩限制 "+ R2S(c) )
-	else
-		call SaveInteger(OtherHashTable, h, 32, 1)
-	endif
-	call SaveReal(OtherHashTable, h, 32, GetGameTime())
-	set FSX = RMaxBJ(R2I(dur * 1. * ratio * 10)* 1. / 10, .01)
-	return FSX
-endfunction
-// 晕眩单位 单位 持续时间 是否无视魔免
-function CommonUnitAddStun takes unit whichUnit, real s, boolean isIgnoresMagicImmunity returns real
-	local unit dummyUnit = null
-	local real dur = 0
-	if not isIgnoresMagicImmunity and IsUnitType(whichUnit, UNIT_TYPE_MAGIC_IMMUNE) then//检查是否魔免
-		return 0.
-	endif
-	set dur = FQX(whichUnit, s)
-	if dur > 0 then
-		set dummyUnit = CreateUnit(GetOwningPlayer(whichUnit),'e00E', GetUnitX(whichUnit), GetUnitY(whichUnit), 0)
-		call UnitAddAbility(dummyUnit, 'A420')
-		call YDWESetUnitAbilityDataReal(dummyUnit,'A420', 1, 102, dur)
-		call YDWESetUnitAbilityDataReal(dummyUnit,'A420', 1, 103, dur)
-		// call SetUnitAbilityLevel(d, id, lv)
-		call IssueTargetOrderById(dummyUnit, 852095, whichUnit)
-		set dummyUnit = null
-	endif
-	// debug call SingleDebug(" 晕眩时间 "+ R2S(dur) )
-	return dur
-endfunction
-// 对魔免单位生效
-function FYX takes unit u, real dur returns real	//japi修改锤子持续时间
-	local unit d
-	if not UnitAlive(u) then
-		return .0
-	endif
-	if dur > 0 then
-		set d = CreateUnit(GetOwningPlayer(u),'e00E', GetUnitX(u), GetUnitY(u), 0)
-		call UnitAddAbility(d,'A3L0')
-		call YDWESetUnitAbilityDataReal(d,'A3L0', 1, 102, dur)
-		call YDWESetUnitAbilityDataReal(d,'A3L0', 1, 103, dur)
-		call IssueTargetOrderById(d, 852095, u)
-		set d = null
-	endif
-	return dur
-endfunction
-function impale_fly takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit target = LoadUnitHandle(HY, h, 73)
-	local integer c = GetTriggerEvalCount(t)
-	if c < 26 then
-		if IsUnitModelFlying(target) == false then
-			call SetUnitFlyHeight(target, 375 - (c -13)*(c -13) , 0)
-		endif
-	else
-		call PauseUnit(target, false)
-		if IsUnitModelFlying(target) == false then
-			call SetUnitFlyHeight(target, GetUnitDefaultFlyHeight(target), 0)
-		endif
-		call UnitDamageTargetEx((LoadUnitHandle(HY, h, 2)), target, 1,(LoadReal(HY, h, 20)))
-		call CommonUnitAddStun(target,(LoadReal(HY, h, 57)), false)
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-	endif
-	set t = null
-	set target = null
-	return false
-endfunction
-function OnImpaleHitUnit takes unit target, unit u, real dur, real d, real r returns nothing
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	call PauseUnit(target, true)
-	if IsUnitModelFlying(target) == false then
-		call UnitAddAbility(target,'Amrf')
-		call UnitRemoveAbility(target,'Amrf')
-	endif
-	call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\Impale\\ImpaleHitTarget.mdl", GetUnitX(target), GetUnitY(target)))
-	call SaveUnitHandle(HY, h, 73,((target)))
-	call SaveUnitHandle(HY, h, 2,(u))
-	call SaveReal(HY, h, 20,((d)* 1.))
-	call SaveReal(HY, h, 57,((dur)* 1.))
-	call TriggerRegisterTimerEvent(t, .02 / .52 * r, true)
-	call TriggerAddCondition(t, Condition(function impale_fly))
-	set t = null
-endfunction
 
-function OnImpaleUpdate takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local real x1 =(LoadReal(HY, h, 64))
-	local real y1 =(LoadReal(HY, h, 65))
-	local real x2 =(LoadReal(HY, h, 66))
-	local real y2 =(LoadReal(HY, h, 67))
-	local real w =(LoadReal(HY, h, 68))
-	local real speed =(LoadReal(HY, h, 44))
-	local real a = Atan2(y2 -y1, x2 -x1)
-	local group g1 = LoadGroupHandle(HY, h, 22)
-	local group g2 = AllocationGroup(4)
-	local real IMX = speed * .0625
-	local real F6X =(LoadReal(HY, h, 71))
-	local real F7X =(LoadReal(HY, h, 72))
-	local real F8X =(LoadReal(HY, h, 70))
-	local unit firstUnit
-	if IMX > GetDistanceBetween(x1, y1, x2, y2) then
-		set x1 = x2
-		set y1 = y2
-	else
-		set x1 = x1 + IMX * Cos(a)
-		set y1 = y1 + IMX * Sin(a)
-	endif
-	set TempUnit = LoadUnitHandle(HY, h, 2)
-	set TempReal1 = LoadReal(HY, h, 20)
-	set TempReal2 = LoadReal(HY, h, 57)
-	set TempReal3 = LoadReal(HY, h, 63)
-	set DK = g1
-	call GroupEnumUnitsInArea(g2, x1, y1, w, null)
-	loop
-		set firstUnit = FirstOfGroup(g2)
-		exitwhen firstUnit == null
-		call GroupRemoveUnit(g2, firstUnit)
-		// 存活 非建筑 非守卫 敌对
-		if not IsUnitMagicImmune(firstUnit) and IsUnitEnemy(TempUnit, GetOwningPlayer(firstUnit)) and IsAliveNotStrucNotWard(firstUnit) then
-			if not IsUnitInGroup(firstUnit, DK) and LoadInteger(HY, GetHandleId(firstUnit), 4253) != 1 then
-				call GroupAddUnit(DK, firstUnit)
-				call OnImpaleHitUnit(firstUnit, TempUnit, TempReal2, TempReal1, TempReal3)
-			endif
-		endif
-	endloop
-	set firstUnit = null
-	call DeallocateGroup(g2)
-	if GetDistanceBetween(x1, y1, F6X, F7X)>= F8X then
-		call SaveReal(HY, h, 71,((x1)* 1.))
-		call SaveReal(HY, h, 72,((y1)* 1.))
-		call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\Impale\\ImpaleMissTarget.mdl", x1, y1))
-	endif
-	call SaveReal(HY, h, 64,((x1)* 1.))
-	call SaveReal(HY, h, 65,((y1)* 1.))
-	if x1 == x2 and y1 == y2 then
-		if (LoadBoolean(HY, h, 69)) then
-			call DeallocateGroup(g1)
-		endif
-		call FlushChildHashtable(HY, h)
-		call DestroyTrigger(t)
-	endif
-	set g1 = null
-	set g2 = null
-	set t = null
-	return false
-endfunction
-//穿刺效果，所有穿刺都会调用此函数。
-//u == 技能施法者
-//target == 技能施法目标，可能为空值
-//d == 技能造成伤害(damage)
-//dur == 眩晕持续时间(此函数调用的穿刺效果眩晕均计算魔免)
-//gx == 未知参数，会在后面函数进行一个计算(.02 / .52 *gx) = 0.02 所有穿刺效果此值均填0.52，用意未知
-//x1,y1 == 技能施法者(u)的坐标
-//x2,y2 == 技能施法目标(target)的坐标 Or 技能施法点的坐标(因为target可能是空值)
-//w == 穿刺效果的选取范围
-//g1 == 事先申请的一个单位组，不过如果填null的话会在此函数内申请单位组，并且b的值需要填true(‘毁灭’此项不为null)
-//b == 用于判断是否要清空单位组，如果此项填false，则需要g1不为null，否则将会占用单位组(‘毁灭’此项为false)
-//speed == 弹道速率，即穿刺的前进速度
-function UnitSpellEffectImpale takes unit u, unit target, real d, real dur, real gx, real x1, real y1, real x2, real y2, real w, group g1, boolean b, real speed returns nothing
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	local real distance = GetDistanceBetween(x1, y1, x2, y2)
-	local real r = distance / B3X(distance, ZN)
-	local group g2 = null
-	call SaveUnitHandle(HY, h, 2,(u))
-	call SaveReal(HY, h, 20,((d)* 1.))
-	call SaveReal(HY, h, 57,((dur) * 1.))
-	call SaveReal(HY, h, 63,((gx)* 1.))
-	call SaveReal(HY, h, 64,((x1)* 1.))
-	call SaveReal(HY, h, 65,((y1)* 1.))
-	call SaveReal(HY, h, 66,((x2)* 1.))
-	call SaveReal(HY, h, 67,((y2)* 1.))
-	call SaveReal(HY, h, 68,((w)* 1.))
-	call SaveReal(HY, h, 44,((speed)* 1.))
-	if g1 == null then
-		set g2 = AllocationGroup(5)
-		if target != null and not IsUnitIllusion(target) then
-			call GroupAddUnit(g2, target)
-		endif
-		call SaveGroupHandle(HY, h, 22,(g2))
-		call SaveBoolean(HY, h, 69,(b))
-		set g2 = null
-	else
-		call SaveGroupHandle(HY, h, 22,(g1))
-		call SaveBoolean(HY, h, 69,(b))
-	endif
-	call SaveReal(HY, h, 70,((r)* 1.))
-	call SaveReal(HY, h, 71,((x1)* 1.))
-	call SaveReal(HY, h, 72,((y1)* 1.))
-	call TriggerRegisterTimerEvent(t, .0625, true)
-	call TriggerAddCondition(t, Condition(function OnImpaleUpdate))
-	set t = null
-	set g2 = null
-endfunction
+#include "Map\\_CoreSystems\\AbilitySystem\\Control\\_include"
 
-// 死亡驱散也许 又也许是强驱散
-function GBX takes unit u returns nothing
-	local integer i = 1
-	loop
-	exitwhen i > StunBuffCount
-		call UnitRemoveAbility(u, StunBuffList[i])
-		set i = i + 1
-	endloop
-	call UnitDispelBuffs(u, false)
-endfunction
-function GCX takes unit u returns nothing
-	call UnitDispelBuffs(u, true)
-endfunction
-function GDX takes nothing returns nothing
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local unit u = LoadUnitHandle(HY, h, 0)
-	local integer buffId = LoadInteger(HY, h, 0)
-	local player p = LoadPlayerHandle(HY, h, 1)
-	local boolean GGX = LoadBoolean(HY, h,'0NEW')
-	local player np = LoadPlayerHandle(HY, h,'0NEW')
-	local unit dummyUnit = LoadUnitHandle(HY, h,'DUMM')
-	if GetTriggerEventId() == EVENT_UNIT_DEATH then
-		call RemoveUnit(dummyUnit)
-		call UnitShareVision(u, p, false)
-		call FlushChildHashtable(HY, h)
-		call RemoveSavedHandle(ObjectHashTable, GetHandleId(u), buffId)
-		call DestroyTrigger(t)
-	else
-		if GetUnitAbilityLevel(u, buffId)> 0 then
-			if GGX then
-				call UnitShareVision(u, p, false)
-				call SetUnitOwner(dummyUnit, np, false)
-				set p = np
-				call SavePlayerHandle(HY, h, 0, p)
-				call SaveBoolean(HY, h,'0NEW', false)
-			endif
-			if GetUnitAbilityLevel(u,'A1HX') == 0 then
-				call UnitShareVision(u, p, true)
-				call SetUnitPosition(dummyUnit, GetUnitX(u), GetUnitY(u))
-			else
-				call UnitShareVision(u, p, false)
-			endif
-		else
-			call RemoveUnit(dummyUnit)
-			call UnitShareVision(u, p, false)
-			call FlushChildHashtable(HY, h)
-			call RemoveSavedHandle(ObjectHashTable, GetHandleId(u), buffId)
-			call DestroyTrigger(t)
-		endif
-	endif
-	set t = null
-	set u = null
-	set dummyUnit = null
-endfunction
-function GHX takes unit u, unit GJX, integer GKX returns nothing
-	local trigger t = LoadTriggerHandle(ObjectHashTable, GetHandleId(u), GKX)
-	local integer hu = GetHandleId(u)
-	local integer h
-	local unit dummyUnit
-	if t == null then
-		set t = CreateTrigger()
-		set h = GetHandleId(t)
-		call TriggerRegisterTimerEvent(t, .02, true)
-		call TriggerRegisterUnitEvent(t, u, EVENT_UNIT_DEATH)
-		call TriggerAddCondition(t, Condition(function GDX))
-		call SaveUnitHandle(HY, h, 0, u)
-		call SavePlayerHandle(HY, h, 1, GetOwningPlayer(GJX))
-		call SaveInteger(HY, h, 0, GKX)
-		call SaveTriggerHandle(ObjectHashTable, hu, GKX, t)
-		set dummyUnit = CreateUnit(GetOwningPlayer(GJX),'hFFD', GetUnitX(u), GetUnitY(u), 0)
-		call SaveUnitHandle(HY, h,'DUMM', dummyUnit)
-		call UnitAddAbility(dummyUnit,'A30X')
-		set dummyUnit = null
-	else
-		set h = GetHandleId(t)
-		if IsPlayerEnemy(GetOwningPlayer(GJX), LoadPlayerHandle(HY, h, 1)) then
-			call SaveBoolean(HY, h,'0NEW', true)
-			call SavePlayerHandle(HY, h,'0NEW', GetOwningPlayer(GJX))
-		endif
-	endif
-	set t = null
-endfunction
+
 function GLX takes integer id returns boolean
 	return id =='A1WE' or id =='A0B8' or id =='A063' or id =='A03O' or id =='A0T2' or id =='QB0Q' or id =='A0MQ' or id =='A1B6' or id =='A11F' or id =='A11E' or id =='A0S3' or id =='A11D' or id =='A11G' or id =='A11H' or id =='A2LI' or id =='A0NS' or id =='A1DA'
 endfunction
@@ -5899,263 +3273,20 @@ function get_a_c takes unit u returns integer
 endfunction
 
 
-function HJX takes player p returns unit
-	local unit u
-	local group g = AllocationGroup(6)
-	local unit HKX = null
-	local boolean HLX = false
-	call GroupAddGroup(KX, g)
-	loop
-		set u = FirstOfGroup(g)
-	exitwhen u == null
-		if IsUnitGroundCourier(u) and UnitAlive(u) then
-			if GetOwningPlayer(u) == p then
-				set HKX = u
-			exitwhen true
-			elseif GetPlayerAlliance(GetOwningPlayer(u), p, ALLIANCE_SHARED_CONTROL) then
-				if HKX == null or HLX then
-					set HKX = u
-				endif
-			elseif IsUnitAlly(u, p) then
-				if HKX == null then
-					set HKX = u
-					set HLX = true
-				endif
-			endif
-		endif
-		call GroupRemoveUnit(g, u)
-	endloop
-	set u = null
-	call DeallocateGroup(g)
-	set TempUnit = HKX
-	set HKX = null
-	return TempUnit
-endfunction
+
+#include "Map\\GamePlay\\Courier\\Lookup.j"
+
 
 #include "Map\\GamePlay\\HeroLifecycle\\RevivalPoint.j"
 #include "Map\\_CoreSystems\\ItemSystem\\Inventory\\_include"
 
+#include "Map\\_CoreSystems\\UnitSystem\\Colors.j"
+#include "Map\\_CoreSystems\\UnitSystem\\StatBonuses.j"
 
 
 
+#include "Map\\GamePlay\\MatchStats\\EventCache.j"
 
-// 储存单位的RGB
-function JDX takes integer unitTypeId, integer r, integer g, integer b returns nothing
-	set J4 = J4 + 1
-	set N4[J4] = r
-	set B4[J4] = g
-	set C4[J4] = b
-	set H4[J4] = unitTypeId
-endfunction
-function SaveColorToUnitType takes integer whichTypeId, integer r, integer g, integer b returns nothing
-	if r >-1 and r < 256 then
-		call SaveInteger(UnitRGBHashTable, whichTypeId, 0, r)
-	endif
-	if g >-1 and g < 256 then
-		call SaveInteger(UnitRGBHashTable, whichTypeId, 1, g)
-	endif
-	if b >-1 and b < 256 then
-		call SaveInteger(UnitRGBHashTable, whichTypeId, 2, b)
-	endif
-endfunction
-function JKX takes unit u returns nothing
-	local integer id = GetUnitTypeId(u)
-	local integer i = 1
-	local integer a = 255
-	local boolean b = false
-	if id =='Ewar' then
-		set a = R2I(2.55 *( 100 -18 + 20 * GetUnitAbilityLevel(u,'P239')))
-	endif
-	loop
-	exitwhen i > J4 or b
-		if H4[i]== id then
-			set b = true
-			call SetUnitVertexColor(u, N4[i], B4[i], C4[i], a)
-		endif
-		set i = i + 1
-	endloop
-	if b == false then
-		call SetUnitVertexColor(u, 255, 255, 255, 255)
-	endif
-endfunction
-
-function StoreDrCacheDataToPlayer takes player p, string key, integer value returns nothing
-	local string id = I2S(GetPlayerId(p))
-	call StoreInteger(DrCache, id, key, value)
-	if IsPlayerPlaying(HostPlayer) == false then
-		call GetHostPlayer()
-	endif
-	if LocalPlayer == HostPlayer then
-		call SyncStoredInteger(DrCache, id, key)
-	endif
-endfunction
-function StoreDrCacheData takes string key, integer value returns nothing
-	call StoreInteger(DrCache, "Data", key, value)
-	if IsPlayerPlaying(HostPlayer) == false then
-		call GetHostPlayer()
-	endif
-	if LocalPlayer == HostPlayer then
-		call SyncStoredInteger(DrCache, "Data", key)
-	endif
-endfunction
-function StringReplace takes string str, string old_str, string new_str returns string
-	local string  tempS     = ""
-	local integer i         = 0
-	local string  sub
-	local integer strLength = StringLength(str)
-	local integer oldStrLen = StringLength(old_str)
-	local boolean b 		= false
-	loop
-	exitwhen i + 1 > strLength
-		set sub = SubString(str, i, i + oldStrLen)
-		if sub != old_str or b then
-			set tempS = tempS + SubString(str, i, i + 1)
-			set i = i + 1
-		else
-			set tempS = tempS + new_str
-			set i = i + oldStrLen
-			set b = true
-		endif
-	endloop
-	return tempS
-endfunction
-function GetKillHeroDisplayText takes player deadPlayer, player killerPlayer returns string
-	local string s = GetObjectName('n0C8')
-	set s = StringReplace(s, "$dead", PlayerColorHex[GetPlayerId(deadPlayer)] +(PlayersName[GetPlayerId((deadPlayer))]) + "|r")
-	set s = StringReplace(s, "$killer", PlayerColorHex[GetPlayerId(killerPlayer)] +(PlayersName[GetPlayerId((killerPlayer))]) + "|r")
-	return s
-endfunction
-function J5X takes unit u, integer d returns nothing
-	local integer array b
-	local integer a = d
-	local integer c = 1
-	local integer i = 0
-	local integer k
-	if d < 1 then
-		call UnitRemoveAbility(u, EC[0])
-		call UnitRemoveAbility(u, EC[1])
-		call UnitRemoveAbility(u, EC[2])
-		call UnitRemoveAbility(u, EC[3])
-		call UnitRemoveAbility(u, EC[4])
-		call UnitRemoveAbility(u, EC[5])
-		call UnitRemoveAbility(u, EC[6])
-		call UnitRemoveAbility(u, EC[7])
-		call UnitRemoveAbility(u, EC[8])
-		call UnitRemoveAbility(u, EC[9])
-		return
-	endif
-	loop
-	exitwhen c == 0
-		set c = a / 2
-		set b[i] = a -c * 2
-		set a = c
-		set i = i + 1
-	endloop
-	set k = 9
-	set i = 0
-	loop
-	exitwhen i > k
-		if b[i]== 1 then
-			call UnitAddPermanentAbility(u, EC[i])
-		else
-			call UnitRemoveAbility(u, EC[i])
-		endif
-		set i = i + 1
-	endloop
-endfunction
-function J6X takes unit u, integer d returns nothing
-	local integer h = GetHandleId(u)
-	local integer J7X = LoadInteger(ObjectHashTable, h,'MSPC')
-	if IsUnitType(u, UNIT_TYPE_HERO) then
-		call J5X(u, d + J7X)
-		call SaveInteger(ObjectHashTable, h,'MSPC', d + J7X)
-	endif
-endfunction
-function J8X takes unit u, integer d returns nothing
-	local integer h = GetHandleId(u)
-	local integer J7X = LoadInteger(ObjectHashTable, h,'MSPC')
-	if IsUnitType(u, UNIT_TYPE_HERO) then
-		call J5X(u, J7X -d)
-		call SaveInteger(ObjectHashTable, h,'MSPC', J7X -d)
-	endif
-endfunction
-
-globals
-	key UNIT_COMMON_ATTACK_DAMAGE_BONUS
-endglobals
-function UnitUpdateCommonAttackDamageBonus takes unit whichUnit returns nothing
-	local integer h 	= GetHandleId(whichUnit)
-	local integer i     = 0
-	local integer bonus = 0
-	if whichUnit == null then
-		return
-	endif
-	set bonus = Table[GetHandleId(whichUnit)].integer[UNIT_COMMON_ATTACK_DAMAGE_BONUS]
-	call UnitSubStateBonus(whichUnit, bonus, UNIT_BONUS_ATTACK_DAMAGE)
-
-	set i = i + LoadInteger(HY, h,'a068')
-	set i = i + LoadInteger(HY, h,'a272')
-	set i = i + LoadInteger(HY, h,'a430')
-	set i = i + LoadInteger(HY, h,'axxx')
-	set i = i + LoadInteger(OtherHashTable, GetHandleId(GetOwningPlayer(whichUnit)),'DDUE')
-
-	set bonus = i
-	call UnitAddStateBonus(whichUnit, bonus, UNIT_BONUS_ATTACK_DAMAGE)
-	set Table[GetHandleId(whichUnit)].integer[UNIT_COMMON_ATTACK_DAMAGE_BONUS] = bonus
-endfunction
-
-// 二进制属性系统增加生命值
-// 优化为 设置单位最大生命值 会按当前比例改变
-function UnitAddMaxLife takes unit whichUnit, real value returns nothing
-    local real currenMaxlife = GetUnitState( whichUnit, UNIT_STATE_MAX_LIFE )
-	local real currentLife   = GetWidgetLife( whichUnit )
-	local real addMaxLife
-	set addMaxLife = currenMaxlife + value
-	call SetUnitState(whichUnit, UNIT_STATE_MAX_LIFE, addMaxLife)
-	// debug call SingleDebug( GetUnitName(whichUnit) + " 增加生命值 " + R2S(value) + " 当前生命值" + R2S( GetWidgetLife(whichUnit) ) )
-	// 存活 才会改变生命值 并且如果 减少生命值时 如果满血不会再减
-	if UnitAlive(whichUnit) and ( currentLife != addMaxLife ) then
-		// debug call SingleDebug( GetUnitName(whichUnit) + " 设置生命值 " + R2S(currentLife * (addMaxLife / currenMaxlife) ) )
-		call SetWidgetLife(whichUnit, currentLife * (addMaxLife / currenMaxlife) )
-	endif
-	call UnitAddAbility(whichUnit, 'AIml')
-	call UnitRemoveAbility(whichUnit, 'AIml')
-endfunction
-
-function KRX takes unit u, integer d returns nothing
-	local integer array b
-	local integer a = d
-	local integer c = 1
-	local integer i = 0
-	local integer H0X
-	if d < 1 then
-		call UnitRemoveAbility(u, T4[0])
-		call UnitRemoveAbility(u, T4[1])
-		call UnitRemoveAbility(u, T4[2])
-		call UnitRemoveAbility(u, T4[3])
-		call UnitRemoveAbility(u, T4[4])
-		call UnitRemoveAbility(u, T4[5])
-		return
-	endif
-	loop
-	exitwhen c == 0
-		set c = a / 2
-		set b[i] = a -c * 2
-		set a = c
-		set i = i + 1
-	endloop
-	set H0X = i
-	set i = 0
-	loop
-	exitwhen i > H0X
-		if b[i]== 1 then
-			call UnitAddPermanentAbility(u, T4[i])
-		else
-			call UnitRemoveAbility(u, T4[i])
-		endif
-		set i = i + 1
-	endloop
-endfunction
 
 #include "Map\\GamePlay\\HeroLifecycle\\_include"
 
@@ -6588,10 +3719,6 @@ function InitObserverPlayer takes nothing returns nothing	//OB是否存在 MW来
 	set LIX = null
 	set LAX = null
 endfunction
-// 激活的开关类技能
-function LNX takes integer id returns boolean
-	return id =='A0ES' or id =='A43P' or id =='A0QN' or id =='A2TH' or id =='A21F' or id =='A21G' or id =='A21H' or id =='A1S9' or id ==SPIRITS_IN_ABILITY_ID or id ==SPIRITS_OUT_ABILITY_ID or id =='A1S9' or id =='A06K' or id =='A1VG' or id =='A28Q' or id =='A1WF' or id =='A0T8' or id =='A0T7' or id =='A20N' or id =='A1Z2' or id =='A1Z3' or id =='A205' or id =='A14A' or id =='A269' or id =='A2KG' or id =='A21J' or id =='A27X' or id =='A28Y' or id =='A24E' or id =='A1ZH' or id =='A1WO' or id =='A1FQ' or id =='A0TE' or id =='A2JO' or id =='A2FX' or id =='A0MP' or id =='A2KE' or id =='A2KH' or id =='A2K9' or id =='A2JL' or id =='A2O2' or id =='A2MB' or id =='A21J' or id =='A2MC' or id =='A1NH' or id =='A2LI' or id =='A2TK' or id =='A1MO' or id =='A527' or id =='A528'
-endfunction
 function LBX takes nothing returns nothing
 	call CreateQuestBJ(0, "TRIGSTR_50004", "TRIGSTR_50005", "ReplaceableTextures\\CommandButtons\\BTNSpy.blp")
 	call CreateQuestBJ(0, "TRIGSTR_50006", "TRIGSTR_50007", "ReplaceableTextures\\CommandButtons\\BTNTome.blp")
@@ -6753,54 +3880,10 @@ endfunction
 #include "Map\\UI\\GameplayUI\\TopMessages.j"
 
 
-function P7X takes player whichPlayer, string AXX returns nothing
-	if IsPlayerInForce(LocalPlayer, VNX(whichPlayer)) then
-		call DisplayTimedTextToPlayer(LocalPlayer, 0, 0, 40, PlayerColorHex[GetPlayerId(whichPlayer)] +(PlayersName[GetPlayerId((whichPlayer))]) + "|r " + AXX)
-	endif
-endfunction
-function P8X takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	set IsChooseHeroEnd = true
-	call DestroyTrigger(t)
-	call DestroyFogModifier(CreateFogModifierRadius(SentinelPlayers[0], FOG_OF_WAR_MASKED,-6950, 6750, 700, false, false))
-	call DestroyFogModifier(CreateFogModifierRadius(ScourgePlayers[0], FOG_OF_WAR_MASKED,-6950, 6750, 700, false, false))
-	set t = null
-	return false
-endfunction
 
+#include "Map\\GamePlay\\SkillDraft\\SelectionZones.j"
+#include "Map\\GamePlay\\SkillDraft\\StartingSkills.j"
 
-function QEX takes nothing returns boolean
-	if GetUnitTypeId(GetFilterUnit())=='n00C' then
-		call KillUnit(GetFilterUnit())
-	endif
-	return false
-endfunction
-function KillPlayerAllZoneIndicator takes player p returns nothing
-	local group g = AllocationGroup(9)
-	call GroupEnumUnitsOfPlayer(g, p, Condition(function QEX))
-	call DeallocateGroup(g)
-	set g = null
-endfunction
-function QOX takes nothing returns boolean
-	return GetUnitTypeId(GetFilterUnit())=='ncop'
-endfunction
-function QRX takes nothing returns nothing
-	if Mode__SingleDraft then
-		call UnitRemoveAbility(CirclesUnit[GetPlayerId(GetOwningPlayer(GetEnumUnit()))],'A14F')
-		call UnitRemoveAbility(CirclesUnit[GetPlayerId(GetOwningPlayer(GetEnumUnit()))],'A14E')
-		//call UnitRemoveAbility(CirclesUnit[GetPlayerId(GetOwningPlayer(GetEnumUnit()))],'A14H')
-	endif
-	if GetUnitAbilityLevel(GetEnumUnit(),'A0I4') == 0 then
-		call UnitAddAbility(GetEnumUnit(),'A0I4')
-	endif
-endfunction
-function EnableCircle takes player p returns nothing
-	local group g = AllocationGroup(10)
-	call GroupEnumUnitsOfPlayer(g, p, Condition(function QOX))
-	call ForGroup(g, function QRX)
-	call DeallocateGroup(g)
-	set g = null
-endfunction
 function QAX takes nothing returns nothing
 	local integer i = 0
 	local integer d = 0
@@ -6920,60 +4003,6 @@ function QBX takes nothing returns nothing
 	call MultiboardMinimize(JP, false)
 	call MultiboardDisplay(JP, true)
 	set mi = null
-endfunction
-function AddHeroSkills takes unit u, player p returns nothing
-	local integer playerIndex = GetPlayerId(p)
-	local integer xx = 0
-	local integer QDX
-	local integer QFX
-	local integer id
-	set xx = 1
-	loop
-		if PlayerSkillIndices[playerIndex * MAX_SKILL_SLOTS + xx]!= 0 then
-			set QFX = PlayerSkillIndices[playerIndex * MAX_SKILL_SLOTS + xx]
-			set id = HeroSkill_BaseId[QFX]
-			set QDX = HeroSkill_Modify[QFX]
-			call UnitAddPermanentAbility(u, QDX)
-			call SetPlayerAbilityAvailable(p, QDX, false)
-		endif
-		set xx = xx + 1
-	exitwhen xx > 4
-	endloop
-endfunction
-function QGX takes integer id returns integer
-	local integer k
-	if id =='A343' then
-		call PreloadAbilityById('A0Z6')
-	endif
-	if id =='A40B' then
-		return 'A083'
-	endif
-	if id =='A0FU' then
-		return 'QF00'
-	endif
-	if id ==ATTRIBUTESHIFT_AGILITY_GAIN_ABILITY_ID then
-		return 'QF87'
-	endif
-	if id =='A0OO' then
-		return 'A302'
-	endif
-	if id =='A0LV' then
-		return 'A46A'
-	endif
-	if id =='Q0BK' then
-		return 'QP29'
-	endif
-	if id =='QF88'then
-		return 'A0VC'
-	endif
-	if id =='A46E' then
-		return 'A46D'
-	endif
-	set k = GetPassiveSkillIndexByLearnedId(id)
-	if k > 0 and PassiveSkill_Show[k]> 0 then
-		return PassiveSkill_Show[k]
-	endif
-	return id
 endfunction
 
 function QUX takes nothing returns nothing
@@ -7148,9 +4177,6 @@ function SRX takes nothing returns boolean
 		set i = i + 1
 	endloop
 	return false
-endfunction
-function IsSoldierTypeId takes integer id returns boolean
-	return id =='ugho' or id =='unec' or id =='esen' or id =='edry' or id =='u001' or id =='u002' or id =='e00V' or id =='e00W' or id =='ebal' or id =='e026' or id =='umtw' or id =='u00R'
 endfunction
 function SUX takes unit u, integer pid returns nothing
 	local texttag t = CreateTextTag()
@@ -7553,30 +4579,6 @@ function YYX takes integer id, player triggerUnit, player killingUnit returns st
 	endif
 	set s = StringReplace(s, "$dead", PlayersName[GetPlayerId(triggerUnit)])
 	return s
-endfunction
-function YZX takes nothing returns boolean
-	local trigger t = GetTriggeringTrigger()
-	local integer h = GetHandleId(t)
-	local real x =(LoadReal(HY, h, 6))
-	local real y =(LoadReal(HY, h, 7))
-	call SetTerrainPathable(x, y, PATHING_TYPE_WALKABILITY, false)
-	call FlushChildHashtable(HY, h)
-	call DestroyTrigger(t)
-	set t = null
-	return false
-endfunction
-function Y_X takes unit whichUnit returns nothing
-	local trigger t = CreateTrigger()
-	local integer h = GetHandleId(t)
-	local real x = GetUnitX(whichUnit)
-	local real y = GetUnitY(whichUnit)
-	call SetTerrainPathable(x, y, PATHING_TYPE_WALKABILITY, true)
-	call TriggerRegisterTimerEvent(t, 0, false)
-	call TriggerAddCondition(t, Condition(function YZX))
-	call SaveReal(HY, h, 6,((x)* 1.))
-	call SaveReal(HY, h, 7,((y)* 1.))
-	set whichUnit = null
-	set t = null
 endfunction
 function Y0X takes nothing returns boolean
 	local trigger t = GetTriggeringTrigger()
@@ -12988,28 +9990,6 @@ function BPR takes nothing returns boolean
 	call DestroyTrigger(GetTriggeringTrigger())
 	return false
 endfunction
-function BQR takes nothing returns nothing
-	local timer t = GetExpiredTimer()
-	local integer h = GetHandleId(t)
-	if UnitRemoveAbility(LoadUnitHandle(HY, h, 0), LoadInteger(HY, h, 0)) and GetUnitAbilityLevel(LoadUnitHandle(HY, h, 0), LoadInteger(HY, h, 0)) == 0 then
-		call PauseTimer(t)
-		call DestroyTimer(t)
-		call FlushChildHashtable(HY, h)
-	endif
-	set t = null
-endfunction
-function BSR takes unit u, integer id returns nothing
-	local timer t
-	local integer h
-	if UnitRemoveAbility(u, id) == false then
-		set t = CreateTimer()
-		set h = GetHandleId(t)
-		call TimerStart(t, .5, true, function BQR)
-		call SaveUnitHandle(HY, h, 0, u)
-		call SaveInteger(HY, h, 0, id)
-		set t = null
-	endif
-endfunction
 function BTR takes nothing returns nothing
 	local trigger t = GetTriggeringTrigger()
 	local integer h = GetHandleId(t)
@@ -15960,110 +12940,11 @@ endfunction
 //endfunction
 
 
-function N2A takes nothing returns nothing
-	local trigger t = GetTriggeringTrigger()
-	local unit u =(LoadUnitHandle(HY,(GetHandleId(t)), 221))
-	local integer h = GetHandleId(u)
-	local integer i = 1
-	local integer k = 10
-	if h == 0 then
-		call FlushChildHashtable(HY, LoadInteger(HY, GetHandleId(t), 0))
-		call DestroyTrigger(t)
-		return
-	endif
-	loop
-	exitwhen i > k
-		call SaveReal(HY, h,(7300 +(i -1)),(((LoadReal(HY, h,(7300 +(i)))))* 1.))
-		call SaveReal(HY, h,(7350 +(i -1)),(((LoadReal(HY, h,(7350 +(i)))))* 1.))
-		call SaveReal(HY, h,(7200 +(i -1)),(((LoadReal(HY, h,(7200 +(i)))))* 1.))
-		call SaveReal(HY, h,(7250 +(i -1)),(((LoadReal(HY, h,(7250 +(i)))))* 1.))
-		set i = i + 1
-	endloop
-	call SaveReal(HY, h,(7300 + 10),((GetUnitX(u))* 1.))
-	call SaveReal(HY, h,(7350 + 10),((GetUnitY(u))* 1.))
-	call SaveReal(HY, h,(7200 + 10),((GetWidgetLife(u))* 1.))
-	call SaveReal(HY, h,(7250 + 10),((GetUnitState(u, UNIT_STATE_MANA))* 1.))
-	set t = null
-	set u = null
-endfunction
 
-// 单位的视野马甲
-function ZPI takes nothing returns boolean
-	local integer h = GetHandleId(GetTriggeringTrigger())
-	local unit ZQI = LoadUnitHandle(HY, h, 304)
-	local unit dummyUnit = LoadUnitHandle(HY, h, 305)
-	if GetTriggerEvalCount(GetTriggeringTrigger()) == 1 then
-		call UnitAddAbility(dummyUnit,'Aloc')
-	endif
-	if ZQI == null or not UnitAlive(ZQI) or O6X() or GetUnitAbilityLevel(ZQI,'DRKN') + GetUnitAbilityLevel(ZQI,'DRKU') == 0 then
-		call ShowUnit(dummyUnit, false)
-		call SetUnitX(dummyUnit, GetUnitX(ZQI))
-		call SetUnitY(dummyUnit, GetUnitY(ZQI))
-		call UnitRemoveAbility(ZQI,'A1VA')
-	else
-		call ShowUnit(dummyUnit, true)
-		call UnitRemoveAbility(dummyUnit, 'Aloc')
-		call UnitAddAbility(dummyUnit, 'Aloc')
-		call SetUnitX(dummyUnit, GetUnitX(ZQI))
-		call SetUnitY(dummyUnit, GetUnitY(ZQI))
-		call UnitAddPermanentAbility(ZQI,'A1VA')
-	endif
-	if GetOwningPlayer(dummyUnit) != GetOwningPlayer(ZQI) then
-		call SetUnitOwner(dummyUnit, GetOwningPlayer(ZQI), true)
-	endif
-	set ZQI = null
-	set dummyUnit = null
-	return false
-endfunction
+#include "Map\\GamePlay\\HeroLifecycle\\Events\\VisionAndState.j"
+#include "Map\\GamePlay\\HeroLifecycle\\Events\\UnitEvents.j"
 
-// 视野马甲和状态记录
-function RegisterHeroVisionAndState takes unit u returns nothing
-	local trigger t = CreateTrigger()
-	local unit d = null
-	local integer h
-	call TriggerRegisterTimerEvent(t, .5, true)
-	call TriggerAddAction(t, function N2A)
-	call SaveUnitHandle(HY, GetHandleId(t), 221, u)
-	call SaveInteger(HY, GetHandleId(t), 0, GetHandleId(u))
-	// 创建视野马甲
-	set t = CreateTrigger()
-	set h = GetHandleId(t)
-	call TriggerRegisterTimerEvent(t, .5, true)
-	call TriggerAddCondition(t, Condition(function ZPI))
-	call SaveUnitHandle(HY, h, 304, u)
-	set d = CreateUnit(GetOwningPlayer(u),'o01A', GetUnitX(u), GetUnitY(u), 0)
-	call SaveUnitHandle(HY, h, 305, d)
-	call SaveUnitHandle(OtherHashTable, GetHandleId(u),'DUMM', d)
-	// debug call SingleDebug("给" + GetUnitName( u ) + YDWEId2S(GetUnitTypeId( u )) + " 注册视野和坐标记录触发器。")
-	set d = null
-	set t = null
-endfunction
 
-function RegisterOtherEvent takes unit whichUnit returns nothing
-	local integer level
-	local trigger trig
-	local integer i
-	// 给英雄注册学习技能事件
-	set trig = CreateTrigger()
-	call TriggerRegisterUnitEvent(trig, whichUnit, EVENT_UNIT_HERO_SKILL)
-	call TriggerAddCondition(trig, Condition(function W5E))
-	
-	call SaveUnitHandle(HY, GetHandleId(trig), 0, whichUnit)
-
-	/*
-	set i = 1
-	loop
-		set level = GetUnitAbilityLevel(whichUnit, PassiveSkill_Learned[i])
-		if level == 0 and PassiveSkill_SpellBook[i]> 0 then
-			call UnitRemoveAbility(whichUnit, PassiveSkill_SpellBook[i])
-			call UnitRemoveAbility(whichUnit, PassiveSkill_Buff[i])
-		endif
-		set i = i + 1
-	exitwhen i > PassiveAbilityMaxCount
-	endloop
-	*/
-	set trig = null
-endfunction
 
 function ZKI takes nothing returns nothing
 	call ExecuteFunc("RequiemOfSoulsOnDeath")
