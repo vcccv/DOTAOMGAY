@@ -12,7 +12,8 @@ library SettingsPanelFrame requires UISystem, SimpleToolTipLib
 
         private Frame PenalSimpleButton
 
-        private Frame PanelFrame
+        // 双击监听早于游戏界面注册，载入时就可能收到按键。
+        private Frame PanelFrame = 0
         private Frame PanelBackdrop
         private Frame PanelReturnButton
         
@@ -144,6 +145,14 @@ library SettingsPanelFrame requires UISystem, SimpleToolTipLib
 
     function GetSettingsPanelSimpleButton takes nothing returns Frame
         return PenalSimpleButton
+    endfunction
+
+    // 独立的早退避免在加载阶段对 0 调用 Frame.IsVisible。
+    function SettingsPanelBlocksGameplayInput takes nothing returns boolean
+        if PanelFrame == 0 then
+            return true
+        endif
+        return PanelFrame.IsVisible()
     endfunction
 
     function GetSettingsPanelFrame takes nothing returns Frame
