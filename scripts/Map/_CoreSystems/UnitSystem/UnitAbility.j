@@ -14,6 +14,9 @@ library UnitAbility requires AbilityUtils, UnitLimitation
 
         // 熊灵的
         private key SPIRIT_BEAR_ITEM_ABILITY
+
+        // 死亡单位延迟升级光环技能队列
+        private key DEFER_ABIL_TICK
     endglobals
 
     function GetUnitAbility takes unit whichUnit, integer abilId returns ability
@@ -123,7 +126,116 @@ library UnitAbility requires AbilityUtils, UnitLimitation
         return UnitAddAbility(whichUnit, ab) and UnitMakeAbilityPermanent(whichUnit, true, ab)
     endfunction
 
+    // 判断是否为 War3 1.27a CAbilityAura 基类（全部 15 个子类共享 CAbilityAura::IncLevel/DecLevel 0x6f3fd570/0x6f3e7f50，
+    // 在单位死亡时 [this+0x94] 为 NULL 会导致 0x6f046394 读取 0x0000000C 崩溃）
+    function IsAbilityAuraBaseId takes integer baseId returns boolean
+        return baseId == 'Aasl' or baseId == 'AOac' or baseId == 'ACac' or baseId == 'AIcd' /*
+            */ or baseId == 'AOae' or baseId == 'SCae' or baseId == 'ACae' or baseId == 'AIae' /*
+            */ or baseId == 'AHab' or baseId == 'ACba' or baseId == 'AImr' /*
+            */ or baseId == 'AHad' or baseId == 'ACav' or baseId == 'AIad' or baseId == 'AIda' /*
+            */ or baseId == 'AUau' or baseId == 'ACua' or baseId == 'AIau' /*
+            */ or baseId == 'AUav' or baseId == 'ACvp' or baseId == 'AIav' /*
+            */ or baseId == 'AEar' or baseId == 'ACat' or baseId == 'AIar' /*
+            */ or baseId == 'AEah' or baseId == 'ACah' or baseId == 'Aakb' /*
+            */ or baseId == 'Aoar' or baseId == 'Aarm' or baseId == 'Aabr' /*
+            */ or baseId == 'Aapl' or baseId == 'Aap1' or baseId == 'Aap2' or baseId == 'Aap3' /*
+            */ or baseId == 'Aasp'
+    endfunction
+
+    function IsAbilityAuraById takes integer abilId returns boolean
+        if abilId == 0 then
+            return false
+        endif
+        return IsAbilityAuraBaseId(abilId) or IsAbilityAuraBaseId(GetAbilityBaseIdById(abilId))
+    endfunction
+
+    private function DeferredAbilityLevelOnTick takes nothing returns nothing
+        local SimpleTick tick = SimpleTick.GetExpired()
+        local unit       u    = SimpleTickTable[tick].unit['u']
+        local integer    h    = GetHandleId(u)
+        local integer    n
+        local integer    i
+        local integer    aid
+        local integer    lv
+
+        if u == null or GetUnitTypeId(u) == 0 then
+            if h != 0 then
+                call Table[h].integer.remove(DEFER_ABIL_TICK)
+            endif
+            call tick.Destroy()
+            set u = null
+            return
+        endif
+
+        if UnitAlive(u) then
+            set n = SimpleTickTable[tick].integer['n']
+            set i = 1
+            loop
+                exitwhen i > n
+                set aid = SimpleTickTable[tick].integer[i]
+                set lv  = SimpleTickTable[tick].integer[aid]
+                if aid != 0 and lv > 0 and GetUnitAbilityLevel(u, aid) > 0 and GetUnitAbilityLevel(u, aid) != lv then
+                    call SetUnitAbilityLevel(u, aid, lv)
+                endif
+                set i = i + 1
+            endloop
+            call Table[h].integer.remove(DEFER_ABIL_TICK)
+            call tick.Destroy()
+        endif
+        set u = null
+    endfunction
+
+    // 安全设置永久技能等级：存活立即生效；死亡时若为光环类技能则延迟到复活后自动补齐，防止 Game.dll 空指针崩溃
+    function UnitSetAbilityLevelWhenAlive takes unit whichUnit, integer abilId, integer level returns nothing
+        local integer    h
+        local SimpleTick tick
+        local integer    n
+
+        if whichUnit == null or abilId == 0 or level <= 0 then
+            return
+        endif
+
+        set h = GetHandleId(whichUnit)
+        if UnitAlive(whichUnit) then
+            if Table[h].integer.has(DEFER_ABIL_TICK) then
+                set tick = Table[h].integer[DEFER_ABIL_TICK]
+                if SimpleTickTable[tick].integer.has(abilId) then
+                    set SimpleTickTable[tick].integer[abilId] = level
+                endif
+            endif
+            call SetUnitAbilityLevel(whichUnit, abilId, level)
+            return
+        endif
+
+        if not IsAbilityAuraById(abilId) then
+            call SetUnitAbilityLevel(whichUnit, abilId, level)
+            return
+        endif
+
+        if GetUnitAbilityLevel(whichUnit, abilId) == level then
+            return
+        endif
+
+        set tick = Table[h].integer[DEFER_ABIL_TICK]
+        if tick == 0 then
+            set tick = SimpleTick.CreateEx()
+            set Table[h].integer[DEFER_ABIL_TICK] = tick
+            set SimpleTickTable[tick].unit['u'] = whichUnit
+            set SimpleTickTable[tick].integer['n'] = 0
+            call tick.Start(0.25, true, function DeferredAbilityLevelOnTick)
+        endif
+        if not SimpleTickTable[tick].integer.has(abilId) then
+            set n = SimpleTickTable[tick].integer['n'] + 1
+            set SimpleTickTable[tick].integer['n'] = n
+            set SimpleTickTable[tick].integer[n] = abilId
+        endif
+        set SimpleTickTable[tick].integer[abilId] = level
+    endfunction
+
     function UnitAddPermanentAbilitySetLevel takes unit whichUnit, integer id, integer level returns nothing
+        if not UnitAlive(whichUnit) and IsAbilityAuraById(id) then
+            return
+        endif
         if GetUnitAbilityLevel(whichUnit, id) == 0 then
             call UnitAddPermanentAbility(whichUnit, id)
         endif

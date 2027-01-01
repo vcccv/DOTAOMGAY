@@ -286,76 +286,175 @@ library UnitLimitation requires Base, UnitModel, MemoryUtils
     // 精灵火同理
     // + 0xCC = 来源玩家id
     // + 0xD0 = 侦察类型
+    // 记账守恒键：记录本系统对每个 Buff 实例实际扣除的视野/反隐信息，避免重复扣除或换人刷新时计数错位
+    globals
+        private constant key TRUESIGHT_SAVED_FLAG
+        private constant key TRUESIGHT_SAVED_PLAYER_ID
+        private constant key TRUESIGHT_SAVED_SHARE_TYPE
+        private constant key TRUESIGHT_SAVED_UNSHARED_VIS
+    endglobals
+
+    private function BuffHasSharedVisionEx takes integer baseId returns boolean
+        return baseId == FAERIE_FIRE_BUFF_ID or baseId == WAND_OF_SHADOW_SIGHT_BUFF_ID or baseId == ENSNARE_BUFF_FLY_BUFF_ID or baseId == ENSNARE_BUFF_GROUND_BUFF_ID
+    endfunction
 
     function TruesightImmunityOnAddBuff takes unit whichUnit, ability whichAbility returns nothing
-        local integer baseId = MHTool_GetHandleType(whichAbility)
+        local integer bh
+        local integer baseId
         local integer pBuff
         local integer playerId
         local integer shareVisionType
+        local boolean hasVisEx
 
-        set pBuff = ConvertHandle(whichAbility)
-        if pBuff > 0 then
-            set playerId        = ReadRealMemory(pBuff + 0xCC)
-            set shareVisionType = ReadRealMemory(pBuff + 0xD0)
-            
+        if whichUnit == null or whichAbility == null then
+            return
+        endif
+
+        set bh = GetHandleId(whichAbility)
+        if Table[bh].boolean[TRUESIGHT_SAVED_FLAG] then
+            return
+        endif
+
+        set baseId = MHTool_GetHandleType(whichAbility)
+        set pBuff  = ConvertHandle(whichAbility)
+        if pBuff != 0 then
             if baseId == ROOTS_BUFF_ID then
-                set playerId        = ReadRealMemory(pBuff + 0x104) 
+                set playerId        = ReadRealMemory(pBuff + 0x104)
                 set shareVisionType = -1
+            else
+                set playerId        = ReadRealMemory(pBuff + 0xCC)
+                set shareVisionType = ReadRealMemory(pBuff + 0xD0)
             endif
 
-            if baseId == FAERIE_FIRE_BUFF_ID or baseId == WAND_OF_SHADOW_SIGHT_BUFF_ID or baseId == ENSNARE_BUFF_FLY_BUFF_ID or baseId == ENSNARE_BUFF_GROUND_BUFF_ID then
+            if playerId < 0 or playerId > 15 then
+                return
+            endif
+
+            set hasVisEx = BuffHasSharedVisionEx(baseId)
+            if hasVisEx then
                 call UnitUnShareVisionEx(whichUnit, Player(playerId))
             endif
             call UnitUnShareInvisVision(whichUnit, Player(playerId), shareVisionType)
+
+            set Table[bh].boolean[TRUESIGHT_SAVED_FLAG]       = true
+            set Table[bh].integer[TRUESIGHT_SAVED_PLAYER_ID]  = playerId
+            set Table[bh].integer[TRUESIGHT_SAVED_SHARE_TYPE] = shareVisionType
+            set Table[bh].boolean[TRUESIGHT_SAVED_UNSHARED_VIS] = hasVisEx
         endif
     endfunction
 
     function TruesightImmunityOnRemoveBuff takes unit whichUnit, ability whichAbility returns nothing
-        local integer baseId = MHTool_GetHandleType(whichAbility)
+        local integer bh
+        local integer baseId
         local integer pBuff
-        local integer playerId
-        local integer shareVisionType
+        local integer curPlayerId
+        local integer savedPlayerId
+        local integer savedShareType
+        local boolean savedUnsharedVis
 
-        set pBuff = ConvertHandle(whichAbility)
-        if pBuff > 0 then
-            set playerId        = ReadRealMemory(pBuff + 0xCC)
-            set shareVisionType = ReadRealMemory(pBuff + 0xD0)
+        if whichUnit == null or whichAbility == null then
+            return
+        endif
 
+        set bh = GetHandleId(whichAbility)
+        if not Table[bh].boolean[TRUESIGHT_SAVED_FLAG] then
+            return
+        endif
+
+        set savedPlayerId    = Table[bh].integer[TRUESIGHT_SAVED_PLAYER_ID]
+        set savedShareType   = Table[bh].integer[TRUESIGHT_SAVED_SHARE_TYPE]
+        set savedUnsharedVis = Table[bh].boolean[TRUESIGHT_SAVED_UNSHARED_VIS]
+
+        call Table[bh].boolean.remove(TRUESIGHT_SAVED_FLAG)
+        call Table[bh].integer.remove(TRUESIGHT_SAVED_PLAYER_ID)
+        call Table[bh].integer.remove(TRUESIGHT_SAVED_SHARE_TYPE)
+        call Table[bh].boolean.remove(TRUESIGHT_SAVED_UNSHARED_VIS)
+
+        if savedPlayerId < 0 or savedPlayerId > 15 then
+            return
+        endif
+
+        set baseId = MHTool_GetHandleType(whichAbility)
+        set pBuff  = ConvertHandle(whichAbility)
+        set curPlayerId = savedPlayerId
+        if pBuff != 0 then
             if baseId == ROOTS_BUFF_ID then
-                set playerId        = ReadRealMemory(pBuff + 0x104) 
-                set shareVisionType = -1
+                set curPlayerId = ReadRealMemory(pBuff + 0x104)
+            else
+                set curPlayerId = ReadRealMemory(pBuff + 0xCC)
             endif
+        endif
 
-            if baseId == FAERIE_FIRE_BUFF_ID or baseId == WAND_OF_SHADOW_SIGHT_BUFF_ID or baseId == ENSNARE_BUFF_FLY_BUFF_ID or baseId == ENSNARE_BUFF_GROUND_BUFF_ID then
-                call UnitShareVisionEx(whichUnit, Player(playerId))
+        if curPlayerId == savedPlayerId then
+            if savedUnsharedVis then
+                call UnitShareVisionEx(whichUnit, Player(savedPlayerId))
             endif
-            call UnitShareInvisVision(whichUnit, Player(playerId), shareVisionType)
+            call UnitShareInvisVision(whichUnit, Player(savedPlayerId), savedShareType)
+        else
+            // 免反隐期间该 Buff 被另一名玩家刷新：
+            // 1) CDetectedData(0x65A9C0) 引擎已有 <1 保护，旧玩家计数仍为 0，不可补加（否则旧玩家永久泄露反隐）
+            // 2) CSharedVisionData(0x65AAE0) 引擎无下溢保护，若旧玩家计数已被引擎减至 <0，则补回 +1 修复下溢
+            if savedUnsharedVis and GetUnitSharedVisionCount(whichUnit, savedPlayerId) < 0 then
+                call UnitShareVisionEx(whichUnit, Player(savedPlayerId))
+            endif
         endif
     endfunction
 
     function EnableTruesightImmunityEnumUnitAbility takes nothing returns nothing
         local ability enumAbility = MHUnit_GetEnumAbility()
+        local unit    enumUnit    = MHUnit_GetEnumUnit()
         local integer baseId      = MHTool_GetHandleType(enumAbility)
+        local integer bh          = GetHandleId(enumAbility)
+        local player  ownerPlayer
+        local integer ownerPid
         
         if IsTrueImmunityBuffBaseId(baseId) then
-            call TruesightImmunityOnAddBuff(MHUnit_GetEnumUnit(), enumAbility)
-        elseif Table[GetHandleId(enumAbility)].boolean[ROOT_BUFF_KEY] then
-            // 对于自定义缠绕Buff也同样操作
-            call UnitUnShareInvisVision(MHUnit_GetEnumUnit(), GetOwningPlayer(Table[GetHandleId(enumAbility)].unit[BUFF_SOURCE_KEY]), -1)
+            call TruesightImmunityOnAddBuff(enumUnit, enumAbility)
+        elseif Table[bh].boolean[ROOT_BUFF_KEY] and not Table[bh].boolean[TRUESIGHT_SAVED_FLAG] then
+            // 对于自定义缠绕Buff也同样操作并记账
+            set ownerPlayer = GetOwningPlayer(Table[bh].unit[BUFF_SOURCE_KEY])
+            if ownerPlayer != null then
+                set ownerPid = GetPlayerId(ownerPlayer)
+                if ownerPid >= 0 and ownerPid <= 15 then
+                    call UnitUnShareInvisVision(enumUnit, ownerPlayer, -1)
+                    set Table[bh].boolean[TRUESIGHT_SAVED_FLAG]      = true
+                    set Table[bh].integer[TRUESIGHT_SAVED_PLAYER_ID] = ownerPid
+                endif
+            endif
         endif
+        set ownerPlayer = null
+        set enumUnit    = null
         set enumAbility = null
     endfunction
 
     function DisableTruesightImmunityEnumUnitAbility takes nothing returns nothing
         local ability enumAbility = MHUnit_GetEnumAbility()
+        local unit    enumUnit    = MHUnit_GetEnumUnit()
         local integer baseId      = MHTool_GetHandleType(enumAbility)
+        local integer bh          = GetHandleId(enumAbility)
+        local player  ownerPlayer
+        local integer savedPid
         
         if IsTrueImmunityBuffBaseId(baseId) then
-            call TruesightImmunityOnRemoveBuff(MHUnit_GetEnumUnit(), enumAbility)
-        elseif Table[GetHandleId(enumAbility)].boolean[ROOT_BUFF_KEY] then
-            // 对于自定义缠绕Buff也同样操作
-            call UnitShareInvisVision(MHUnit_GetEnumUnit(), GetOwningPlayer(Table[GetHandleId(enumAbility)].unit[BUFF_SOURCE_KEY]), -1)
+            call TruesightImmunityOnRemoveBuff(enumUnit, enumAbility)
+        elseif Table[bh].boolean[ROOT_BUFF_KEY] then
+            // 对于自定义缠绕Buff：若此前记过账按原玩家归还；若是在免反隐期间新挂上的（如神谕 Q），此时才补回视野
+            if Table[bh].boolean[TRUESIGHT_SAVED_FLAG] then
+                set savedPid = Table[bh].integer[TRUESIGHT_SAVED_PLAYER_ID]
+                call Table[bh].boolean.remove(TRUESIGHT_SAVED_FLAG)
+                call Table[bh].integer.remove(TRUESIGHT_SAVED_PLAYER_ID)
+                if savedPid >= 0 and savedPid <= 15 then
+                    call UnitShareInvisVision(enumUnit, Player(savedPid), -1)
+                endif
+            else
+                set ownerPlayer = GetOwningPlayer(Table[bh].unit[BUFF_SOURCE_KEY])
+                if ownerPlayer != null then
+                    call UnitShareInvisVision(enumUnit, ownerPlayer, -1)
+                endif
+            endif
         endif
+        set ownerPlayer = null
+        set enumUnit    = null
         set enumAbility = null
     endfunction
     globals
@@ -372,7 +471,12 @@ library UnitLimitation requires Base, UnitModel, MemoryUtils
     endfunction
     function UnitDecTruesightImmunityCount takes unit whichUnit returns nothing
         local integer h     = GetHandleId(whichUnit)
-        local integer count = Table[h][UNIT_TRUESIGHT_IMMUNITY_COUNT] - 1
+        local integer count = Table[h][UNIT_TRUESIGHT_IMMUNITY_COUNT]
+        if count <= 0 then
+            set Table[h][UNIT_TRUESIGHT_IMMUNITY_COUNT] = 0
+            return
+        endif
+        set count = count - 1
         set Table[h][UNIT_TRUESIGHT_IMMUNITY_COUNT] = count
         if count == 0 then
             call UnitDisableTruesightImmunity(whichUnit)
