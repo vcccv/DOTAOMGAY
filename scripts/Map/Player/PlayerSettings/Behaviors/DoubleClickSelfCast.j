@@ -1,13 +1,16 @@
 
-library DoubleTapAbilityToSelfCast requires Table, TownPortalScrollHandler, PlayerSettingsLib
+library DoubleTapAbilityToSelfCast requires Table, TownPortalScrollHandler, PlayerSettingsLib, UnitStatus, SettingsPanelFrame
 
     globals
         // 500ms
-        private constant integer DOUBE_TAP_TIME_THRESHOLD = 500
+        private constant integer DOUBLE_TAP_TIME_THRESHOLD = 500
 
         private constant key     KEY
 
-        private integer array LastKeyPressTimestamp
+        private integer LastKey = 0
+        private integer LastUnit = 0
+        private integer LastPress = 0
+        private integer TargetUnit = 0
         private integer TargetModeAbilityId = 0
 
         private trigger KeyDownTrig         = null
@@ -16,60 +19,53 @@ library DoubleTapAbilityToSelfCast requires Table, TownPortalScrollHandler, Play
     endglobals
     
     function RegisterDoubleTapToSelfCastAbilityById takes integer abilId returns nothing
-        local integer hotkey = MHAbility_GetDefDataInt(abilId, ABILITY_DEF_DATA_HOTKEY)
-        if hotkey > 0 then
-            set Table[KEY].boolean[abilId] = true
-        endif
+        // 注册表在所有客户端保持一致，按键只在本机输入时判断。
+        set Table[KEY].boolean[abilId] = true
     endfunction
 
     function IsAbilityCanDoubleTapSelfCastById takes integer abilId returns boolean
         return Table[KEY].boolean[abilId]
     endfunction
 
+    // 键盘事件与目标指示器都只在本机读取。第一击必须与当前单位、按键和技能匹配。
     private function OnKeyDown takes nothing returns boolean
-        local integer pressedKey
-        local integer abilKey
+        local integer pressedKey = MHEvent_GetKey()
         local integer abilId
-        local integer castType
-        local integer flag
-        static if LIBRARY_PlayerSettingsLib then
-            if not PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.DOUBLE_TAP_ABILITY_TO_SELF_CAST) then
-                return false
-            endif
-        endif
-
-        if MHUI_IsChatEditBarOn() then
+        local integer now
+        local unit selected
+        if not PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.DOUBLE_TAP_ABILITY_TO_SELF_CAST) or SettingsPanelBlocksGameplayInput() or MHUI_IsChatEditBarOn() then
+            set LastKey = 0
             return false
         endif
-
-        set abilId     = MHUIData_GetTargetModeAbility()
-        set pressedKey = MHEvent_GetKey()
-        if not IsAbilityCanDoubleTapSelfCastById(abilId) then
-            set LastKeyPressTimestamp[pressedKey] = MHGame_GetGameStamp()
+        if pressedKey < 'A' or pressedKey > 'Z' then
             return false
         endif
-
-        set abilKey = MHAbility_GetDefDataInt(abilId, ABILITY_DEF_DATA_HOTKEY)
-        if MHMsg_IsIndicatorOn(INDICATOR_TYPE_TARGET_MODE) /*
-            */ and ( abilId == TargetModeAbilityId ) /*
-            */ and ( abilKey == pressedKey ) /*
-            */ and ( ( MHGame_GetGameStamp() - DOUBE_TAP_TIME_THRESHOLD ) < LastKeyPressTimestamp[pressedKey] ) then
-
-            // 对自己施法
-            if TOWN_PORTAL_SCROLL_ABILITY_ID == abilId then
-                // tp特殊处理，双击时对家里施法
-                call TownPortalScroll_SelfCast(MHPlayer_GetSelectUnit())
-            else
-                call MHFrame_Click(MHUI_GetPortraitButton())
-            endif
-            // 按住shift时取消指示器
-            if MHMsg_IsKeyDown(0x10) then
+        set selected = MHPlayer_GetSelectUnit()
+        if selected == null or IsUnitShop(selected) then
+            set LastKey = 0
+            set selected = null
+            return false
+        endif
+        set now = MHGame_GetGameStamp()
+        set abilId = MHUIData_GetTargetModeAbility()
+        if LastKey == pressedKey and LastUnit == GetHandleId(selected) /*
+         */ and now >= LastPress and now - LastPress < DOUBLE_TAP_TIME_THRESHOLD /*
+         */ and abilId != 0 and abilId == TargetModeAbilityId and TargetUnit == LastUnit /*
+         */ and MHMsg_IsIndicatorOn(INDICATOR_TYPE_TARGET_MODE) /*
+         */ and MHAbility_GetDefDataInt(abilId, ABILITY_DEF_DATA_HOTKEY) == pressedKey then
+            set LastKey = 0
+            set TargetModeAbilityId = 0
+            call MHEvent_SetKey(-1)
+            call MHFrame_Click(MHUI_GetPortraitButton())
+            if MHMsg_IsKeyDown(OSKEY_SHIFT) then
                 call MHMsg_CancelIndicator()
             endif
-
+        else
+            set LastKey = pressedKey
+            set LastUnit = GetHandleId(selected)
+            set LastPress = now
         endif
-        set LastKeyPressTimestamp[pressedKey] = MHGame_GetGameStamp()
-
+        set selected = null
         return false
     endfunction
 
@@ -86,10 +82,13 @@ library DoubleTapAbilityToSelfCast requires Table, TownPortalScrollHandler, Play
         endif
 
         set abilId = MHMsgCallTargetModeEvent_GetAbility()
-        if IsAbilityCanDoubleTapSelfCastById(abilId) /*
+        if LastKey != 0 and LastUnit == GetHandleId(MHPlayer_GetSelectUnit()) /*
+         */ and IsAbilityCanDoubleTapSelfCastById(abilId) /*
+         */ and MHAbility_GetDefDataInt(abilId, ABILITY_DEF_DATA_HOTKEY) == LastKey /*
             */ and MHMath_IsBitSet(MHMsgCallTargetModeEvent_GetCastType(), ABILITY_CAST_TYPE_TARGET) /*
             */ and not IsLocalAbilityCooldown(abilId) then
             set TargetModeAbilityId = abilId
+            set TargetUnit = GetHandleId(MHPlayer_GetSelectUnit())
         else
             set TargetModeAbilityId = 0
         endif 
@@ -97,12 +96,13 @@ library DoubleTapAbilityToSelfCast requires Table, TownPortalScrollHandler, Play
     endfunction
 
     private function OnCancelIndicator takes nothing returns boolean
+        set LastKey = 0
         set TargetModeAbilityId = 0
         return false
     endfunction
 
     function RegisterDoubleTapAbilitys takes nothing returns nothing
-        call RegisterDoubleTapToSelfCastAbilityById(TOWN_PORTAL_SCROLL_ABILITY_ID) // TP
+        // 回城二次确认由 TownPortalScrollHandler 单独处理。
 
         // X标记
         call RegisterDoubleTapToSelfCastAbilityById('A11N') 
@@ -156,8 +156,6 @@ library DoubleTapAbilityToSelfCast requires Table, TownPortalScrollHandler, Play
         call RegisterDoubleTapToSelfCastAbilityById('A2LB') 
         // 大自然的掩护
         call RegisterDoubleTapToSelfCastAbilityById('A01Z') 
-        // 暗言术
-        call RegisterDoubleTapToSelfCastAbilityById('A0AS') 
         // 命运敕令
         call RegisterDoubleTapToSelfCastAbilityById('A2T5') 
         // 涤罪之焰

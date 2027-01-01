@@ -1,6 +1,6 @@
 
 // 包含了HotkeySystem和HideCommandButton
-library UnitInfoUpdate requires PlayerSettingsLib, AbilityUtils, ObserverSentryWard
+library UnitInfoUpdate requires PlayerSettingsLib, HotkeyBindings, ObserverSentryWard
 
     globals
         private real UPDATE_TIME_OUT = 1.
@@ -29,9 +29,14 @@ library UnitInfoUpdate requires PlayerSettingsLib, AbilityUtils, ObserverSentryW
         private boolean IsReplayMode = false
     endglobals
 
-    private function IsBaseCommandOrder takes integer order returns boolean
+    function IsLocalBaseCommandOrder takes integer order returns boolean
         return Table[BASE_COMMAND_ORDER].boolean[order]
     endfunction
+    // 商品的 order 是出售对象的 ID，绝不能当作技能字段写回。
+    function IsShopCommandButton takes integer id returns boolean
+        return id == 'Asel' or id == 'Asud' or id == 'Asei' or id == 'Asid' or id == 'Amai'
+    endfunction
+
     private function SaveBaseCommandOrder takes integer order returns nothing
         set Table[BASE_COMMAND_ORDER].boolean[order] = true
     endfunction
@@ -62,7 +67,7 @@ library UnitInfoUpdate requires PlayerSettingsLib, AbilityUtils, ObserverSentryW
         loop
             exitwhen i > 12
             set orderId = MHUIData_GetCommandButtonOrderId(SkillBarButton[i])
-            if IsBaseCommandOrder(orderId) and orderId != ORDER_attack and not HaveSavedBaseCommandOrderButtonData(orderId) then
+            if IsLocalBaseCommandOrder(orderId) and orderId != ORDER_attack and not HaveSavedBaseCommandOrderButtonData(orderId) then
                 call SaveBaseCommandOrderButtonData(orderId, ReadRealMemory(SkillBarButton[i] + 0x190))
             endif
             
@@ -117,67 +122,86 @@ library UnitInfoUpdate requires PlayerSettingsLib, AbilityUtils, ObserverSentryW
     
     endfunction
 
-    private function SetCommandButtonHotkey takes integer commandButton, integer hotkey returns nothing
-        local integer commandButtonData
-        if commandButton == 0 then
+    globals
+        private integer array boundAction
+        private integer array boundMode
+        private integer array wantedAction
+        private integer array wantedMode
+        private integer array wantedKey
+        private boolean updating = false
+    endglobals
+
+    // 当前面板才有固定格优先权。先收回离开面板的组，再设置新格，避免换位时互相清除。
+    function RefreshLocalCommandHotkeys takes nothing returns nothing
+        local integer i = 1
+        local integer id
+        local integer order
+        local integer commandButton
+        local unit selected = MHPlayer_GetSelectUnit()
+        local boolean active = selected != null and selected != PickSkillDummyUnit[User.LocalId] and PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.ENABLE_HOTKEY_SYSTEM)
+        local boolean redraw = false
+        if updating then
+            set selected = null
             return
         endif
-
-        set commandButtonData = ReadRealMemory(commandButton + 0x190)
-        if commandButtonData == 0 then
-            return
+        set updating = true
+        if active and PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.CHANGE_KEY_ONLY_HERO) and not IsUnitType(selected, UNIT_TYPE_HERO) then
+            set active = false
         endif
-
-        call WriteRealMemory(commandButtonData + 0x5AC, hotkey)
-    endfunction
-    private function SetUnitHotekeyById takes integer unitId, integer hotkey returns nothing
-        call MHUnit_SetDefDataInt(unitId, UNIT_DEF_DATA_HOTKEY, hotkey)
-    endfunction
-
-    private function UpdateCommandBarHotkey takes nothing returns nothing
-        local integer i
-        local integer abilId
-        local integer orderId
-
-        if not PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.ENABLE_HOTKEY_SYSTEM) then
-            return
-        endif
-
-        if PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.CHANGE_KEY_ONLY_HERO) and not IsUnitType(MHPlayer_GetSelectUnit(), UNIT_TYPE_HERO) then
-            return
-        endif
-
+        loop
+            exitwhen i > 12
+            set wantedAction[i] = 0
+            set wantedMode[i] = HOTKEY_CAST
+            set commandButton = SkillBarButton[i]
+            if active and commandButton != 0 and not MHFrame_IsHidden(commandButton) then
+                set id = MHUIData_GetCommandButtonAbility(commandButton)
+                set order = MHUIData_GetCommandButtonOrderId(commandButton)
+                set wantedKey[i] = PlayerSettings.GetHotkey(i)
+                if id == 'AHer' and order > 0xFFFFFF then
+                    set id = order
+                    set wantedMode[i] = HOTKEY_LEARN
+                    set wantedKey[i] = PlayerSettings.GetLearnHotkey(i)
+                elseif id == 'AHer' or IsShopCommandButton(id) or order == 0 or IsLocalBaseCommandOrder(order) then
+                    set id = 0
+                endif
+                if id != 0 and wantedKey[i] >= 'A' and wantedKey[i] <= 'Z' then
+                    set wantedAction[i] = GetHotkeyActionId(id)
+                endif
+            endif
+            if boundAction[i] != 0 and (boundAction[i] != wantedAction[i] or boundMode[i] != wantedMode[i]) then
+                call BeginLocalHotkeyChange()
+                if QueueLocalHotkey(boundAction[i], 0, boundMode[i]) and CommitLocalHotkeys() then
+                    set boundAction[i] = 0
+                    set redraw = redraw or LocalHotkeysChanged()
+                endif
+            endif
+            set i = i + 1
+        endloop
         set i = 1
         loop
             exitwhen i > 12
-            
-            set abilId  = MHUIData_GetCommandButtonAbility(SkillBarButton[i])
-            set orderId = MHUIData_GetCommandButtonOrderId(SkillBarButton[i])
-            // 学习技能
-            if abilId == 'AHer' and orderId != 0 then
-                call SetAbilityResearchHotkeyById(orderId, PlayerSettings.GetLearnHotkey(i))
-            elseif abilId == 'Asel' then
-                // 购买单位 对于买物品时的表现
-                call SetUnitHotekeyById(orderId, PlayerSettings.GetHotkey(i))
-                //call SetCommandButtonHotkey(SkillBarButton[i], PlayerSettings.GetHotkey(i))
-            elseif orderId != 0 and not IsBaseCommandOrder(orderId) then
-                // 是否需要判断技能有效性?
-                call SetAbilityHotkeyByIdSimple(abilId, PlayerSettings.GetHotkey(i))
+            if wantedAction[i] != 0 and (boundAction[i] == 0 or (boundAction[i] == wantedAction[i] and boundMode[i] == wantedMode[i])) then
+                call BeginLocalHotkeyChange()
+                if QueueLocalHotkey(wantedAction[i], wantedKey[i], wantedMode[i]) and CommitLocalHotkeys() then
+                    set boundAction[i] = wantedAction[i]
+                    set boundMode[i] = wantedMode[i]
+                    set redraw = redraw or LocalHotkeysChanged()
+                endif
             endif
-            
             set i = i + 1
         endloop
-
-        call MHUnit_UpdateInfoBar(MHPlayer_GetSelectUnit())
+        if selected != null and redraw then
+            call MHUnit_UpdateInfoBar(selected)
+        endif
+        set updating = false
+        set selected = null
     endfunction
 
     public function OnTickExpired takes nothing returns nothing
-        if MHPlayer_GetSelectUnit() == null then
-            return
+        call RefreshLocalCommandHotkeys()
+        if MHPlayer_GetSelectUnit() != null then
+            call UpdateCommandBarHideState()
         endif
-
-        call UpdateCommandBarHotkey()
-        call UpdateCommandBarHideState()
     endfunction
 
     globals
@@ -295,7 +319,7 @@ library UnitInfoUpdate requires PlayerSettingsLib, AbilityUtils, ObserverSentryW
 
         // 如果不是秒切 就尝试更新快捷键
         if selectedUnitSync == selectedUnitASync then
-            call UpdateCommandBarHotkey()
+            call RefreshLocalCommandHotkeys()
         endif
 
         set selectedUnitSync  = null

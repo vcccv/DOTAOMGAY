@@ -1,5 +1,5 @@
 
-library SkillDraft requires SkillSystem
+library SkillDraft requires HotkeyBindings
     
     function QHX takes integer i returns string
         if i == 1 then
@@ -27,142 +27,162 @@ library SkillDraft requires SkillSystem
     endfunction
     
     function SetAbilityStringByMode takes unit u, integer id returns nothing
-        if id == 'QP24' then
-            if Mode__BalanceOff then
-                call UnitAddAbility(u, id)
-                call MHAbility_SetLevelDefDataStr('QP24', 1, ABILITY_LEVEL_DEF_DATA_UBERTIP, "有25%的概率连续施展两次法术|n|n输入|c00ff0505-mc|r 以查看自身能触发狗运的技能|n|n|c00fffc01神杖升级：让你另一个脑袋施放火焰爆轰。")
-                call MHAbility_SetLevelDefDataStr('QP24', 2, ABILITY_LEVEL_DEF_DATA_UBERTIP, "有40%的概率连续施展两次法术；有20%的概率连续施展三次法术|n|n输入|c00ff0505-mc|r 以查看自身能触发狗运的技能|n|n|c00fffc01神杖升级：让你另一个脑袋施放火焰爆轰。")
-                call MHAbility_SetLevelDefDataStr('QP24', 3, ABILITY_LEVEL_DEF_DATA_UBERTIP, "有50%的概率连续施展两次法术；有25%的概率连续施展三次法术；有12%的概率连续施展四次法术|n|n输入|c00ff0505-mc|r 以查看自身能触发狗运的技能|n|n|c00fffc01神杖升级：让你另一个脑袋施放火焰爆轰。")
-                call MHAbility_SetDefDataStr('A088', ABILITY_DEF_DATA_RESEARCH_UBERTIP, "狗运让菊花能更快更有效地使用技能。|n|n|cffffcc00等级 1|r - 25%概率x2|n|cffffcc00等级 2|r - 40%概率x2，20%概率x3|n|cffffcc00等级 3|r - 50%概率x2，25%概率x3，12%概率x4|n|n输入|c00ff0505-mc|r 以查看自身能触发狗运的技能|n|n|c00fffc01神杖升级：让你另一个脑袋施放火焰爆轰。")
-            endif
+        local string suffix
+        if id == 'A088' and Mode__BalanceOff then
+            set suffix = "|n|n输入|c00ff0505-mc|r查看自身可以触发狗运的技能。|n|n|c00fffc01神杖升级：让你的另一个脑袋施放未精通的火焰爆轰。|r"
+            call UnitAddAbility(u, 'QP24')
+            call MHAbility_SetLevelDefDataStr('QP24', 1, ABILITY_LEVEL_DEF_DATA_UBERTIP, "二重施法概率25%。" + suffix)
+            call MHAbility_SetLevelDefDataStr('QP24', 2, ABILITY_LEVEL_DEF_DATA_UBERTIP, "三重施法概率20%，二重施法概率40%。" + suffix)
+            call MHAbility_SetLevelDefDataStr('QP24', 3, ABILITY_LEVEL_DEF_DATA_UBERTIP, "四重施法概率12%，三重施法概率25%，二重施法概率50%。" + suffix)
+            call MHAbility_SetDefDataStr('A088', ABILITY_DEF_DATA_RESEARCH_UBERTIP, "狗运让菊花能更快更有效地使用技能。施放技能时，有一定概率连续施放多次，优先判定更高重数的多重施法。|n|n|cffffcc00等级 1|r - 二重施法概率25%。|n|cffffcc00等级 2|r - 三重施法概率20%，二重施法概率40%。|n|cffffcc00等级 3|r - 四重施法概率12%，三重施法概率25%，二重施法概率50%。" + suffix)
         endif
     endfunction
 
-    // 异步函数 内有多层嵌套循环 小心字节码上限
-    // 根据技能id检查是否有快捷键冲突的技能，并对玩家弹出提示
-    function CheckAbilityHotkeyConflictsById takes integer abilityId returns nothing
-        local SubAbility sb
-        local SubAbility tempsb
-        local integer    hotkey
-        local integer    tempHotkey
-        local integer    i
+    // 只对当前玩家显示提示。按动作去重，学习页和施法页分别比较。
+    globals
+        private integer array firstAction
+        private string array firstName
+        private boolean array reported
+        private string conflictText
+        private string array extraIntro
+        private integer array previewIndex
+    endglobals
 
-        local integer    baseSlot        = GetPlayerId(GetLocalPlayer()) * MAX_SKILL_SLOTS
-        local integer    currentSlot
-
-        local integer    tempId
-
-        local integer    subAbilityCount
-        local string     skillName
-        local string     conflictTip
-
-        local string     message = ""
-
-        set hotkey = GetAbilityHotkeyById(abilityId)
-        // 检查自身是否是子技能，如果是则有不同的头部提示
-        set sb = SubAbility.GetIndexById(abilityId)
-        if sb != 0 then
-            set skillName = GetObjectName(HeroSkill_BaseId[sb.ownerIndex]) + " 第" + I2S(sb.index + 1) + "号技能 - " + GetObjectName(abilityId) + "[" + Key2Str(hotkey) + "]"
-        else
-            set skillName = GetObjectName(abilityId) + "[" + Key2Str(hotkey) + "]"
+    private function CompareKey takes integer action, string label, integer value, boolean learning, boolean candidate returns nothing
+        local integer slot = value
+        local string page = "施法"
+        if value < 'A' or value > 'Z' then
+            return
         endif
+        if learning then
+            set slot = value + 32
+            set page = "学习"
+        endif
+        if firstAction[slot] == 0 then
+            if candidate then
+                set firstAction[slot] = action
+                set firstName[slot] = label
+            endif
+        elseif firstAction[slot] != action and not reported[slot] then
+            set reported[slot] = true
+            set conflictText = conflictText + "|n" + page + " [" + Key2Str(value) + "] " + firstName[slot] + " / " + label
+        endif
+    endfunction
 
-        // 先匹配自身
-        set currentSlot = 1
+    private function CompareSkillKeys takes integer index, boolean candidate returns nothing
+        local integer base = HeroSkill_BaseId[index]
+        local integer learn = GetHotkeyLearnId(base)
+        local integer i = 1
+        local integer n = GetSkillSubAbilityCountByIndex(index)
+        local SubAbility sb
+        local string label = GetObjectName(base)
+        local unit hero = PlayerHeroes[GetPlayerId(GetLocalPlayer())]
+        call CompareKey(base, label, GetAbilityIntegerFieldById(learn, ABILITY_DEF_DATA_RESEARCH_HOTKEY), true, candidate)
+        if GetPassiveSkillIndexByLearnedId(learn) == 0 then
+            call CompareKey(base, label, GetAbilityHotkeyById(base), false, candidate)
+        endif
         loop
-            if PlayerSkillIndices[baseSlot + currentSlot] > 0 then
-                set tempId     = HeroSkill_BaseId[PlayerSkillIndices[baseSlot + currentSlot]]
-                set tempHotkey = GetAbilityHotkeyById(tempId)
-
-                // 和目标同id时不计算
-                if tempHotkey == hotkey and tempId != abilityId then
-                    set message = message + "\n         " + GetObjectName(tempId) + "[" + Key2Str(tempHotkey) + "]"
-                endif
-
-                // 对比完了正常技能后，对比子技能
-                set subAbilityCount = GetSkillSubAbilityCountByIndex(PlayerSkillIndices[baseSlot + currentSlot])
-                if subAbilityCount > 0 then
-                    set i = 1
-                    loop
-                        exitwhen i > subAbilityCount
-                        set tempsb = GetSkillSubAbilityByIndex(PlayerSkillIndices[baseSlot + currentSlot], i)
-                        // 同来源时同索引不计算 和目标同id时不计算
-                        if not ( tempsb.ownerIndex == sb.ownerIndex and tempsb.index == sb.ownerIndex ) and sb.abilityId != abilityId then
-                            set conflictTip = GetObjectName(tempId) + "[" + Key2Str(tempHotkey) + "]"
-                            loop
-                                set tempHotkey = GetAbilityHotkeyById(tempsb.abilityId)
-                                if tempHotkey == hotkey then
-                                    set message = message + "\n             " + conflictTip + " 第" + I2S(i + 1) + "号技能 - " + GetObjectName(tempsb.abilityId) + "[" + Key2Str(tempHotkey) + "]"
-                                endif
-
-                                set tempsb = tempsb.next
-                                exitwhen tempsb == 0
-                            endloop
-                        endif
-                        set i = i + 1
-                    endloop
-                endif
-
-            endif
-            set currentSlot = currentSlot + 1
-        exitwhen (currentSlot > 4 + ExtraSkillsCount)
-        endloop
-
-        if StringLength(message) > 0 then
-            set message = skillName + "快捷键冲突 : " + message
-            call PlayInterfaceErrorSoundForPlayer(GetLocalPlayer(), true)
-            call DisplayLoDTipForPlayer(GetLocalPlayer(), true, message)
-        endif
-    endfunction
-
-    // 异步函数 内有多层嵌套循环 小心字节码上限
-    // 根据SkillIndex检查是否有快捷键冲突的技能，并对玩家弹出提示
-    function CheckAbilityHotkeyConflictsByIndex takes integer skillIndex returns nothing
-        local integer    hotkey
-        local integer    subAbilityCount
-        local integer    i
-        local string     skillName
-        local SubAbility sb
-        local integer    abilityId
-        
-        set abilityId = HeroSkill_BaseId[skillIndex]
-
-        set hotkey = GetAbilityHotkeyById(abilityId)
-        if hotkey != 0 then
-            call CheckAbilityHotkeyConflictsById(abilityId)
-        endif
-
-        // 检查自身是否拥有子技能 如果有子技能，则去继续匹配
-        set subAbilityCount = GetSkillSubAbilityCountByIndex(skillIndex)
-        if subAbilityCount > 0 then
-            set i = 1
-            loop
-                exitwhen i > subAbilityCount
-                set sb = GetSkillSubAbilityByIndex(skillIndex, i)
+            exitwhen i > n
+            set sb = GetSkillSubAbilityByIndex(index, i)
+            // 吞噬的同槽候选只取实际拥有的一项，尚未吞噬时用本槽第一项的默认键。
+            if sb.next != 0 and hero != null then
                 loop
-                    set hotkey = GetAbilityHotkeyById(sb.abilityId)
-                    if hotkey > 0 then
-                        call CheckAbilityHotkeyConflictsById(sb.abilityId)
-                    endif
+                    exitwhen sb == 0 or GetUnitAbilityLevel(hero, sb.abilityId) > 0
                     set sb = sb.next
-                    exitwhen sb == 0
                 endloop
-                
-                set i = i + 1
-            endloop
+                if sb == 0 then
+                    set sb = GetSkillSubAbilityByIndex(index, i)
+                endif
+            endif
+            call CompareKey(sb.abilityId, label + "·" + GetObjectName(sb.abilityId), GetAbilityHotkeyById(sb.abilityId), false, candidate)
+            set i = i + 1
+        endloop
+        if base == 'A2E5' and hero != null and (GetUnitAbilityLevel(hero, 'A43Q') > 0 or GetUnitAbilityLevel(hero, 'A43P') > 0) then
+            call CompareKey('A43Q', GetObjectName('A43Q'), GetAbilityHotkeyById('A43Q'), false, candidate)
+        endif
+        set hero = null
+    endfunction
+
+    // 正在选的技能还未写进 PlayerSkillIndices，先登记该技能再和已选的逐个比较。
+    function CheckAbilityHotkeyConflictsByIndex takes integer skillIndex returns nothing
+        local integer i = 'A'
+        local integer index
+        if skillIndex < 1 or skillIndex > MaxHeroSkillsNumber then
+            return
+        endif
+        loop
+            exitwhen i > 'Z'
+            set firstAction[i] = 0
+            set firstAction[i + 32] = 0
+            set reported[i] = false
+            set reported[i + 32] = false
+            set i = i + 1
+        endloop
+        set conflictText = ""
+        call CompareSkillKeys(skillIndex, true)
+        set i = 1
+        loop
+            exitwhen i > 4 + ExtraSkillsCount
+            set index = GetPlayerSkillIndexBySolt(GetLocalPlayer(), i)
+            if index > 0 and index != skillIndex then
+                call CompareSkillKeys(index, false)
+            endif
+            set i = i + 1
+        endloop
+        if conflictText != "" then
+            call PlayInterfaceErrorSoundForPlayer(GetLocalPlayer(), true)
+            call DisplayLoDTipForPlayer(GetLocalPlayer(), true, "快捷键冲突" + conflictText)
         endif
     endfunction
-    
+
+    function CheckLocalChildConflicts takes integer action returns nothing
+        local integer slot = 1
+        local integer index
+        local integer i
+        local SubAbility sb
+        loop
+            exitwhen slot > 4 + ExtraSkillsCount
+            set index = GetPlayerSkillIndexBySolt(GetLocalPlayer(), slot)
+            if index > 0 then
+                if action == 'A43Q' and HeroSkill_BaseId[index] == 'A2E5' then
+                    call CheckAbilityHotkeyConflictsByIndex(index)
+                    return
+                endif
+                set i = 1
+                loop
+                    exitwhen i > GetSkillSubAbilityCountByIndex(index)
+                    set sb = GetSkillSubAbilityByIndex(index, i)
+                    loop
+                        exitwhen sb == 0
+                        if sb.abilityId == action then
+                            call CheckAbilityHotkeyConflictsByIndex(index)
+                            return
+                        endif
+                        set sb = sb.next
+                    endloop
+                    set i = i + 1
+                endloop
+            endif
+            set slot = slot + 1
+        endloop
+    endfunction
+
     private function SetShowSkillDatas takes integer skillSlot, integer skillIndex returns nothing
         local integer k
         local integer tempAbilityId = HeroSkill_BaseId[skillIndex]
+        local integer learnAbilityId = tempAbilityId
         local integer hotkey
         local integer showSkillId
         
         set showSkillId = 'ZT00' + skillSlot -1
         set k = GetPassiveSkillIndexByLearnedId(tempAbilityId)
 
-        set hotkey = GetAbilityIntegerFieldById(tempAbilityId, ABILITY_DEF_DATA_RESEARCH_HOTKEY)
+        // 仅缺说明的基础对象改读学习说明，快捷键始终取真正的学习按钮。
+        set previewIndex[skillSlot] = skillIndex
+        set hotkey = GetAbilityIntegerFieldById(GetHotkeyLearnId(tempAbilityId), ABILITY_DEF_DATA_RESEARCH_HOTKEY)
+        if tempAbilityId == 'A21M' or tempAbilityId == 'A08Q' or tempAbilityId == 'P247' then
+            set learnAbilityId = GetHotkeyLearnId(tempAbilityId)
+        endif
         if PassiveSkill_Show[k] > 0 then
             call SetAbilityIconById(showSkillId, GetAbilityIconById(PassiveSkill_Show[k]))
         else
@@ -174,7 +194,7 @@ library SkillDraft requires SkillSystem
         else
             call SetAbilityTooltipById(showSkillId, 1, GetObjectName(tempAbilityId) + "[|cffffcc00" + Key2Str(hotkey) + "|r]")
         endif
-        call SetAbilityExtendedTooltipyId(showSkillId, 1, GetAbilityResearchExtendedTooltipyId(tempAbilityId))
+        call SetAbilityExtendedTooltipyId(showSkillId, 1, GetAbilityResearchExtendedTooltipyId(learnAbilityId))
 
         set showSkillId = 'ZT10' + skillSlot -1
         if hotkey == 0 then
@@ -295,6 +315,7 @@ library SkillDraft requires SkillSystem
             set abilityId = 'ZT10' + skillSlot -1
 
             set value = GetAbilityExtendedTooltipById(abilityId, 1)
+            set extraIntro[skillSlot] = value
             if value == "" then
                 set value = "子技能："
             else
@@ -310,9 +331,9 @@ library SkillDraft requires SkillSystem
                     loop
                         set hotkey = GetAbilityHotkeyById(sb.abilityId)
                         if hotkey != 0 then
-                            set value = value + "\n第" + I2S(sb.index + 1) + "号子技能 - " + GetObjectName(sb.abilityId) + "[|cffffcc00" + Key2Str(hotkey) + "|r]"
+                            set value = value + "\n第" + I2S(sb.index) + "个子技能 - " + GetObjectName(sb.abilityId) + "[|cffffcc00" + Key2Str(hotkey) + "|r]"
                         else
-                            set value = value + "\n第" + I2S(sb.index + 1) + "号子技能 - " + GetObjectName(sb.abilityId)
+                            set value = value + "\n第" + I2S(sb.index) + "个子技能 - " + GetObjectName(sb.abilityId)
                         endif
                         set sb = sb.next
                         exitwhen sb == 0
@@ -328,6 +349,42 @@ library SkillDraft requires SkillSystem
         return true
     endfunction
     
+    // 只重绘本机已经打开的预览，不能在此发放技能或重新执行选技逻辑。
+    function RefreshLocalSkillPreview takes integer skillIndex returns nothing
+        local integer slot = 1
+        local integer pid = GetPlayerId(GetLocalPlayer())
+        if PickSkillDummyUnit[pid] == null or MHPlayer_GetSelectUnit() != PickSkillDummyUnit[pid] then
+            return
+        endif
+        loop
+            exitwhen slot > 4
+            if previewIndex[slot] == skillIndex and GetUnitAbilityLevel(PickSkillDummyUnit[pid], 'ZT00' + slot - 1) > 0 then
+                call SetShowSkillDatas(slot, skillIndex)
+                if GetSkillSubAbilityCountByIndex(skillIndex) > 0 then
+                    call SetAbilityExtendedTooltipyId('ZT10' + slot - 1, 1, extraIntro[slot])
+                    call SetSkillSubAbilityExtraTip(GetLocalPlayer(), slot, skillIndex)
+                endif
+            endif
+            set slot = slot + 1
+        endloop
+    endfunction
+
+    function LocalPreviewSkillIndex takes integer id returns integer
+        local integer pid = GetPlayerId(GetLocalPlayer())
+        local integer index
+        if id < 'ZT00' or id > 'ZT03' or PickSkillDummyUnit[pid] == null or MHPlayer_GetSelectUnit() != PickSkillDummyUnit[pid] then
+            return 0
+        endif
+        set index = previewIndex[id - 'ZT00' + 1]
+        if index < 1 or index > MaxHeroSkillsNumber or index != (PlayerNowPackedHeroIndex[pid] - 1) * 4 + id - 'ZT00' + 1 then
+            return 0
+        endif
+        if HeroSkill_Disabled[index] or HeroSkill_BaseId[index] == 0 or GetUnitAbilityLevel(PickSkillDummyUnit[pid], id) == 0 then
+            return 0
+        endif
+        return index
+    endfunction
+
     globals
         private integer array TempSkillIndices
     endglobals
@@ -381,7 +438,6 @@ library SkillDraft requires SkillSystem
         loop
             if not HeroSkill_Disabled[startIndex + currentSlot] then
                 set tempAbilityId = HeroSkill_BaseId[startIndex + currentSlot]
-                // set tempAbilityId = QGX(tempAbilityId)
             
                 call SetAbilityStringByMode(PickSkillDummyUnit[playerId], tempAbilityId) 	//根据模式更改技能文本
                 if GetLocalPlayer() == Player(playerId) then

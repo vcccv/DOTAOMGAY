@@ -19,6 +19,17 @@ library PlayerSettingsLib requires PlayerUtils
             local string  value
             local integer i
 
+            // 同一页内移键只保存一次，学习页与施法页相互独立。
+            if hotkey > 0 then
+                set i = 1
+                loop
+                    exitwhen i > 12
+                    if thistype.hotkeyList[i] == hotkey then
+                        set thistype.hotkeyList[i] = -1
+                    endif
+                    set i = i + 1
+                endloop
+            endif
             set thistype.hotkeyList[index] = hotkey
             // 重新计算存档
             set i     = 1
@@ -41,6 +52,17 @@ library PlayerSettingsLib requires PlayerUtils
             local string  value
             local integer i
 
+            // 同一页内移键只保存一次，学习页与施法页相互独立。
+            if hotkey > 0 then
+                set i = 1
+                loop
+                    exitwhen i > 12
+                    if thistype.learnHotkeyList[i] == hotkey then
+                        set thistype.learnHotkeyList[i] = -1
+                    endif
+                    set i = i + 1
+                endloop
+            endif
             set thistype.learnHotkeyList[index] = hotkey
             // 重新计算存档
             set i     = 1
@@ -65,7 +87,7 @@ library PlayerSettingsLib requires PlayerUtils
         endmethod
 
         // 回城卷轴热键
-        private static integer townPortalScrollHotkey = 'T'
+        private static integer townPortalScrollHotkey = -1
         static method SetTownPortalScrollHotkey takes integer hotkey returns nothing
             set thistype.townPortalScrollHotkey = hotkey
             call thistype.StoreOtherHotkey()
@@ -75,7 +97,7 @@ library PlayerSettingsLib requires PlayerUtils
         endmethod
 
         // 防御符文热键
-        private static integer glyphHotkey = 'G'
+        private static integer glyphHotkey = -1
         static method SetGlyphHotkey takes integer hotkey returns nothing
             set thistype.glyphHotkey = hotkey
             call thistype.StoreOtherHotkey()
@@ -85,6 +107,8 @@ library PlayerSettingsLib requires PlayerUtils
         endmethod
         
         static method AnalysisHotkey takes nothing returns nothing
+            local boolean array seenCast
+            local boolean array seenLearn
             local string  hotkeyValue
             local string  learnHotkeyValue
             local string  otherHotkeyValue
@@ -95,49 +119,41 @@ library PlayerSettingsLib requires PlayerUtils
             set learnHotkeyValue = DzAPI_Map_GetServerValue(GetLocalPlayer(), "SLearnHotkey")
             set otherHotkeyValue = DzAPI_Map_GetServerValue(GetLocalPlayer(), "SOtherHotkey")
 
-            // 重新计算存档
-            set i     = 1
+            // 兼容旧存档，忽略越界值。同页重复保留第一格，不在读档时重写服务器。
+            set i = 1
             loop
                 exitwhen i > 12
-
-                // 技能热键
                 set hotkey = S2I(MHString_Split(hotkeyValue, "#", i))
-                if hotkey > 0 then
-                    set thistype.hotkeyList[i] = hotkey
+                if hotkey < 'A' or hotkey > 'Z' or seenCast[hotkey] then
+                    set hotkey = -1
                 else
-                    set thistype.hotkeyList[i] = -1
+                    set seenCast[hotkey] = true
                 endif
-
-                // 学习技能热键
+                set thistype.hotkeyList[i] = hotkey
                 set hotkey = S2I(MHString_Split(learnHotkeyValue, "#", i))
-                if hotkey > 0 then
-                    set thistype.learnHotkeyList[i] = hotkey
+                if hotkey < 'A' or hotkey > 'Z' or seenLearn[hotkey] then
+                    set hotkey = -1
                 else
-                    set thistype.learnHotkeyList[i] = -1
+                    set seenLearn[hotkey] = true
                 endif
-
+                set thistype.learnHotkeyList[i] = hotkey
                 set i = i + 1
             endloop
-
-            // tp热键(物品)
+            set thistype.townPortalScrollHotkey = -1
+            set thistype.glyphHotkey = -1
             set hotkey = S2I(MHString_Split(otherHotkeyValue, "#", 1))
-            if hotkey > 0 then
-                set thistype.townPortalScrollHotkey = hotkey             
-            else
-                set thistype.townPortalScrollHotkey = -1
+            if hotkey >= 'A' and hotkey <= 'Z' and not seenCast[hotkey] and not seenLearn[hotkey] then
+                set thistype.townPortalScrollHotkey = hotkey
             endif
-
             set hotkey = S2I(MHString_Split(otherHotkeyValue, "#", 2))
-            if hotkey > 0 then
-                set thistype.glyphHotkey = hotkey             
-            else
-                set thistype.glyphHotkey = -1
+            if hotkey >= 'A' and hotkey <= 'Z' and not seenCast[hotkey] and not seenLearn[hotkey] and hotkey != thistype.townPortalScrollHotkey then
+                set thistype.glyphHotkey = hotkey
             endif
         endmethod
 
 
 
-        static integer OPTIONS_MAX_COUNT = 8
+        static integer OPTIONS_MAX_COUNT = 12
 
         // 启用改键系统
         static integer ENABLE_HOTKEY_SYSTEM                 = 1
@@ -171,20 +187,22 @@ library PlayerSettingsLib requires PlayerUtils
             local integer i
             set thistype.Options[this][optionIndex] = enable
 
-            // 重新计算存档
-            set i     = 1
-            set value = ""
-            loop
-                exitwhen i > OPTIONS_MAX_COUNT
-                if thistype.Options[this][i] then
-                    set value = value + "1"
-                else
-                    set value = value + "0"
-                endif
-                set i = i + 1
-            endloop
+            if this == User.LocalId then
+                // 重新计算存档
+                set i     = 1
+                set value = ""
+                loop
+                    exitwhen i > OPTIONS_MAX_COUNT
+                    if thistype.Options[this][i] then
+                        set value = value + "1"
+                    else
+                        set value = value + "0"
+                    endif
+                    set i = i + 1
+                endloop
 
-            call DzAPI_Map_SaveServerValue(GetLocalPlayer(), "SOptions", value)
+                call DzAPI_Map_SaveServerValue(GetLocalPlayer(), "SOptions", value)
+            endif
         endmethod
         
         // 不存档
@@ -202,6 +220,12 @@ library PlayerSettingsLib requires PlayerUtils
         local integer i
         local integer j
         local string  value
+
+        set i = 0
+        loop
+            exitwhen i > 15
+            set i = i + 1
+        endloop
 
         set i = 1
         loop
@@ -222,7 +246,7 @@ library PlayerSettingsLib requires PlayerUtils
                 if StringLength(value) > 0 then
                     set j = 1
                     loop
-                        exitwhen j > PlayerSettings.OPTIONS_MAX_COUNT
+                        exitwhen j > PlayerSettings.OPTIONS_MAX_COUNT or j > StringLength(value)
                         if S2I(SubString(value, j - 1, j)) == 1 then
                             call PlayerSettings[i].EnableSettingNotStore(j, true)
                         else

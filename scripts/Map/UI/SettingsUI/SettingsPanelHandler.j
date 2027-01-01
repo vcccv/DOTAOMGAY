@@ -33,6 +33,7 @@ library SettingsPanelHandler requires SettingsPanelFrame, HotkeysPanelHandler
             return
         endif
         
+        call CancelLocalHotkeyInput()
         call ShowSettinsPanelButtonHighLightByIndex(1, false)
         call ShowSettinsPanelButtonHighLightByIndex(2, true )
         call GetSettingsPanelHotkeysPanelFrame().SetVisible(false)
@@ -49,6 +50,7 @@ library SettingsPanelHandler requires SettingsPanelFrame, HotkeysPanelHandler
     endfunction
 
     function SettingsPanelReturnButtonOnClickASync takes nothing returns nothing
+        call CancelLocalHotkeyInput()
         call GetSettingsPanelFrame().SetVisible(false)
         //call GetSettingsPanelSimpleButton().SetEnable(true)
     endfunction
@@ -67,6 +69,10 @@ library SettingsPanelHandler requires SettingsPanelFrame, HotkeysPanelHandler
     public function OnKeyDownASync takes nothing returns boolean
         local integer pressedKey = MHEvent_GetKey()
 
+        if not GetSettingsPanelFrame().IsVisible() or MHUI_IsChatEditBarOn() then
+            call CancelLocalHotkeyInput()
+            return false
+        endif
         if not HotkeysPanelHandler_OnKeyDownASync(pressedKey) then
             return false
         endif

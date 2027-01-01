@@ -173,7 +173,6 @@ globals
 
 	// 哈希表的Key值
 	constant integer KEY_USE_DOUBLECLICK_SPELL = 1
-	boolean IsEnableDoubleClickSystem = false
 
 	// 单位大头像
 	integer PortraitFrame
@@ -23697,17 +23696,16 @@ function T2O takes nothing returns nothing
 endfunction
 
 function SetupDoubleClickSpell takes nothing returns nothing
-	local player p = GetTriggerPlayer()
-	if LocalPlayer == p then
-		set IsEnableDoubleClickSystem = not IsEnableDoubleClickSystem
-		call GetSetupText("双击对己施法", IsEnableDoubleClickSystem)
-	endif
-	//call Click_CheckBox_Nothing(p, 16)
-endfunction
-
-function SetupDoubleClickSpellByCheckBox takes boolean enable returns nothing
-	set IsEnableDoubleClickSystem = enable
-	call GetSetupText("双击对己施法", IsEnableDoubleClickSystem)
+    local player p = GetTriggerPlayer()
+    local integer pid = GetPlayerId(p)
+    local integer option = PlayerSettings.DOUBLE_TAP_ABILITY_TO_SELF_CAST
+    local boolean enable = not PlayerSettings[pid].IsSettingEnable(option)
+    // 聊天事件在所有客户端执行同一选项变更，只有本人更新界面和保存设置。
+    call PlayerSettings[pid].EnableSetting(option, enable)
+    if GetLocalPlayer() == p then
+        call SettingsPanelCheckBoxSetActivatByIndex(option, enable)
+        call GetSetupText("双击对己施法", enable)
+    endif
 endfunction
 
 
@@ -27548,7 +27546,7 @@ endfunction
 function fnDoubleClickSpellTips takes nothing returns nothing
 	local timer t = GetExpiredTimer()
 	// 没有启用双击施法 并且不是裁判才发
-	if not IsEnableDoubleClickSystem and not IsPlayerObserverEx(LocalPlayer) then
+	if not PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.DOUBLE_TAP_ABILITY_TO_SELF_CAST) and not IsPlayerObserverEx(LocalPlayer) then
 		call DisplayTimedTextToPlayer(LocalPlayer, 0, 0, 15, "|c006699CC提示：你可以输入 -dch来开启双击对己施法(仅适用于游戏内的快捷键)|r")
 	endif
 	call DestroyTimer(t)

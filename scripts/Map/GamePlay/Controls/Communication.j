@@ -37,7 +37,11 @@ library Communication requires PlayerChatUtils, ItemSystem, UnitAbility, Observe
     endfunction
 
     private function GetCommandButtonCharges takes integer commandButton returns integer
-        local integer pCommandButtonData = ReadRealMemory(commandButton + 0x190)
+        local integer pCommandButtonData
+        if commandButton == 0 then
+            return 0
+        endif
+        set pCommandButtonData = ReadRealMemory(commandButton + 0x190)
         if pCommandButtonData == 0 then
             return 0
         endif

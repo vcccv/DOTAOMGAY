@@ -88,83 +88,50 @@ library TownPortalScrollHandler requires Communication, TownPortalScrollFrame, U
         return y
     endfunction
 
-    function TownPortalScroll_SelfCast takes unit selectedUnit returns nothing
-        local real    x
-        local real    y
-        local integer flag
-        if selectedUnit == null then
+    private function CanUseLocalScroll takes unit selectedUnit returns boolean
+        if selectedUnit == null or GetUnitTownPortalScrollCharges(selectedUnit) <= 0 then
+            return false
+        endif
+        return GetOwningPlayer(selectedUnit) == GetLocalPlayer() or GetPlayerAlliance(GetOwningPlayer(selectedUnit), GetLocalPlayer(), ALLIANCE_SHARED_CONTROL)
+    endfunction
+
+    // 点击按钮和再次按键共用同一处选点、距离和排队判断。
+    private function TownPortalScroll_SelfCast takes unit selectedUnit returns nothing
+        local real x = GetSelfCastX(selectedUnit)
+        local real y = GetSelfCastY(selectedUnit)
+        local integer flag = LOCAL_ORDER_FLAG_ALONE + LOCAL_ORDER_FLAG_ITEM
+        if IsUnitInRangeXY(selectedUnit, x, y, 1500.) then
+            call SendErrorMessage("已经在泉水范围内")
             return
         endif
-
-        if GetPlayerAlliance(GetOwningPlayer(selectedUnit), GetLocalPlayer(), ALLIANCE_SHARED_CONTROL) then
-            set x = GetSelfCastX(selectedUnit)
-            set y = GetSelfCastX(selectedUnit)
-            // 1500范围内不可双击施法到泉水
-            if not IsUnitInRangeXY(selectedUnit, x, y, 1500.) then
-                set flag = LOCAL_ORDER_FLAG_ALONE + LOCAL_ORDER_FLAG_ITEM
-                if MHMsg_IsKeyDown(OSKEY_SHIFT) then
-                    set flag = flag + LOCAL_ORDER_FLAG_QUEUE
-                endif
-                if GetUnitAbilityLevel(selectedUnit, TOWN_PORTAL_SCROLL_ABILITY_ID) == 1 then
-                    call MHMsg_SendSelectorOrder(x, y, ORDER_massteleport, flag)
-                else
-                    call MHMsg_SendIndicatorOrder(null, x, y, ORDER_massteleport, flag)
-                endif
-            else
-                call SendErrorMessage("已经在泉水范围内")
-            endif
+        if MHMsg_IsKeyDown(OSKEY_SHIFT) then
+            set flag = flag + LOCAL_ORDER_FLAG_QUEUE
         endif
+        if GetUnitAbilityLevel(selectedUnit, TOWN_PORTAL_SCROLL_ABILITY_ID) == 1 then
+            call MHMsg_SendSelectorOrder(x, y, ORDER_massteleport, flag)
+        else
+            call MHMsg_SendIndicatorOrder(null, x, y, ORDER_massteleport, flag)
+        endif
+        call MHUI_PlayNativeSound("InterfaceClick")
     endfunction
 
     function TownPortalScrollHandler_OnKeyDownASync takes integer pressedKey returns boolean
-        local unit    selectedUnit
-        local integer charges
-        local real    x
-        local real    y
-        local integer flag
-
-        if pressedKey != GetHotkey() or GetHotkey() == - 1 then
+        local unit selectedUnit
+        if pressedKey != GetHotkey() or GetHotkey() == -1 then
             return false
         endif
-
         set selectedUnit = MHPlayer_GetSelectUnit()
-        if selectedUnit == null then
+        if not CanUseLocalScroll(selectedUnit) then
+            set selectedUnit = null
             return false
         endif
-        
-        set charges = GetUnitTownPortalScrollCharges(selectedUnit)
-        if charges > 0 then
-            
-            if MHMsg_IsIndicatorOn(INDICATOR_TYPE_TARGET_MODE) and MHUIData_GetTargetModeAbility() == TOWN_PORTAL_SCROLL_ABILITY_ID then
-                set x = GetSelfCastX(selectedUnit)
-                set y = GetSelfCastX(selectedUnit)
-                // 1500范围内不可双击施法到泉水
-                if not IsUnitInRangeXY(selectedUnit, x, y, 1500.) then
-                    set flag = LOCAL_ORDER_FLAG_ALONE + LOCAL_ORDER_FLAG_ITEM
-                    if MHMsg_IsKeyDown(OSKEY_SHIFT) then
-                        set flag = flag + LOCAL_ORDER_FLAG_QUEUE
-                    endif
-                    if GetUnitAbilityLevel(selectedUnit, TOWN_PORTAL_SCROLL_ABILITY_ID) == 1 then
-                        call MHMsg_SendSelectorOrder(x, y, ORDER_massteleport, flag)
-                    else
-                        call MHMsg_SendIndicatorOrder(null, x, y, ORDER_massteleport, flag)
-                    endif
-                    call MHUI_PlayNativeSound("InterfaceClick")
-                else
-                    call SendErrorMessage("已经在泉水范围内")
-                endif
-            elseif GetUnitAbilityLevel(selectedUnit, TOWN_PORTAL_SCROLL_ABILITY_ID) == 1 then
-                // ABILITY_CAST_TYPE_POINT + ABILITY_CAST_TYPE_ALONE
-                call MHMsg_CallTargetMode(TOWN_PORTAL_SCROLL_ABILITY_ID, ORDER_massteleport, 0x100002)
-                call MHUI_PlayNativeSound("InterfaceClick")
-            else
-                // ABILITY_CAST_TYPE_POINT + ABILITY_CAST_TYPE_TARGET + ABILITY_CAST_TYPE_ALONE
-                call MHMsg_CallTargetMode(TOWN_PORTAL_SCROLL_ABILITY_ID, ORDER_massteleport, 0x100002)// 0x100006)
-                call MHUI_PlayNativeSound("InterfaceClick")
-            endif
-            call MHEvent_SetKey(-1)
+        call MHEvent_SetKey(-1)
+        if MHMsg_IsIndicatorOn(INDICATOR_TYPE_TARGET_MODE) and MHUIData_GetTargetModeAbility() == TOWN_PORTAL_SCROLL_ABILITY_ID then
+            call TownPortalScroll_SelfCast(selectedUnit)
+        else
+            call MHMsg_CallTargetMode(TOWN_PORTAL_SCROLL_ABILITY_ID, ORDER_massteleport, 0x100002)
+            call MHUI_PlayNativeSound("InterfaceClick")
         endif
-        
         set selectedUnit = null
         return true
     endfunction
@@ -177,7 +144,7 @@ library TownPortalScrollHandler requires Communication, TownPortalScrollFrame, U
             return
         endif
 
-        if GetSettingsPanelFrame().IsVisible() then
+        if SettingsPanelBlocksGameplayInput() then
             return
         endif
 
@@ -193,9 +160,12 @@ library TownPortalScrollHandler requires Communication, TownPortalScrollFrame, U
                 set selectedUnit = MHUnit_GetShopTarget(selectedUnit, GetLocalPlayer())
             endif
             call Communication_OnTownPortalScrollPing(selectedUnit, GetUnitAbility(selectedUnit, TOWN_PORTAL_SCROLL_ABILITY_ID), charges)
+        elseif not CanUseLocalScroll(selectedUnit) then
+            set selectedUnit = null
+            return
         elseif MHUIData_GetTargetModeAbility() == TOWN_PORTAL_SCROLL_ABILITY_ID and MHMsg_IsIndicatorOn(INDICATOR_TYPE_TARGET_MODE) then
             call TownPortalScroll_SelfCast(selectedUnit)
-        elseif charges > 0 then
+        else
             call MHUI_PlayNativeSound("InterfaceClick")
             if GetUnitAbilityLevel(selectedUnit, TOWN_PORTAL_SCROLL_ABILITY_ID) == 1 then
                 // ABILITY_CAST_TYPE_POINT + ABILITY_CAST_TYPE_ALONE

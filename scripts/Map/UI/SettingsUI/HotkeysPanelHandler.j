@@ -1,5 +1,5 @@
 
-library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler, PlayerSettingsLib
+library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler, PlayerSettingsLib, UnitInfoUpdate
 
     globals
         private constant integer CHANGE_STATE_NONE                      = 0
@@ -10,12 +10,10 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
 
 
         private integer ChangeHotKeyState = CHANGE_STATE_NONE
-        private Frame   FoucsFrame
+        private Frame   FocusFrame
 
         private integer array FrameIndex
 
-        private integer array HotkeyList
-        private integer array LearnHotkeyList
     endglobals
 
     function SetTownPortalScrollHotkey takes integer hotkey returns nothing
@@ -52,7 +50,7 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
         call MHUI_PlayNativeSound("GlueScreenClick")
 
         set ChangeHotKeyState = CHANGE_STATE_HOTKEY
-        set FoucsFrame        = frame
+        set FocusFrame        = frame
     endfunction
 
     function HotkeysPanelLearnButtonOnClickASync takes nothing returns nothing
@@ -62,7 +60,7 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
         call MHUI_PlayNativeSound("GlueScreenClick")
 
         set ChangeHotKeyState = CHANGE_STATE_LEARN_HOTKEY
-        set FoucsFrame        = frame
+        set FocusFrame        = frame
     endfunction
 
     function HotkeysPanelTownPortalScrollHotkeyOnClickASync takes nothing returns nothing
@@ -71,7 +69,7 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
         call EnableAllHotkeyButton(false)
 
         set ChangeHotKeyState = CHANGE_STATE_TOWN_PORTAL_SCROLL_HOTKEY
-        set FoucsFrame        = frame
+        set FocusFrame        = frame
     endfunction
     
     function HotkeysPanelGlyphHotkeyOnClickASync takes nothing returns nothing
@@ -80,124 +78,82 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
         call EnableAllHotkeyButton(false)
 
         set ChangeHotKeyState = CHANGE_STATE_GLYPH_HOTKEY
-        set FoucsFrame        = frame
+        set FocusFrame        = frame
     endfunction
 
-    private function CancelChangeHotKey takes nothing returns nothing
-        call EnableAllHotkeyButton(true)
-    
-        if ChangeHotKeyState == CHANGE_STATE_HOTKEY then
-            call PlayerSettings.SetHotkey(FrameIndex[FoucsFrame], -1)
-            call FoucsFrame.SetText("")
-        elseif ChangeHotKeyState == CHANGE_STATE_LEARN_HOTKEY then
-            call PlayerSettings.SetLearnHotkey(FrameIndex[FoucsFrame], -1)
-            call FoucsFrame.SetText("")
-        elseif ChangeHotKeyState == CHANGE_STATE_TOWN_PORTAL_SCROLL_HOTKEY then
-            call SetTownPortalScrollHotkey(-1)
-        elseif ChangeHotKeyState == CHANGE_STATE_GLYPH_HOTKEY then
-            call SetGlyphHotkey(-1)
+    // Esc、退出和切页只取消录入，Del/Backspace 才明确移除当前覆盖。
+    function CancelLocalHotkeyInput takes nothing returns nothing
+        if ChangeHotKeyState != CHANGE_STATE_NONE then
+            call EnableAllHotkeyButton(true)
+            set FocusFrame = 0
+            set ChangeHotKeyState = CHANGE_STATE_NONE
         endif
- 
-        set FoucsFrame        = 0
-        set ChangeHotKeyState = CHANGE_STATE_NONE
     endfunction
 
-    private function OnSetHotkey takes integer hotkey returns nothing
-        local integer i
-        set i = 1
+    private function DrawBindings takes nothing returns nothing
+        local integer i = 1
         loop
             exitwhen i > 12
-            
-            if PlayerSettings.GetHotkey(i) == hotkey then
-                call GetSettingsPanelHotkeyButton(i, false).SetText("")
-                call PlayerSettings.SetHotkey(i, -1)
-            endif
-
+            call GetSettingsPanelHotkeyButton(i, false).SetText(SettingsHotkeyLabel(PlayerSettings.GetHotkey(i)))
+            call GetSettingsPanelHotkeyButton(i, true).SetText(SettingsHotkeyLabel(PlayerSettings.GetLearnHotkey(i)))
             set i = i + 1
         endloop
-
-        // 查找重复快捷键，并移除重复的快捷键
-        call EnableAllHotkeyButton(true)
-
-        call FoucsFrame.SetText(StringCase(Key2Str(hotkey), true))
-        call PlayerSettings.SetHotkey(FrameIndex[FoucsFrame], hotkey)
-
-        set FoucsFrame        = 0
-        set ChangeHotKeyState = CHANGE_STATE_NONE
-    endfunction
-    private function OnSetLearnHotkey takes integer hotkey returns nothing
-        local integer i
-        set i = 1
-        loop
-            exitwhen i > 12
-
-            if PlayerSettings.GetLearnHotkey(i) == hotkey then
-                call GetSettingsPanelHotkeyButton(i, true).SetText("")
-                call PlayerSettings.SetLearnHotkey(i, -1)
-            endif
-
-            set i = i + 1
-        endloop
-
-        // 查找重复快捷键，并移除重复的快捷键
-
-        call EnableAllHotkeyButton(true)
-
-        call FoucsFrame.SetText(StringCase(Key2Str(hotkey), true))
-        call PlayerSettings.SetLearnHotkey(FrameIndex[FoucsFrame], hotkey)
-
-        set FoucsFrame        = 0
-        set ChangeHotKeyState = CHANGE_STATE_NONE
     endfunction
 
-    private function OnSetTownPortalScrollHotkey takes integer hotkey returns nothing
-        call EnableAllHotkeyButton(true)
-        call SetSettingsPanelTownPortalScrollHotkeyButtonState(true)
-        call SetSettingsPanelGlyphHotkeyButtonState(true)
-
-        call SetTownPortalScrollHotkey(hotkey)
-
-        set FoucsFrame        = 0
-        set ChangeHotKeyState = CHANGE_STATE_NONE
-    endfunction
-
-    private function OnSetGlyphHotkey takes integer hotkey returns nothing
-        call EnableAllHotkeyButton(true)
-        call SetSettingsPanelTownPortalScrollHotkeyButtonState(true)
-        call SetSettingsPanelGlyphHotkeyButtonState(true)
-
-        call SetGlyphHotkey(hotkey)
-
-        set FoucsFrame        = 0
-        set ChangeHotKeyState = CHANGE_STATE_NONE
+    private function IsSpecialConflict takes integer value returns boolean
+        local integer i = 1
+        if value == -1 then
+            return false
+        endif
+        if ChangeHotKeyState != CHANGE_STATE_TOWN_PORTAL_SCROLL_HOTKEY and value == PlayerSettings.GetTownPortalScrollHotkey() then
+            return true
+        endif
+        if ChangeHotKeyState != CHANGE_STATE_GLYPH_HOTKEY and value == PlayerSettings.GetGlyphHotkey() then
+            return true
+        endif
+        if ChangeHotKeyState == CHANGE_STATE_TOWN_PORTAL_SCROLL_HOTKEY or ChangeHotKeyState == CHANGE_STATE_GLYPH_HOTKEY then
+            loop
+                exitwhen i > 12
+                if PlayerSettings.GetHotkey(i) == value or PlayerSettings.GetLearnHotkey(i) == value then
+                    return true
+                endif
+                set i = i + 1
+            endloop
+        endif
+        return false
     endfunction
 
     public function OnKeyDownASync takes integer pressedKey returns boolean
         if ChangeHotKeyState == CHANGE_STATE_NONE then
             return true
         endif
-
         call MHEvent_SetKey(-1)
-
         if pressedKey == OSKEY_ESCAPE then
-            call CancelChangeHotKey()
+            call CancelLocalHotkeyInput()
             return false
         endif
-
-        if pressedKey < 'A' or pressedKey > 'Z' then
-            set pressedKey = - 1
+        if pressedKey == OSKEY_DELETE or pressedKey == OSKEY_BACKSPACE then
+            set pressedKey = -1
+        elseif pressedKey < 'A' or pressedKey > 'Z' then
+            call SendErrorMessage("请按 A～Z，Del 清空，Esc 取消。")
+            return false
         endif
-
+        if IsSpecialConflict(pressedKey) then
+            call SendErrorMessage("回城和防御符文需要独立的按键。请换一个字母或按 Esc 取消。")
+            return false
+        endif
         if ChangeHotKeyState == CHANGE_STATE_HOTKEY then
-            call OnSetHotkey(pressedKey)
+            call PlayerSettings.SetHotkey(FrameIndex[FocusFrame], pressedKey)
         elseif ChangeHotKeyState == CHANGE_STATE_LEARN_HOTKEY then
-            call OnSetLearnHotkey(pressedKey)
+            call PlayerSettings.SetLearnHotkey(FrameIndex[FocusFrame], pressedKey)
         elseif ChangeHotKeyState == CHANGE_STATE_TOWN_PORTAL_SCROLL_HOTKEY then
-            call OnSetTownPortalScrollHotkey(pressedKey)
+            call SetTownPortalScrollHotkey(pressedKey)
         elseif ChangeHotKeyState == CHANGE_STATE_GLYPH_HOTKEY then
-            call OnSetGlyphHotkey(pressedKey)
+            call SetGlyphHotkey(pressedKey)
         endif
-
+        call CancelLocalHotkeyInput()
+        call DrawBindings()
+        call RefreshLocalCommandHotkeys()
         return false
     endfunction
 
@@ -212,10 +168,11 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
         call PlayerSettings[pid].EnableSetting(index, not PlayerSettings[pid].IsSettingEnable(index))
         if pid == User.LocalId then
             call highlight.SetVisible(PlayerSettings[pid].IsSettingEnable(index))
-        endif
-
-        if index == PlayerSettings.SHOW_COMMAND_BUTTON_HOTKEY then
-            call MHUI_EnableDrawAbilsHotkey(PlayerSettings[pid].IsSettingEnable(index))
+            if index == PlayerSettings.SHOW_COMMAND_BUTTON_HOTKEY then
+                call MHUI_EnableDrawAbilsHotkey(PlayerSettings[pid].IsSettingEnable(index))
+            elseif index == PlayerSettings.ENABLE_HOTKEY_SYSTEM or index == PlayerSettings.CHANGE_KEY_ONLY_HERO then
+                call RefreshLocalCommandHotkeys()
+            endif
         endif
     endfunction
 
@@ -251,12 +208,12 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
             set frame = GetSettingsPanelHotkeyButton(i, false)
             set FrameIndex[frame] = i
             call frame.RegisterEventByCode(EVENT_ID_FRAME_MOUSE_CLICK, function HotkeysPanelButtonOnClickASync, false)
-            call frame.SetText(StringCase(Key2Str(PlayerSettings.GetHotkey(i)), true))
+            call frame.SetText(SettingsHotkeyLabel(PlayerSettings.GetHotkey(i)))
 
             set frame = GetSettingsPanelHotkeyButton(i, true )
             set FrameIndex[frame] = i
             call frame.RegisterEventByCode(EVENT_ID_FRAME_MOUSE_CLICK, function HotkeysPanelLearnButtonOnClickASync, false)
-            call frame.SetText(StringCase(Key2Str(PlayerSettings.GetLearnHotkey(i)), true))
+            call frame.SetText(SettingsHotkeyLabel(PlayerSettings.GetLearnHotkey(i)))
 
             set i = i + 1
         endloop
@@ -270,9 +227,10 @@ library HotkeysPanelHandler requires HotkeysPanelFrame, TownPortalScrollHandler,
         call SetSettingsPanelGlyphHotkeyButtonHotkey(PlayerSettings.GetGlyphHotkey())
         call SetGlyphButtonHotkey(PlayerSettings.GetGlyphHotkey())
 
+        call MHUI_EnableDrawAbilsHotkey(PlayerSettings[User.LocalId].IsSettingEnable(PlayerSettings.SHOW_COMMAND_BUTTON_HOTKEY))
         // 复选框
         call SetCheckBoxData(PlayerSettings.ENABLE_HOTKEY_SYSTEM           , "启用改键系统", /*
-        */ "开启后，会修改命令栏快捷键，如果没有填写热键，则没有快捷键。")
+        */ "固定格优先。按 A～Z 设置，Esc 取消，Del 或退格清空。清空或停用后恢复本局改键，没有改过则用地图默认。商店的固定格是额外购买键，商品提示保留默认键。")
 
         call SetCheckBoxData(PlayerSettings.HIDE_COMMAND_BUTTON            , "简化命令按钮", /*
         */ "隐藏除了攻击以外的基础命令按钮，增加可用的命令按钮数量。")

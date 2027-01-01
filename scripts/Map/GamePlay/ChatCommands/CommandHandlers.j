@@ -1,168 +1,168 @@
 scope CommandHandlers
 
-    // 封装一层，以便显示改键信息
-    private function SetAbilityHotkeyByIdEx takes integer abilId, integer hotkey returns boolean
-        if abilId == 0 then
-            return false
-        endif
-        if SetAbilityHotkeyById(abilId, hotkey) then
-            call DisplayTextToPlayer(LocalPlayer, 0, 0, "|cff6699CC修改技能|r|cffffa500\"" + GetObjectName(abilId) + "\"|r|cff6699CC的快捷键为|r" + "[|cffffcc00" + Key2Str(hotkey) + "|r]")
-            return true
-        else
-            call PlayInterfaceErrorSound()
-            call DisplayTextToPlayer(LocalPlayer, 0, 0, "|cffff0303修改技能|r" + GetObjectName(abilId) + "[|cffffcc00" + Key2Str(hotkey) + "|r]\"" +  "|r|cffff0303的快捷键失败。错误的快捷键参数，或是重复的快捷键。|r") 
-        endif
-        return false
+    private function Error takes string message returns nothing
+        call InterfaceErrorForPlayer(GetLocalPlayer(), message)
     endfunction
 
-    private function SetSkillHotkeyByIndex takes integer skillIndex, integer hotkey returns nothing
-        local integer     scepterUpgradeIndex = GetScepterUpgradeIndexById(HeroSkill_BaseId[skillIndex])
-        local ToggleSkill toggleSkillIndex    = ToggleSkill.GetIndexById(HeroSkill_BaseId[skillIndex])
-        local boolean     success             = false
-        if scepterUpgradeIndex > 0 then
-            set success = SetAbilityHotkeyByIdEx(ScepterUpgrade_BaseId[scepterUpgradeIndex], hotkey)
-            set success = SetAbilityHotkeyByIdEx(ScepterUpgrade_UpgradedId[scepterUpgradeIndex], hotkey) or success
-        else
-            set success = SetAbilityHotkeyByIdEx(HeroSkill_BaseId[skillIndex], hotkey)
+    private function Position takes integer limit returns integer
+        local string arg = GetChatCommandArgAt(1)
+        local integer i = S2I(arg)
+        if i < 1 or i > limit or I2S(i) != arg then
+            call Error("请输入 1 到 " + I2S(limit) + " 之间的整数。")
+            return 0
         endif
-        // 重新检查快捷键冲突
-        if success then
-            if toggleSkillIndex > 0 then
-                call SetAbilityHotkeyByIdEx(toggleSkillIndex.GetAlternateId(), hotkey)
-            endif
-            call CheckAbilityHotkeyConflictsById(HeroSkill_BaseId[skillIndex])
-        endif
+        return i
     endfunction
 
-    private function SetAbilityHotkeyBySlot takes integer skillIndex returns nothing
+    // 所有参数先入本机待写列表。# 和没提供的末尾参数都保持原样。
+    private function Change takes integer index, integer action returns nothing
+        local integer total = GetChatCommandArgsCount()
+        local integer children = 0
+        local integer i = 2
+        local integer value
+        local integer id
+        local string arg
+        local string changed = ""
         local SubAbility sb
-        local integer    i
-        local integer    count
-        local integer    hotkey
-        local string     arg
-        local integer    id = 0
-        
-        set arg = GetChatCommandArgAt(2)
-        if arg != "#" then
-            set hotkey = Str2Key(StringCase(arg, true))
-            if hotkey < 'A' or hotkey > 'Z' then
-                call InterfaceErrorForPlayer(GetLocalPlayer(), "错误的快捷键参数，快捷键的取值必须为26英文字母。")
-            else
-                call SetSkillHotkeyByIndex(skillIndex, hotkey)
-            endif
+        local boolean valid
+        if index > 0 then
+            set children = GetSkillSubAbilityCountByIndex(index)
         endif
-
-        if GetChatCommandArgsCount() <= 2 then
+        if action == 'A2E5' then
+            // 神杖的第二轮是独立按钮，不改变偷取技能等玩法使用的子技能注册。
+            set children = 1
+        endif
+        if total < 2 or total > 2 + children then
+            call Error("请输入主键，后面最多可跟 " + I2S(children) + " 个子技能键。用 # 跳过。")
             return
         endif
-
-        set count = GetSkillSubAbilityCountByIndex(skillIndex)
-        set i = 1
+        call BeginLocalHotkeyChange()
         loop
-            exitwhen i > count
-            set sb  = GetSkillSubAbilityByIndex(skillIndex, i)
-            set arg = GetChatCommandArgAt(2 + i)
-
+            exitwhen i > total
+            set arg = GetChatCommandArgAt(i)
             if arg != "#" then
-                set hotkey = Str2Key(StringCase(arg, true))
-                call DisplayTextToPlayer(LocalPlayer, 0, 0, " ")
-
-                if hotkey < 'A' or hotkey > 'Z' then
-                    call InterfaceErrorForPlayer(GetLocalPlayer(), "错误的快捷键参数，快捷键的取值必须为26英文字母。")
+                set value = Str2Key(arg)
+                if value == 0 then
+                    call Error("快捷键只能是单个英文字母。整条指令未生效。")
+                    return
+                endif
+                set id = action
+                if i == 2 then
+                    set valid = QueueLocalHotkey(id, value, HOTKEY_CHAT)
+                elseif action == 'A2E5' then
+                    set id = 'A43Q'
+                    set valid = QueueLocalHotkey(id, value, HOTKEY_CHAT)
                 else
-                    set id = 0
+                    set sb = GetSkillSubAbilityByIndex(index, i - 2)
+                    set id = sb.abilityId
+                    set valid = sb != 0
                     loop
-                        if SetAbilityHotkeyByIdEx(sb.abilityId, hotkey) then
-                            if id == 0 then
-                                set id = sb.abilityId
-                                call CheckAbilityHotkeyConflictsById(id)
-                            endif
+                        exitwhen sb == 0
+                        if not QueueLocalHotkey(sb.abilityId, value, HOTKEY_CHAT) then
+                            set valid = false
                         endif
                         set sb = sb.next
-                        exitwhen sb == 0
                     endloop
                 endif
+                if not valid then
+                    call Error("该按钮没有可改的快捷键。整条指令未生效。")
+                    return
+                endif
+                if action == 'A10R' and i == 3 then
+                    set changed = changed + " 吞噬的第一个子技能[|cffffcc00" + Key2Str(value) + "|r]"
+                else
+                    set changed = changed + " " + GetObjectName(id) + "[|cffffcc00" + Key2Str(value) + "|r]"
+                endif
             endif
-
             set i = i + 1
         endloop
+        if changed == "" then
+            call Error("已跳过所有按钮，快捷键保持不变。")
+            return
+        endif
+        if not CommitLocalHotkeys() then
+            call Error("快捷键写入失败，已撤销本次改动。")
+            return
+        endif
+        call RefreshLocalCommandHotkeys()
+        if index > 0 then
+            call RefreshLocalSkillPreview(index)
+            call CheckAbilityHotkeyConflictsByIndex(index)
+        else
+            call CheckLocalChildConflicts(action)
+        endif
+        if MHPlayer_GetSelectUnit() != null then
+            call MHUnit_UpdateInfoBar(MHPlayer_GetSelectUnit())
+        endif
+        call DisplayTextToPlayer(GetLocalPlayer(), 0, 0, "本局快捷键" + changed + "。已指定的固定格优先。")
     endfunction
-    
+
     function ChatCommand_SetAbilityHotkeyBySlot takes nothing returns nothing
-        local player  whichPlayer = GetTriggerPlayer()
-        local integer skillSlot
-        local integer skillIndex
-        
-        // 纯异步指令
-        if whichPlayer == GetLocalPlayer() then
-            set skillSlot = S2I(GetChatCommandArgAt(1))
-            if skillSlot < 1 or skillSlot > 6 then
-                call InterfaceErrorForPlayer(whichPlayer, I2S(skillSlot) + " 不是有效的数值，第一个参数的取值范围为1~6。")
-                return
-            endif
-            set skillIndex = GetPlayerSkillIndexBySolt(whichPlayer, skillSlot)
-            if skillIndex == 0 then
-                call InterfaceErrorForPlayer(whichPlayer, I2S(skillSlot) + " 号未被选择，请选择后重试。")
-                return
-            endif
-            call SetAbilityHotkeyBySlot(skillIndex)
-
+        local player p = GetTriggerPlayer()
+        local integer slot
+        local integer index
+        if p != GetLocalPlayer() then
+            return
         endif
+        set slot = Position(4 + ExtraSkillsCount)
+        if slot == 0 then
+            return
+        endif
+        set index = GetPlayerSkillIndexBySolt(p, slot)
+        if index < 1 or index > MaxHeroSkillsNumber or HeroSkill_BaseId[index] == 0 then
+            call Error("该技能尚未选择。可用 -si 查看编号。")
+            return
+        endif
+        call Change(index, HeroSkill_BaseId[index])
     endfunction
 
-    // 根据命令按钮面板插槽来改变快捷键
-    function ChatCommand_SetSkillHotkeyByIndex takes nothing returns nothing
-        local player  whichPlayer = GetTriggerPlayer()
-        local integer skillSlot
-        local integer skillIndex
-        local integer skillButton
+    private function ChangeButton takes unit selected, integer commandButton returns nothing
         local integer id
-
-        local integer hotkey
-        local string  arg
-        local integer x
-        local integer y
-
-        // 纯异步指令
-        if whichPlayer == GetLocalPlayer() then
-            set skillSlot = S2I(GetChatCommandArgAt(1))
-            if skillSlot < 1 or skillSlot > 12 then
-                call InterfaceErrorForPlayer(whichPlayer, I2S(skillSlot) + " 不是有效的数值，第一个参数的取值范围为1~12。")
-                return
-            endif
-
-            set x = 2 - ((skillSlot-1) / 4)
-            set y = ModuloInteger((skillSlot-1), 4)
-
-            set skillButton = MHUI_GetSkillBarButtonEx(y, x)
-            set id          = MHUIData_GetCommandButtonAbility(skillButton)
-            // 如果改的酒馆马甲技能，则直接按索引接管
-            if id >= 'ZT00' or id <= 'ZT03' then
-                call SetAbilityHotkeyBySlot((PlayerNowPackedHeroIndex[GetPlayerId(whichPlayer)]* 4)-4 + (id - 'ZT00' + 1))
-                return
-            endif
-            if id == 0 then
-                call InterfaceErrorForPlayer(whichPlayer, "|cffffcc00没有该技能，技能按钮的位置为\n9 10 11 12\n5   6   7   8\n1   2   3   4\n|r")
-                return
-            endif
-            set skillIndex  = GetSkillIndexById(id)
-            // 如果有SkillIndex，则按hkey的规格进行改键
-            if skillIndex != -1 then
-                call SetAbilityHotkeyBySlot(skillIndex)
-            else
-                // 否则只是单纯改键
-                set arg = GetChatCommandArgAt(2)
-                if arg != "#" then
-                    set hotkey = Str2Key(StringCase(arg, true))
-                    if hotkey < 'A' or hotkey > 'Z' then
-                        call InterfaceErrorForPlayer(GetLocalPlayer(), "错误的快捷键参数，快捷键的取值必须为26英文字母。")
-                    else
-                        call SetAbilityHotkeyByIdEx(id, hotkey)
-                    endif
-                endif
-
-            endif
+        local integer index
+        local integer action
+        if selected == null or commandButton == 0 or MHFrame_IsHidden(commandButton) then
+            call Error("请先选中单位和有效按钮。")
+            return
         endif
+        set id = MHUIData_GetCommandButtonAbility(commandButton)
+        if id == 0 then
+            call Error("此位置没有技能。按钮从左往右，底排 1～4，中排 5～8，顶排 9～12。")
+            return
+        endif
+        if id >= 'ZT00' and id <= 'ZT03' then
+            set index = LocalPreviewSkillIndex(id)
+            if index == 0 then
+                call Error("此选技预览已失效，请重新打开酒馆。")
+                return
+            endif
+            call Change(index, HeroSkill_BaseId[index])
+            return
+        endif
+        if selected == PickSkillDummyUnit[GetPlayerId(GetLocalPlayer())] or id == 'AHer' or IsShopCommandButton(id) or (id >= 'ZT10' and id <= 'ZT13') or IsUnitShop(selected) then
+            call Error("请选择可施放的技能按钮或酒馆技能预览。")
+            return
+        endif
+        if GetOwningPlayer(selected) != GetLocalPlayer() and not GetPlayerAlliance(GetOwningPlayer(selected), GetLocalPlayer(), ALLIANCE_SHARED_CONTROL) then
+            call Error("请选择自己可以控制的单位。")
+            return
+        endif
+        if MHUIData_GetCommandButtonOrderId(commandButton) == 0 or IsLocalBaseCommandOrder(MHUIData_GetCommandButtonOrderId(commandButton)) or GetUnitAbilityLevel(selected, id) <= 0 or GetAbilityHotkeyById(id) == 0 then
+            call Error("该位置没有可以改键的技能。")
+            return
+        endif
+        set action = GetHotkeyActionId(id)
+        set index = GetSkillIndexByBaseId(action)
+        call Change(index, action)
     endfunction
 
+    function ChatCommand_SetSkillHotkeyByIndex takes nothing returns nothing
+        local integer slot
+        if GetTriggerPlayer() != GetLocalPlayer() then
+            return
+        endif
+        set slot = Position(12)
+        if slot > 0 then
+            call ChangeButton(MHPlayer_GetSelectUnit(), MHUI_GetSkillBarButtonEx(ModuloInteger(slot - 1, 4), 2 - ((slot - 1) / 4)))
+        endif
+    endfunction
 endscope

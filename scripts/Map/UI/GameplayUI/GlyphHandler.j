@@ -30,6 +30,7 @@ library GlyphHandler requires Communication, UnitAbility, GlyphFrame
             return false
         endif
 
+        call MHEvent_SetKey(-1)
         call DzSyncData("GLYPH", "1")
 
         return true
@@ -41,7 +42,7 @@ library GlyphHandler requires Communication, UnitAbility, GlyphFrame
             call Communication_OnGlyphPing(GetUnitAbilityCooldownRemaining(CirclesUnit[id], GLYPH_ABILITY_ID))
             return 0
         endif
-        if GetSettingsPanelFrame().IsVisible() then
+        if SettingsPanelBlocksGameplayInput() then
             return 0
         endif
         if GetUnitAbilityCooldownRemaining(CirclesUnit[id], GLYPH_ABILITY_ID) > 0. then

@@ -64,8 +64,15 @@ library HotkeysPanelFrame requires SettingsPanelFrame
         endif
         call TownPortalScrollHotkeyButton.SetEnable(enable)
     endfunction
+    function SettingsHotkeyLabel takes integer hotkey returns string
+        if hotkey < 'A' or hotkey > 'Z' then
+            return ""
+        endif
+        return Key2Str(hotkey)
+    endfunction
+
     function SetSettingsPanelTownPortalScrollHotkeyButtonHotkey takes integer hotkey returns nothing
-        call TownPortalScrollHotkeyText.SetText(StringCase(Key2Str(hotkey), true))
+        call TownPortalScrollHotkeyText.SetText(SettingsHotkeyLabel(hotkey))
     endfunction
 
     function GetSettingsPanelGlyphHotkeyButton takes nothing returns Frame
@@ -88,7 +95,7 @@ library HotkeysPanelFrame requires SettingsPanelFrame
         call GlyphHotkeyButton.SetEnable(enable)
     endfunction
     function SetSettingsPanelGlyphHotkeyButtonHotkey takes integer hotkey returns nothing
-        call GlyphHotkeyText.SetText(StringCase(Key2Str(hotkey), true))
+        call GlyphHotkeyText.SetText(SettingsHotkeyLabel(hotkey))
     endfunction
 
     function HotkeysPanelFrame_Init takes nothing returns nothing
