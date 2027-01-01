@@ -1,0 +1,5 @@
+#include "VengefulSpirit.j"
+#include "MagicMissile.j"
+#include "WaveOfTerror.j"
+#include "VengeanceAura.j"
+#include "NetherSwap.j"

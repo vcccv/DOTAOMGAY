@@ -1,0 +1,5 @@
+#include "PhantomLancer.j"
+#include "SpiritLance.j"
+#include "Doppelganger.j"
+#include "PhantomRush.j"
+#include "Juxtapose.j"

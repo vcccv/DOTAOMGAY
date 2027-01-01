@@ -1,0 +1,5 @@
+#include "Bloodseeker.j"
+#include "Bloodrage.j"
+#include "BloodRite.j"
+#include "Thirst.j"
+#include "Rupture.j"
