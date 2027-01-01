@@ -15,7 +15,7 @@ library CommandDefinitions requires ChatCommands
         call ResgiterSimpleCommand("-movespeed", "VHR")
         call ResgiterSimpleCommand("-ms", "VHR")
         //call ResgiterSimpleCommand("-nh", "T0O")
-        call ResgiterSimpleCommand("-mc", "ERI")
+        call ResgiterSimpleCommand("-mc", "MultiCastCommandOnChat")
     
        // call ResgiterSimpleCommand("-debug", "GetGroupList")
     

@@ -78,12 +78,12 @@ library UnitIllusion requires UnitUtils, UnitWeapon, UnitMorph, BuffSystem
                 if PassiveSkill_Learned[i] == 'A03U' then
                     set TempUnit = illusionUnit
                     set Q2 = lv
-                    call ExecuteFunc("range_Take_Aim")
+                    call ExecuteFunc("SyncIllusionUnitTakeAim")
                 elseif PassiveSkill_Learned[i] == 'A0RO' then
                     // ta被动
                     set TempUnit = illusionUnit
                     set Q2 = lv
-                    call ExecuteFunc("range_Psi_Blades")
+                    call ExecuteFunc("SyncIllusionUnitPsiBlades")
                 elseif PassiveSkill_Learned[i]=='A0CL' then
                     set TempUnit = illusionUnit
                     set Q2 = lv
@@ -139,7 +139,7 @@ library UnitIllusion requires UnitUtils, UnitWeapon, UnitMorph, BuffSystem
         if GetUnitAbilityLevel(sourceUnit, 'A0VC')> 0 then
             call SaveUnitHandle(OtherHashTable2, 'ILLU', 0, illusionUnit)
             call SaveUnitHandle(OtherHashTable2, 'ILLU', 1, sourceUnit)
-            call ExecuteFunc("I8R")
+            call ExecuteFunc("MarksmanshipOnIllusionSync")
         endif
         // 幻象的协同升级
         if GetUnitAbilityLevel(PlayerHeroes[pid], 'A0A8')> 0 then

@@ -149,7 +149,7 @@ library AbilityCustomOrderId requires Base, SkillSystem, ScepterUpgradeSystem
         call AllocAbilityOrderId('QB0P')
 
         // 热导飞弹
-        call AllocAbilityOrderId('A05E')
+        call AllocAbilityOrderIdEx('A05E', 'A33F')
 
         // 战斗专注
         call AllocAbilityOrderId('A1EJ')

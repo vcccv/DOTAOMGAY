@@ -54,8 +54,8 @@ library BuffSystem requires Base
 
     // 注册物理Buff
     function SetStunBuffId takes integer id returns nothing
-        set A4 = A4 + 1
-        set I4[A4] = id
+        set StunBuffCount = StunBuffCount + 1
+        set StunBuffList[StunBuffCount] = id
     endfunction
 
     globals
@@ -125,6 +125,10 @@ library BuffSystem requires Base
                 call UnitRemoveAbility(u, LoadInteger(AbilityDataHashTable, SILENCE_BUFF_KEY, i))
                 set i = i + 1
             endloop
+            // 先结束这次霜冻新星的独立计时与染色，避免留下过期回调。
+            if HaveSavedHandle(HY, GetHandleId(u), 'A07F') then
+                call TriggerEvaluate(LoadTriggerHandle(HY, GetHandleId(u), 'A07F'))
+            endif
             set i = 1
             loop
             exitwhen not HaveSavedInteger(AbilityDataHashTable, SLOW_BUFF_KEY, i)
@@ -366,6 +370,17 @@ library BuffSystem requires Base
         call SetBuffAbilityId('A204', SLOW_BUFF_KEY)
         call SetBuffAbilityId('B0DY', SLOW_BUFF_KEY)
         call SetBuffAbilityId('A30B', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('A308', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('B308', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('A30A', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('C100', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('D100', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('C101', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('D101', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('C102', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('D102', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('C103', SLOW_BUFF_KEY)
+        call SetBuffAbilityId('D103', SLOW_BUFF_KEY)
         call SetBuffAbilityId('B30A', SLOW_BUFF_KEY)
         call SetBuffAbilityId('A304', SLOW_BUFF_KEY)
         call SetBuffAbilityId('B304', SLOW_BUFF_KEY)
@@ -475,8 +490,6 @@ library BuffSystem requires Base
         // 嗜血术
         call SetBuffAbilityId('Bblo',POSITIVE_BUFF_KEY)
         call SetBuffAbilityId('B013',POSITIVE_BUFF_KEY)
-        call SetBuffAbilityId('A308',POSITIVE_BUFF_KEY)
-        call SetBuffAbilityId('B308',POSITIVE_BUFF_KEY)
         
         call SetBuffAbilityId('C000',POSITIVE_BUFF_KEY)
         call SetBuffAbilityId('D000',POSITIVE_BUFF_KEY)

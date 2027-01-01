@@ -2,7 +2,7 @@
 library SkillSystem requires AbilityUtils, UnitAbility
 
     function HeroOnInitializer takes integer heroIndex returns nothing
-        if (heroIndex == 34) then
+        if (heroIndex == HERO_INDEX_ANTI_MAGE) then
             call PreloadUnit('h06K')
         elseif heroIndex == 117 then
             call SetAllPlayerAbilityUnavailable('A40O')
@@ -12,133 +12,134 @@ library SkillSystem requires AbilityUtils, UnitAbility
         elseif heroIndex == 16 then
             call SetAllPlayerAbilityUnavailable('A10U')
             call SetAllPlayerAbilityUnavailable('A11X')
-        elseif heroIndex == 62 then
-            call ExecuteFunc("MFX")
-        elseif heroIndex == 83 then
+        elseif heroIndex == HERO_INDEX_NIGHT_STALKER then
+            call ExecuteFunc("HunterInTheNightOnHeroInit")
+        elseif heroIndex == HERO_INDEX_BLOODSEEKER then
             set IX = true
-        elseif heroIndex == 111 then
-            call ExecuteFunc("MGX")
-        elseif (heroIndex == 38) then
-            call ExecuteFunc("MHX")
-        elseif (heroIndex == 31) then
-            call ExecuteFunc("MJX")
-        elseif (heroIndex == 8) then
-            call ExecuteFunc("MKX")
-            call ExecuteFunc("MLX")
+        elseif heroIndex == HERO_INDEX_EARTH_SPIRIT then
+            call ExecuteFunc("EarthSpiritStoneDeathOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_TWIN_HEAD_DRAGON) then
+            call ExecuteFunc("TwinHeadDragonPreloadOnInit")
+        elseif (heroIndex == HERO_INDEX_CENTAUR_WARCHIEF) then
+            call ExecuteFunc("CentaurWarchiefPreloadOnInit")
+        elseif (heroIndex == HERO_INDEX_EARTHSHAKER) then
+            call ExecuteFunc("EarthshakerPreloadOnInit")
+            call ExecuteFunc("EnchantTotemOnHeroInit")
         elseif (heroIndex == HERO_INDEX_ENCHANTRESS) then
             // 魅惑魔女
             //call ExecuteFunc("Impetus_Init")()
-            call ExecuteFunc("MMX")
-        elseif (heroIndex == 95) then
-            call ExecuteFunc("MPX")
-        elseif (heroIndex == 12) then
-            call ExecuteFunc("MQX")
-        elseif heroIndex == 52 then
+            call ExecuteFunc("UntouchableOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_ENIGMA) then
+            call ExecuteFunc("BlackHoleOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_JUGGERNAUT) then
+            call ExecuteFunc("HealingWardOnHeroInit")
+        elseif heroIndex == HERO_INDEX_BRISTLEBACK then
             call SetAllPlayerAbilityUnavailable('A30P')
-        elseif heroIndex == 61 then
+        elseif heroIndex == HERO_INDEX_MEDUSA then
             call SetAllPlayerAbilityUnavailable('A419')
         elseif (heroIndex == 4) then
             // 变体精灵的变颜色
             // call ExecuteFunc("MSX")
             //call ExecuteFunc("MTX")
-        elseif (heroIndex == 18) then
-            call ExecuteFunc("MUX")
-            call ExecuteFunc("MWX")
-        elseif heroIndex == 73 then
+        elseif (heroIndex == HERO_INDEX_OGRE_MAGI) then
+            call ExecuteFunc("MultiCastOnHeroInit")
+            call ExecuteFunc("MultiCastAllyOnHeroInit")
+        elseif heroIndex == HERO_INDEX_PUGNA then
             call SetAllPlayerAbilityUnavailable('A30D')
             call SetAllPlayerAbilityUnavailable('A30E')
-        elseif (heroIndex == 21) then
+        elseif (heroIndex == HERO_INDEX_PHANTOM_LANCER) then
             // 神出鬼没
-            call ExecuteFunc("MYX")
-            // 预读技能
-            call ExecuteFunc("RegisterPhantomLancerTrigger")
-        elseif (heroIndex == 26) then
-            call ExecuteFunc("M0X")
-        elseif (heroIndex == 10) then
-            call ExecuteFunc("LoneDruidSummonSpiritBear_Init")
-        elseif (heroIndex == 23) then
+            call ExecuteFunc("DoppelgangerOnHeroInit")
+            // 幻影冲锋触发器
+            call ExecuteFunc("PhantomRushOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_SNIPER) then
+            call ExecuteFunc("ShrapnelOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_LONE_DRUID) then
+            call ExecuteFunc("SummonSpiritBearOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_GOBLIN_TECHIES) then
             // 地精工程师
             // call ExecuteFunc("M2X")
-            call ExecuteFunc("M3X")
+            call ExecuteFunc("LandMinesOnHeroInit")
+            call ExecuteFunc("StasisTrapOnHeroInit")
         elseif (heroIndex == 75) then
             //call ExecuteFunc("M4X")
-        elseif (heroIndex == 59) then
+        elseif (heroIndex == HERO_INDEX_BROODMOTHER) then
             //call ExecuteFunc("M5X")
             // 蜘蛛网
-            call ExecuteFunc("BroodmotherSpinWeb_Init")
-        elseif (heroIndex == 77) then
-            call ExecuteFunc("M7X")
-        elseif (heroIndex == 81) then
-            call ExecuteFunc("M8X")
-        elseif (heroIndex == 105) then
-            call ExecuteFunc("M9X")
-        elseif (heroIndex == 107) then
-            call RegisterUnitAttackFunc("PVX", 0)
-            call ExecuteFunc("PEX")
+            call ExecuteFunc("SpinWebOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_PUDGE) then
+            call ExecuteFunc("RotOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_SAND_KING) then
+            call ExecuteFunc("EpicenterOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_VENOMANCER) then
+            call ExecuteFunc("PlagueWardOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_VISAGE) then
+            call RegisterUnitAttackFunc("FamiliarOnAttackedDamage", 0)
+            call ExecuteFunc("FamiliarsOnHeroInit")
             // 灵魂超度
             set HaveVisage = true
             // call ExecuteFunc("PXX")
-            call ExecuteFunc("POX")
-        elseif (heroIndex == 79) then
-            call ExecuteFunc("PRX")
-        elseif (heroIndex == 85) then
-            call ExecuteFunc("SpectralDagger_Init")
+            call ExecuteFunc("GravekeepersCloakOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_WEAVER) then
+            call ExecuteFunc("TheSwarmOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_SPECTRE) then
+            call ExecuteFunc("SpectralDaggerOnHeroInit")
             call ExecuteFunc("HauntOnInitialize")
-        elseif (heroIndex == 86) then
-            call ExecuteFunc("PNX")
-        elseif (heroIndex == 33) then
-            call ExecuteFunc("PBX")
-        elseif (heroIndex == 88) then
+        elseif (heroIndex == HERO_INDEX_WITCH_DOCTOR) then
+            call ExecuteFunc("DeathWardOnHeroInit")
+        elseif (heroIndex == HERO_INDEX_DRAGON_KNIGHT) then
+            call ExecuteFunc("DragonKnightPreloadOnInit")
+        elseif (heroIndex == HERO_INDEX_WARLOCK) then
             // 术士
-            call ExecuteFunc("PCX")
-            call ExecuteFunc("PDX")
+            call ExecuteFunc("UpheavalOnHeroInit")
+            call ExecuteFunc("ShadowWordOnHeroInit")
             // 地狱火
-            call ExecuteFunc("PFX")
-        elseif heroIndex == 90 then
-            call ExecuteFunc("PGX")
-        elseif heroIndex == 71 then
-            call ExecuteFunc("PHX")
-        elseif heroIndex == 91 then
-            call ExecuteFunc("PJX")
-        elseif heroIndex == 44 then
+            call ExecuteFunc("ChaoticOfferingOnHeroInit")
+        elseif heroIndex == HERO_INDEX_DAZZLE then
+            call ExecuteFunc("PoisonTouchOnHeroInit")
+        elseif heroIndex == HERO_INDEX_RAZOR then
+            call ExecuteFunc("EyeOfTheStormOnHeroInit")
+        elseif heroIndex == HERO_INDEX_PIT_LORD then
+            call ExecuteFunc("PitLordPreloadOnInit")
+        elseif heroIndex == HERO_INDEX_PUCK then
             call ExecuteFunc("PhaseShiftOnInit")
-        elseif heroIndex == 121 then
+        elseif heroIndex == HERO_INDEX_RIDDEN_HIPPOGRYPH then
             set AX = true
             //elseif heroIndex == 98 then
             //	call ExecuteFunc("PLX")
-        elseif heroIndex == 78 then
-            call ExecuteFunc("PMX")
-        elseif heroIndex == 72 then
-            call ExecuteFunc("InitLifestealerBuffTable")
-        elseif heroIndex == 46 then
-            call ExecuteFunc("PQX")
+        elseif heroIndex == HERO_INDEX_SPIRIT_BREAKER then
+            call ExecuteFunc("EmpoweringHasteOnHeroInit")
+        elseif heroIndex == HERO_INDEX_LIFESTEALER then
+            call ExecuteFunc("OpenWoundsOnHeroInit")
+        elseif heroIndex == HERO_INDEX_KUNKKA then
+            call ExecuteFunc("KunkkaPreloadOnInit")
         elseif heroIndex == 47 then
             //call ExecuteFunc("PSX")
-        elseif heroIndex == 96 then
-            call ExecuteFunc("PTX")
-        elseif heroIndex == 97 then
-            call ExecuteFunc("PUX")
-        elseif heroIndex == 51 then
-            call ExecuteFunc("PWX")
-        elseif heroIndex == 49 then
-            call ExecuteFunc("PYX")
-        elseif heroIndex == 29 then
-            call ExecuteFunc("PZX")
-        elseif heroIndex == 50 then
-            call ExecuteFunc("P_X")
-        elseif heroIndex == 30 then
-            call ExecuteFunc("CreatePrimalSplitTrigger")
-        elseif heroIndex == 53 then
-            call ExecuteFunc("P1X")
-            call ExecuteFunc("P2X")
+        elseif heroIndex == HERO_INDEX_BATRIDER then
+            call ExecuteFunc("StickyNapalmOnHeroInit")
+        elseif heroIndex == HERO_INDEX_ANCIENT_APPARITION then
+            // PUX 原为空函数，已移除
+        elseif heroIndex == HERO_INDEX_PHOENIX then
+            call ExecuteFunc("PhoenixPreloadOnInit")
+        elseif heroIndex == HERO_INDEX_DISRUPTOR then
+            call ExecuteFunc("GlimpseOnHeroInit")
+        elseif heroIndex == HERO_INDEX_GUARDIAN_WISP then
+            call ExecuteFunc("RelocateOnHeroInit")
+        elseif heroIndex == HERO_INDEX_TUSKARR then
+            call ExecuteFunc("FrozenSigilOnHeroInit")
+        elseif heroIndex == HERO_INDEX_BREWMASTER then
+            call ExecuteFunc("PrimalSplitOnHeroInit")
+        elseif heroIndex == HERO_INDEX_RUBICK then
+            call ExecuteFunc("RubickPreloadOnInit")
+            call ExecuteFunc("SpellStealOnHeroInit")
         elseif heroIndex == 54 then
             //	call ExecuteFunc("P3X")
             // call ExecuteFunc("P4X")
         elseif heroIndex == 55 then
-        elseif heroIndex == 56 then
-            call ExecuteFunc("P5X")
-        elseif heroIndex == 57 then
-            call ExecuteFunc("P6X")
+        elseif heroIndex == HERO_INDEX_SKYWRATH_MAGE then
+            call ExecuteFunc("MysticFlareOnHeroInit")
+        elseif heroIndex == HERO_INDEX_GOBLIN_SHREDDER then
+            call ExecuteFunc("GoblinShredderPreloadOnInit")
         endif
     endfunction
 
@@ -516,7 +517,9 @@ library SkillSystem requires AbilityUtils, UnitAbility
             call PreloadAbilityById(activeId)
             set this.baseId = baseId
             set skillIndex = GetSkillIndexByBaseId(baseId)
-            set this.upgradeId = HeroSkill_SpecialId[skillIndex]
+            if skillIndex > 0 then
+                set this.upgradeId = HeroSkill_SpecialId[skillIndex]
+            endif
             if this.upgradeId != 0 then
                 set Table[TOGGLE_SKILL_INDEX].integer[this.upgradeId] = this
             endif

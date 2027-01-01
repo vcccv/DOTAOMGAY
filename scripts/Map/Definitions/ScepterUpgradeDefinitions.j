@@ -74,7 +74,7 @@ library ScepterUpgradeDefine requires ScepterUpgradeSystem
         
         // 疯狂生长
         set scepterUpgradeIndex = RegisterScepterUpgrade('A07Z', 'A44R', 'A44S', 0)
-        call RegisterSkillScepterUpgradeMethod(scepterUpgradeIndex, "OvevgrowthOnGetScepterUpgrade", "OvevgrowthOnLostScepterUpgrade")
+        call RegisterSkillScepterUpgradeMethod(scepterUpgradeIndex, "OvergrowthOnGetScepterUpgrade", "OvergrowthOnLostScepterUpgrade")
 
         set scepterUpgradeIndex = RegisterScepterUpgrade('A2O6', 'A3G0', 'A384', 0)
         set scepterUpgradeIndex = RegisterScepterUpgrade('A2CI', 'A38D', 'A38C', 0)
@@ -87,7 +87,7 @@ library ScepterUpgradeDefine requires ScepterUpgradeSystem
         set scepterUpgradeIndex = RegisterScepterUpgrade('A0CT', 'A3DN', 'A3DM', 0)
         
         set scepterUpgradeIndex = RegisterScepterUpgrade('A01Y', 'A1BP', 'A1AZ', 0)
-        call RegisterSkillGetScepterUpgradeMethod(scepterUpgradeIndex, "ReincarnationOnGetScepterUpgrad")
+        call RegisterSkillGetScepterUpgradeMethod(scepterUpgradeIndex, "ReincarnationOnGetScepterUpgrade")
 
         set scepterUpgradeIndex = RegisterScepterUpgrade('A14O', 'A3FP', 'A3FJ', 0)
         set scepterUpgradeIndex = RegisterScepterUpgrade('A19O', 'A1MW', 'A1MV', 0)

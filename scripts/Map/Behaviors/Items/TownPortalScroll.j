@@ -229,12 +229,12 @@ scope TownPortalScroll
         return((IsUnitType(GetFilterUnit(), UNIT_TYPE_HERO) and IsUnitEnemy(TempUnit, GetOwningPlayer(GetFilterUnit())) == false))
     endfunction
     function B0X takes nothing returns nothing
-        call BYX(WJ, GetOwningPlayer(GetEnumUnit()))
+        call BYX(TempSound, GetOwningPlayer(GetEnumUnit()))
     endfunction
     function B1X takes unit whichUnit, sound whichSound, real x, real y, real r returns nothing
         local group g = AllocationGroup(3)
         set TempUnit = whichUnit
-        set WJ = whichSound
+        set TempSound = whichSound
         call GroupEnumUnitsInRange(g, x, y, r, Condition(function B_X))
         call GroupRemoveUnit(g, whichUnit)
         call ForGroup(g, function B0X)
@@ -539,7 +539,7 @@ scope TownPortalScroll
         call SaveUnitHandle(HY, h, 14,(whichUnit))
 
         call CreateFogModifierTimedForPlayer(GetOwningPlayer(whichUnit), duration, tx, ty, 200)
-        call B1X(whichUnit, HintSound, tx, ty, 2400)
+        call B1X(whichUnit, snd_Hint, tx, ty, 2400)
 
         set whichUnit  = null
         set targetUnit = null
@@ -633,7 +633,7 @@ scope TownPortalScroll
         call SaveEffectHandle(HY, h, 176,(AddSpecialEffectTarget("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportCaster.mdl", whichUnit, "origin")))
         call SaveEffectHandle(HY, h, 177,(AddSpecialEffectTarget("Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTo.mdl", targetUnit, "origin")))
         call CreateFogModifierTimedForPlayer(whichPlayer, duration, tx, ty, 200.)
-        call B1X(whichUnit, HintSound, tx, ty, 2400)
+        call B1X(whichUnit, snd_Hint, tx, ty, 2400)
 
         set whichUnit               = null
         set targetUnit              = null

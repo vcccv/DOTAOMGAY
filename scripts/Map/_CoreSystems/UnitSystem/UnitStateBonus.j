@@ -2,8 +2,8 @@
 library UnitStateBonus requires UnitUtils, UnitAbility
 
     globals
-        constant integer UNIT_BONUS_DAMAGE     = 'AUdb'
-        constant integer UNIT_BONUS_ATTACK     = 'AUab'
+        constant integer UNIT_BONUS_ATTACK_DAMAGE     = 'AUdb'
+        constant integer UNIT_BONUS_ATTACK_SPEED     = 'AUab'
         constant integer UNIT_BONUS_ARMOR      = 'AUeb'
         constant integer UNIT_BONUS_LIFE_REGEM = 'AUlb'
     endglobals
@@ -16,6 +16,9 @@ library UnitStateBonus requires UnitUtils, UnitAbility
     endfunction
 
     function UnitGetStateBonus takes unit whichUnit, integer abilId returns real
+        if abilId == UNIT_BONUS_ATTACK_SPEED then
+            return Table[GetHandleId(whichUnit)].real[abilId] * 100.
+        endif
         return Table[GetHandleId(whichUnit)].real[abilId]
     endfunction
 
@@ -26,7 +29,7 @@ library UnitStateBonus requires UnitUtils, UnitAbility
             return 0.
         endif
         call UnitAddPermanentAbility(whichUnit, abilId)
-        if abilId == UNIT_BONUS_ATTACK then
+        if abilId == UNIT_BONUS_ATTACK_SPEED then
             set addValue = (addValue * 1.) * 0.01
         endif
         set h     = GetHandleId(whichUnit)
@@ -48,7 +51,7 @@ library UnitStateBonus requires UnitUtils, UnitAbility
             return 0.
         endif
         call UnitAddPermanentAbility(whichUnit, abilId)
-        if abilId == UNIT_BONUS_ATTACK then
+        if abilId == UNIT_BONUS_ATTACK_SPEED then
             set newValue = (newValue * 1.) * 0.01
         endif
         set h     = GetHandleId(whichUnit)
@@ -69,7 +72,7 @@ library UnitStateBonus requires UnitUtils, UnitAbility
             return 0.
         endif
         call UnitAddPermanentAbility(whichUnit, abilId)
-        if abilId == UNIT_BONUS_ATTACK then
+        if abilId == UNIT_BONUS_ATTACK_SPEED then
             set reduceValue = (reduceValue * 1.) * 0.01
         endif
         set h     = GetHandleId(whichUnit)

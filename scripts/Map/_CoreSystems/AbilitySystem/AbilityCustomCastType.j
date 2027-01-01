@@ -91,7 +91,7 @@ library AbilityCustomCastType requires Base, SkillSystem, ScepterUpgradeSystem
         // call SetAbilityCastType('A0KW', BERSERKER_CAST_TYPE)
 
         // 震撼大地
-        call SetAbilityCastTypeByIndex(SKILL_INDEX_EARTHSOCK, BERSERKER_CAST_TYPE)
+        call SetAbilityCastTypeByIndex(SKILL_INDEX_EARTHSHOCK, BERSERKER_CAST_TYPE)
     endfunction
 
 endlibrary

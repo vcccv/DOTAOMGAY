@@ -6,81 +6,6 @@ scope DamageSystem
         trigger AnyUnitDamagingTrig
     endglobals
     
-    // 学习 1 级技能 - 灵魂超度 为什么在伤害事件里
-    function LearnLevel1Skill_SoulAssumption takes nothing returns nothing
-        // 因为 有 2 个事件可能触发， 升级事件和 学习事件 所以用TriggerUnit
-        local unit whichUnit = GetTriggerUnit()
-        local integer h = GetHandleId(whichUnit)
-        local texttag tt = CreateTextTag()
-        local trigger t = CreateTrigger()
-        call TriggerRegisterTimerEvent(t, .05, true)
-        call TriggerAddCondition(t, Condition(function AZA))
-        call SaveUnitHandle(HY,(GetHandleId(t)), 2,(whichUnit))
-        // 灵魂超度 漂浮文字
-        call SetTextTagText(tt, " ", .023)
-        call SetTextTagPosUnit(tt, whichUnit, 0)
-        call SetTextTagVisibility(tt, GetOwningPlayer(whichUnit) == LocalPlayer)
-        call SetTextTagPermanent(tt, true)
-        call SaveTextTagHandle(HY, h, 451,(tt))
-        set MZV[GetPlayerId(GetOwningPlayer(whichUnit))] = whichUnit
-        call SaveReal(HY, h, 443,(0 * 1.))
-
-        call AWA(whichUnit, 0)
-
-        set whichUnit = null
-        set t = null
-        set tt = null
-    endfunction
-    function A3A takes nothing returns boolean
-        local trigger t = GetTriggeringTrigger()
-        local integer h = GetHandleId(t)
-        local unit whichUnit =(LoadUnitHandle(HY, h, 2))
-        local real IXX =(LoadReal(HY, h, 20))
-        if GetTriggerEventId()!= EVENT_UNIT_SPELL_EFFECT or(GetTriggerEventId() == EVENT_UNIT_SPELL_EFFECT and GetSpellAbilityId()=='A1NA') then
-            if GetTriggerEventId()!= EVENT_UNIT_SPELL_EFFECT then
-                call SaveReal(HY,(GetHandleId(whichUnit)), 443,(((LoadReal(HY,(GetHandleId(whichUnit)), 443))-IXX)* 1.))
-            endif
-            call AWA(whichUnit,(LoadReal(HY,(GetHandleId(whichUnit)), 443)))
-            call FlushChildHashtable(HY, h)
-            call DestroyTrigger(t)
-        endif
-        set t = null
-        set whichUnit = null
-        return false
-    endfunction
-    // 灵魂超度
-    function A4A takes unit visageUnit returns nothing
-        local integer level = GetUnitAbilityLevel(visageUnit,'A1NA')
-        local real A7A =(LoadReal(HY,(GetHandleId(visageUnit)), 443))
-        local trigger t
-        local integer h
-        if IsDamageValidForProcessing(DEDamage) and ( IsPlayerValid( Player( DamagedEventSourcePlayerId ) ) or DESource == Roshan ) then
-            set A7A = A7A + DEDamage
-            call SaveReal(HY,(GetHandleId(visageUnit)), 443,((A7A)* 1.))
-            set t = CreateTrigger()
-            set h = GetHandleId(t)
-            call SaveUnitHandle(HY, h, 2,(visageUnit))
-            call SaveReal(HY, h, 20,((DEDamage)* 1.))
-            call TriggerRegisterTimerEvent(t, 6, false)
-            call TriggerRegisterDeathEvent(t, visageUnit)
-            call TriggerRegisterUnitEvent(t, visageUnit, EVENT_UNIT_SPELL_EFFECT)
-            call TriggerAddCondition(t, Condition(function A3A))
-            call AWA(visageUnit, A7A)
-        endif
-        set t = null
-    endfunction
-
-    function SoulAssumptionDamagedEvent takes nothing returns nothing
-        local integer i = 1
-        loop
-            if MZV[i] != null and IsUnitInRange(MZV[i], DETarget, 1400) then
-                call A4A(MZV[i])
-            endif
-            exitwhen i == 12
-            set i = i + 1
-        endloop
-    endfunction
-    
     struct DamageEvent extends array
         
         static integer INDEX = 0
@@ -137,6 +62,7 @@ scope DamageSystem
         // 获取英雄的减伤值
         static method GerHeroReducedDamage takes nothing returns real
             local real reducedDamage = .0
+            local unit borrowedTimeCaster = null
             // set KE[DamagedEventSourcePlayerId] = KE[DamagedEventSourcePlayerId] + R2I(DEDamage)
             // 判断小鸡的击杀来源? (相当奇怪为什么在这里判断)
             if GetUnitAbilityLevel(DETarget,'A3D9') == 1 then
@@ -195,8 +121,12 @@ scope DamageSystem
                 endif
                 // 回光返照的A杖光环 0.5
                 if GetUnitAbilityLevel(DETarget,'A3KG') == 1 then
-                    set reducedDamage = reducedDamage + DEDamage * .5
-                    call SetUnitToReduceDamage(LoadUnitHandle(HY, GetHandleId(DETarget),'A3KG'), DEDamage * .5)
+                    set borrowedTimeCaster = LoadUnitHandle(HY, GetHandleId(DETarget),'A3KG')
+                    if borrowedTimeCaster != null and UnitAlive(borrowedTimeCaster) and GetUnitAbilityLevel(borrowedTimeCaster,'C022') > 0 then
+                        set reducedDamage = reducedDamage + DEDamage * .5
+                        call SetUnitToReduceDamage(borrowedTimeCaster, DEDamage * .5)
+                    endif
+                    set borrowedTimeCaster = null
                     //set DEDamage = DEDamage - DEDamage * .5
                 endif
                 // 折射 需要检查是否被破被动 而且还会根据模型主属性和谐减伤值
@@ -209,10 +139,10 @@ scope DamageSystem
                         //set DEDamage = DEDamage - DEDamage *(.06 + .04 * GetUnitAbilityLevel(DETarget,'A0NA'))
                     endif
                 endif
-                // 奔袭冲撞 0.6
-                if GetUnitAbilityLevel(DETarget,'A2O5') == 1 then
-                    set reducedDamage = reducedDamage + DEDamage * .6
-                    //set DEDamage = DEDamage - DEDamage * .6
+                // 奔袭冲撞 减免40%伤害（只受到60%伤害）
+                if GetUnitAbilityLevel(DETarget, 'B0GH') > 0 then
+                    set reducedDamage = reducedDamage + DEDamage * .4
+                    //set DEDamage = DEDamage - DEDamage * .4
                 endif
                 // 冰龙大的减伤 被诅咒的单位被攻击时 0.7
                 if LoadInteger(HY, GetHandleId(DESource), 4328) == 1 then
@@ -263,6 +193,7 @@ scope DamageSystem
             set DETarget = MHEvent_GetUnit()
             set DEDamage = MHDamageEvent_GetDamage()
             set Event.IsAttack[Event.INDEX] = MHDamageEvent_IsPhysical()
+            call PenitenceDamagedEvent()
 
             set extraDamage = .0
             // 捕捉马甲伤害
@@ -389,7 +320,7 @@ scope DamageSystem
                 //    call SaveReal(HY, GetHandleId( DETarget ), 785, GetGameTime())
                 //endif
                 // 灵魂超度
-                if HaveVisage and not M_V then
+                if HaveVisage then
                     call SoulAssumptionDamagedEvent()
                 endif
                 // 玲珑心
@@ -408,7 +339,7 @@ scope DamageSystem
                     set extraDamage = LoadReal(HY, hu,'AMPL')
                     if AX and(GetUnitAbilityLevel(DESource,'A460')> 0) and IsUnitEnemy(DESource, GetOwningPlayer(DETarget)) and IsAliveNotStrucNotWard(DETarget) then
                         // 致命创伤 再造成一次伤害
-                        call DOR(DESource, DETarget)
+                        call MortalWoundsOnDamage(DESource, DETarget)
                     endif
                     if IX then
                         if (IsUnitDummy(DESource) or IsUnitWard(DESource)) and not IsUnitType(DESource, UNIT_TYPE_HERO) then

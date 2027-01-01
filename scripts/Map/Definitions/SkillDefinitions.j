@@ -15,9 +15,6 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         // 科多 - 消化
         call ResgiterAbilityMethodSimpleByIndex(SKILL_INDEX_KOTO_DIGEST, "KotoDigestOnAdd", "KotoDigestOnRemove")
 
-        // 潮汐使者
-        call ResgiterAbilityMethodSimpleByIndex(SKILL_INDEX_FIRE_REMNANT, "FireRemnantOnAdd", "FireRemnantOnRemove")
-
         // 火之余烬
         call ResgiterAbilityMethodSimpleByIndex(SKILL_INDEX_FIRE_REMNANT, "FireRemnantOnAdd", "FireRemnantOnRemove")
 
@@ -44,8 +41,8 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterSkillInitMethodByIndex(SKILL_INDEX_SUN_RAY, "SunRayOnInitializer")
 
         // 幻象法球
-        call RegisterSkillInitMethodByIndex(SKILL_INDEX_ILLUSORY_ORB, "IllusoryOryOnInitializer")
-        call ResgiterAbilityMethodSimple(HeroSkill_BaseId[SKILL_INDEX_ILLUSORY_ORB], "IllusoryOryOnAdd", "IllusoryOryOnRemove")
+        call RegisterSkillInitMethodByIndex(SKILL_INDEX_ILLUSORY_ORB, "IllusoryOrbOnInitializer")
+        call ResgiterAbilityMethodSimple(HeroSkill_BaseId[SKILL_INDEX_ILLUSORY_ORB], "IllusoryOrbOnAdd", "IllusoryOrbOnRemove")
 
         // 暗影剧毒
         call ResgiterAbilityMethodSimple(HeroSkill_BaseId[SKILL_INDEX_SHADOW_POISON], "ShadowPoisonOnAdd", "ShadowPoisonOnRemove")
@@ -74,78 +71,78 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterSkillInitMethodByIndex(SKILL_INDEX_FATE_EDICT, "FateEdictOnInitializer")
 
         // 601是init
-        call SaveStr(ObjectHashTable, 'A060', 601, "W_A")
-        call SaveStr(ObjectHashTable, 'A0LE', 601, "WYA")
-        call SaveStr(ObjectHashTable, 'A0O3', 601, "WUA")	//地精的贪婪
-        call SaveStr(ObjectHashTable, 'A1W8', 601, "WSA")
-        call SaveStr(ObjectHashTable, 'A0BH', 601, "WQA")
+        call SaveStr(ObjectHashTable, 'A060', 601, "SadistOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0LE', 601, "CarnageOnInit")
+        call SaveStr(ObjectHashTable, 'A0O3', 601, "GoblinsGreedOnInitializer")	//地精的贪婪
+        call SaveStr(ObjectHashTable, 'A1W8', 601, "WrathOfNatureOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0BH', 601, "SpawnSpiderlingsOnInitializer")
         call SaveStr(ObjectHashTable, 'A0A5', 601, "SummonSpiritBearOnInitializer")
         //call SaveStr(ObjectHashTable, 'A0RP', 601, "WKA")
-        call SaveStr(ObjectHashTable, 'A0QV', 601, "WHA")
+        call SaveStr(ObjectHashTable, 'A0QV', 601, "RaiseDeadOnInit")
         //call SaveStr(ObjectHashTable, 'A0AK', 601, "WFA")
-        call SaveStr(ObjectHashTable, 'P003', 601, "WCA")
-        call SaveStr(ObjectHashTable, 'A0LZ', 601, "WIA")
-        call SaveStr(ObjectHashTable, 'A2QM', 601, "WNA")
-        call SaveStr(ObjectHashTable, 'A2TJ', 601, "WNA")
-        call SaveStr(ObjectHashTable, 'A2QI', 601, "WNA")
-        call SaveStr(ObjectHashTable, 'A2TI', 601, "WNA")
+        call SaveStr(ObjectHashTable, 'P003', 601, "VengeanceAuraOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0LZ', 601, "GlaivesOfWisdomDeathOnInitializer")
+        call SaveStr(ObjectHashTable, 'A2QM', 601, "EarthSpiritOnDeathCleanupInit")
+        call SaveStr(ObjectHashTable, 'A2TJ', 601, "EarthSpiritOnDeathCleanupInit")
+        call SaveStr(ObjectHashTable, 'A2QI', 601, "EarthSpiritOnDeathCleanupInit")
+        call SaveStr(ObjectHashTable, 'A2TI', 601, "EarthSpiritOnDeathCleanupInit")
         call SaveStr(ObjectHashTable, 'A0BR', 601, "NecromasteryOnInitializer")
         //call SaveStr(ObjectHashTable, 'Z318', 601, "NecromasteryOnInitializer")
         // 600?也是Init
         // 被动技能初始化？
-        call SaveStr(ObjectHashTable, 'A022', 600, "F_R")
+        call SaveStr(ObjectHashTable, 'A022', 600, "ManaBreakOnInitializer")
         call SaveStr(ObjectHashTable, 'A088', 600, "InitMultiCast")
         //call SaveStr(ObjectHashTable, 'A0DJ', 600, "EON")
-        call SaveStr(ObjectHashTable, 'A0FV', 600, "ERN")
-        call SaveStr(ObjectHashTable, 'A33Q', 600, "EAN")
+        call SaveStr(ObjectHashTable, 'A0FV', 600, "WarpathOnInitializer")
+        call SaveStr(ObjectHashTable, 'A33Q', 600, "LobstrokkLastWordOnInit")
         call SaveStr(ObjectHashTable, 'A02C', 600, "WitchcraftOnLearn")
-        call SaveStr(ObjectHashTable, 'A0N5', 600, "EBN")
-        call SaveStr(ObjectHashTable, 'A1A3', 600, "Z8A")
-        call SaveStr(ObjectHashTable, 'A04E', 600, "Z9A")
-        call SaveStr(ObjectHashTable, 'A0RO', 600, "VVN")
+        call SaveStr(ObjectHashTable, 'A0N5', 600, "StaticFieldOnInitializer")
+        call SaveStr(ObjectHashTable, 'A1A3', 600, "NethertoxinOnInitializer")
+        call SaveStr(ObjectHashTable, 'A04E', 600, "KrakenShellOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0RO', 600, "PsiBladesOnInitializer")
         //call SaveStr(ObjectHashTable, 'A0C6', 600, "VEN")
-        call SaveStr(ObjectHashTable, 'A0DZ', 600, "VXN")
-        call SaveStr(ObjectHashTable, 'A332', 600, "VON")
-        call SaveStr(ObjectHashTable, 'A01Z', 600, "VRN")
-        call SaveStr(ObjectHashTable, 'A08R', 600, "VIN")
-        call SaveStr(ObjectHashTable, 'P250', 600, "VAN")
+        call SaveStr(ObjectHashTable, 'A0DZ', 600, "BackstabOnInitializer")
+        call SaveStr(ObjectHashTable, 'A332', 600, "ArcticBurnOnInitializer")
+        call SaveStr(ObjectHashTable, 'A01Z', 600, "NaturesGuiseOnInitializer")
+        call SaveStr(ObjectHashTable, 'A08R', 600, "IceArmorOnInitializer")
+        call SaveStr(ObjectHashTable, 'P250', 600, "VampiricAuraOnInitializer")
         //call SaveStr(ObjectHashTable, 'A081', 600, "VNN")
         
-        call SaveStr(ObjectHashTable, 'A45B', 600, "VBN")
-        call SaveStr(ObjectHashTable, 'A0O0', 600, "VCN")
-        call SaveStr(ObjectHashTable, 'A041', 600, "VDN")
-        call SaveStr(ObjectHashTable, 'A0N7', 600, "VFN")
-        call SaveStr(ObjectHashTable, 'A0QN', 600, "VGN")
-        call SaveStr(ObjectHashTable, 'A440', 600, "VHN")
-        call SaveStr(ObjectHashTable, 'A0FA', 600, "VJN")
-        call SaveStr(ObjectHashTable, 'A0FX', 600, "VKN")
-        call SaveStr(ObjectHashTable, 'A0OI', 600, "VLN")
-        call SaveStr(ObjectHashTable, 'A0LZ', 600, "VMN")
-        call SaveStr(ObjectHashTable, 'A0MG', 600, "VPN")
-        call SaveStr(ObjectHashTable, 'A0G5', 600, "VQN")
-        call SaveStr(ObjectHashTable, 'A1HR', 600, "VSN")
-        call SaveStr(ObjectHashTable, 'A13T', 600, "VTN")
-        call SaveStr(ObjectHashTable, 'A00V', 600, "VUN")
-        call SaveStr(ObjectHashTable, 'QM00', 600, "VWN")
-        call SaveStr(ObjectHashTable, 'A0DL', 600, "VYN")
-        call SaveStr(ObjectHashTable, 'A0DY', 600, "VZN")
-        call SaveStr(ObjectHashTable, 'A0DB', 600, "V_N")
-        call SaveStr(ObjectHashTable, 'A0A5', 600, "V0N")
-        call SaveStr(ObjectHashTable, 'P067', 600, "V2N")
-        call SaveStr(ObjectHashTable, 'QB0P', 600, "V1N")
-        call SaveStr(ObjectHashTable, 'A02Q', 600, "V3N")
-        call SaveStr(ObjectHashTable, 'A0SS', 600, "V4N")
-        call SaveStr(ObjectHashTable, 'A0MY', 600, "V5N")
-        call SaveStr(ObjectHashTable, 'S008', 600, "V6N")
+        call SaveStr(ObjectHashTable, 'A45B', 600, "FireShowOnInit")
+        call SaveStr(ObjectHashTable, 'A0O0', 600, "FervorOnInitializer")
+        call SaveStr(ObjectHashTable, 'A041', 600, "MoonGlaiveOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0N7', 600, "GeostrikeOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0QN', 600, "BurningSpearOnInitializer")
+        call SaveStr(ObjectHashTable, 'A440', 600, "AdvancedStatsOnInit")
+        call SaveStr(ObjectHashTable, 'A0FA', 600, "CausticFinaleOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0FX', 600, "DesolateOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0OI', 600, "ArcaneOrbOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0LZ', 600, "GlaivesOfWisdomOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0MG', 600, "CurseOfAvernusOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0G5', 600, "GreaterBashOnInitializer")
+        call SaveStr(ObjectHashTable, 'A1HR', 600, "EssenceShiftOnInitializer")
+        call SaveStr(ObjectHashTable, 'A13T', 600, "TidebringerOnInitializer")
+        call SaveStr(ObjectHashTable, 'A00V', 600, "CentaurReturnOnInitializer")
+        call SaveStr(ObjectHashTable, 'QM00', 600, "ElderDragonFormOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0DL', 600, "EnchantTotemOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0DY', 600, "ImpetusOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0DB', 600, "JuxtaposeOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0A5', 600, "SpiritBearEntangleOnInitializer")
+        call SaveStr(ObjectHashTable, 'P067', 600, "FurySwipesOnInitializer")
+        call SaveStr(ObjectHashTable, 'QB0P', 600, "OverpowerOnInitializer")
+        call SaveStr(ObjectHashTable, 'A02Q', 600, "FiendsGripOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0SS', 600, "FeastOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0MY', 600, "PoisonStingOnInitializer")
+        call SaveStr(ObjectHashTable, 'S008', 600, "ChaoticOfferingOnInitializer")
         // call SaveStr(ObjectHashTable, 'A2EY', 600, "V7N")
-        call SaveStr(ObjectHashTable, 'A2E4', 600, "V8N")
-        call SaveStr(ObjectHashTable, 'A03S', 600, "V9N")
-        call SaveStr(ObjectHashTable, 'Q0BK', 600, "EVN")
-        call SaveStr(ObjectHashTable, 'A0WQ', 600, "EEN")
-        call SaveStr(ObjectHashTable, 'A15V', 600, "EXN")
-        call SaveStr(ObjectHashTable, 'A09V', 600, "SRA")
-        call SaveStr(ObjectHashTable, 'A1HQ', 600, "ECN")
-        call SaveStr(ObjectHashTable, 'A03N', 600, "TSA")
+        call SaveStr(ObjectHashTable, 'A2E4', 600, "ReactiveArmorOnInitializer")
+        call SaveStr(ObjectHashTable, 'A03S', 600, "HeadshotOnInitializer")
+        call SaveStr(ObjectHashTable, 'Q0BK', 600, "IncapacitatingBiteOnInitializer")
+        call SaveStr(ObjectHashTable, 'A0WQ', 600, "InsatiableHungerOnInitializer")
+        call SaveStr(ObjectHashTable, 'A15V', 600, "TombstoneOnInitializer")
+        call SaveStr(ObjectHashTable, 'A09V', 600, "PoisonAttackOnInitializer")
+        call SaveStr(ObjectHashTable, 'A1HQ', 600, "ChillingTouchOnInitializer")
+        call SaveStr(ObjectHashTable, 'A03N', 600, "ChaosStrikeOnInitializer")
         
         call SaveStr(ObjectHashTable, 'A0JJ', 600, "OPO")	//重击
         call SaveStr(ObjectHashTable, 'A0BE', 600, "OPO")	//狂战士之怒
@@ -396,8 +393,8 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "r2"), 'A07U', 'A38E', 'Y028')
         set i = 8 - 1
         call RegisterHeroSkill(SKILL_INDEX_FISSURE, SaveSkillOrder(i * 4 + 1, "barkskinoff"), 'A0SK', 0, 'Y029')
-        call RegisterHeroSkill(i * 4 + 2, "", 'A0DL', 0, 'Y030')
-        set HeroSkill_BalanceOffDisabledTips[i * 4 + 2] = "图腾在与水刀、连击、海象挥击、忍术、转属性和无影拳的时候只会 +100/140/180/220% 的攻击力"
+        call RegisterHeroSkill(SKILL_INDEX_ENCHANT_TOTEM, "", 'A0DL', 0, 'Y030')
+        set HeroSkill_BalanceOffDisabledTips[i * 4 + 2] = "若同时学习了忍术、属性转换或无影拳，强化图腾提供的基础攻击力加成将调整为100%/140%/180%/220%。"
         call SaveSkillOrderInBalanceOffDisabled(i * 4 + 2, "ET-Drunken")
         call SaveSkillOrderInBalanceOffDisabled(i * 4 + 2, "bgdmg1")
         call SaveSkillOrderInBalanceOffDisabled(i * 4 + 2, "bgdmg2")
@@ -433,7 +430,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "restorationoff"), 'QB0E', 0, 'QY0E')
         call RegisterHeroSkill(i * 4 + 3, null, 'A18X', 'QP1U', 'Y043')
         set HeroSkill_IsPassive[i * 4 + 3] = true
-        set HeroSkill_RearmCombosDisabledTips[i * 4 + 3] = "冷却时间3秒及以下的技能每施放2次才会触发1次炽魂"
+        set HeroSkill_BalanceOffDisabledTips[i * 4 + 3] = "粘稠鼻液、刺针扫射、黏性燃油、秘法箭、暗影剧毒和弧形闪电每施放2次才会触发1次炽魂。"
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, GetAbilityOrder('A01P')), 'A01P', 'A09Z', 'Y044')
         set i = 12 - 1
         call RegisterHeroSkill(i * 4 + 1, "", 'A05G', 0, 'Y045')
@@ -451,6 +448,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "unavengerform"), 'A26N', 0, 'Y054')
         call RegisterHeroSkill(i * 4 + 3, "", 'A2ML', 0, 'Y055')
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "blight"), 'A07Z', 'A44S', 'Y056')
+        set HeroSkill_Tips[i * 4 + 4] = "同时拥有再装填时，疯狂生长只能触发距自身小于3000的森林之眼。"
         set i = 15 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "Locustswarm"), 'A1AA', 0, 'Y057')
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "loadcorpse"), 'A1A8', 0, 'Y058')
@@ -482,7 +480,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
             set s = SaveSkillOrder(i * 4 + 4, "HXmines")
         endif
         set HeroSkill_IsPassive[i * 4 + 4] = true
-        set HeroSkill_BalanceOffDisabledTips[i * 4 + 4] = "多重施法的触发几率调整为：18%/30%/40%概率x2，0%/13%/15%概率x3，0%/0/%5%概率x4。每下施法会额外消耗35%魔法值。"
+        set HeroSkill_Tips[i * 4 + 4] = "对友方单位施放技能时，额外施法会优先选择周围的友方英雄。"
         set i = 19 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "drunkenhaze"), 'A049', 'A33G', 'Y073')
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, GetAbilityOrder('A05E')), 'A05E', 'A33F', 'Y074')
@@ -587,10 +585,10 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         set i = 29 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, GetAbilityOrder('A1TA'))+ SaveSkillOrder(i * 4 + 1, "frenzyoff"), 'A1TA', 0, 'Y113')
         //set HeroSkill_Disabled[i * 4 + 1] = true
-        call RegisterHeroSkill(SKILL_INDEX_SPRIITS, "", 'A1T8', 0, 'Y114')
-        call HeroSkillAddSubAbilitiesById(SKILL_INDEX_SPRIITS, SPIRITS_IN_ABILITY_ID )
-        call HeroSkillAddSubAbilitiesById(SKILL_INDEX_SPRIITS, SPIRITS_OUT_ABILITY_ID)
-        set HeroSkill_HasMultipleAbilities[SKILL_INDEX_SPRIITS] = true
+        call RegisterHeroSkill(SKILL_INDEX_SPIRITS, "", 'A1T8', 0, 'Y114')
+        call HeroSkillAddSubAbilitiesById(SKILL_INDEX_SPIRITS, SPIRITS_IN_ABILITY_ID )
+        call HeroSkillAddSubAbilitiesById(SKILL_INDEX_SPIRITS, SPIRITS_OUT_ABILITY_ID)
+        set HeroSkill_HasMultipleAbilities[SKILL_INDEX_SPIRITS] = true
 
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, "manashieldon")+ SaveSkillOrder(i * 4 + 3, "manashieldoff"), 'A28Q', 0, 'Y115')
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "spellstealon"), 'A1TB', 'A3FQ', 'Y116')
@@ -624,7 +622,8 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
             set s = SaveSkillOrder(i * 4 + 2, "HXrenshuhaimin")
         endif
         set HeroSkill_IsPassive[i * 4 + 2] = true
-        set HeroSkill_RearmCombosDisabledTips[i * 4 + 2] = "如果同时选择了无影拳或长大！，忍术只会造成 1.25/1.45/1.65/1.85倍 的伤害"
+        set HeroSkill_RearmCombosDisabledTips[i * 4 + 2] = "若同时学习了长大！，忍术的暴击伤害将降低至1.25/1.45/1.65/1.85倍。"
+        set HeroSkill_BalanceOffDisabledTips[i * 4 + 2] = "使用无影拳攻击英雄或幻象时，忍术的暴击伤害将降低至1.25/1.45/1.65/1.85倍。"
         call SaveSkillOrderInBalanceOffDisabled(i * 4 + 2, "Tide-Jinada")
         call RegisterHeroSkill(i * 4 + 3, "", 'A07A', 0, 'Y127')
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "faeriefire"), 'A0B4', 0, 'Y128')
@@ -650,7 +649,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "arrows")+ SaveSkillOrder(i * 4 + 1, "range only"), 'A026', 0, 'Y137')
         call RegisterHeroSkill(SKILL_INDEX_GUST, SaveSkillOrder(SKILL_INDEX_GUST, "silence"), 'A33A', 0, 'Y138')
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, "defend"), 'A2O2', 0, 'Y139')
-        set HeroSkill_RearmCombosDisabledTips[i * 4 + 3] = "强击光环效果只作用于远程单位，无论你选择的是近战或远程"
+        set HeroSkill_Tips[i * 4 + 3] = "强击光环作用于与自身攻击类型相同的友方英雄。主动激活后，友方远程非英雄单位也将受益，建筑和守卫除外。"
         call RegisterHeroSkill(i * 4 + 4, null, 'QF88', 0, 'QY88')
         set HeroSkill_IsPassive[i * 4 + 4] = true
         set i = 36 - 1
@@ -659,6 +658,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 3, null, 'A06A', 'QP0M', 'Y143')
         set HeroSkill_IsPassive[i * 4 + 3] = true
         call RegisterHeroSkill(i * 4 + 4, "", 'A0ER', 'A2S8', 'Y144')
+        set HeroSkill_Tips[i * 4 + 4] = "同时拥有再装填时，守护天使的神杖升级效果仅保留在施法时距离自身2000范围内的友方单位和建筑上。"
         set i = 37 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "massteleport"), 'A0O1', 0, 'Y145')
         call RegisterHeroSkill(SKILL_INDEX_CALL_OF_THE_WILD, "" , 'A0OO', 0, 'Y146')
@@ -691,7 +691,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, GetAbilityOrder('A14R')), 'A14R', 'A3WT', 'Y162')
         call RegisterHeroSkill(i * 4 + 3, null, 'A0QW', 'QP1V', 'Y163')
         set HeroSkill_IsPassive[i * 4 + 3] = true
-        set HeroSkill_RearmCombosDisabledTips[i * 4 + 3] = "冷却时间3秒及以下的技能每施放2次才会触发1次超负荷（球形闪电除外）"
+        set HeroSkill_Tips[i * 4 + 3] = "粘稠鼻液、刺针扫射、黏性燃油、秘法箭、暗影剧毒和弧形闪电每施放2次才会触发1次超负荷。"
         call RegisterHeroSkill(i * 4 + 4, "", 'A14O', 'A3FJ', 'Y164')
         set s = SaveSkillOrder(i * 4 + 4, "HXLongqilanmao")
         if (not Mode__RearmCombos) then
@@ -766,7 +766,6 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "frenzyon"), 'A1S7', 0, 'Y198')
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, "summongrizzly"), 'A1YR', 0, 'Y199')
         call RegisterHeroSkill(SKILL_INDEX_WALRUS_PUNCH, SaveSkillOrder(i * 4 + 4, GetAbilityOrder('A1YQ'))+ SaveSkillOrder(i * 4 + 4, "autoharvestlumber"), 'A1YQ', 'A3DE', 'Y200')
-        set HeroSkill_BalanceOffDisabledTips[SKILL_INDEX_WALRUS_PUNCH] = "和强化图腾一起选择时，暴击只会造成2倍伤害。"
         if (not Mode__RearmCombos) then
             set s = SaveSkillOrder(SKILL_INDEX_WALRUS_PUNCH, "HXzhangdahaimin")
         endif
@@ -790,7 +789,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         set HeroSkill_IsPassive[i * 4 + 3] = true
         call RegisterHeroSkill(i * 4 + 4, null, 'A0FV', 'QP1N', 'Y208')
         set HeroSkill_IsPassive[i * 4 + 4] = true
-        set HeroSkill_RearmCombosDisabledTips[i * 4 + 4] = "冷却时间在3秒及以下的技能每使用2次才触发1次战意（刺针扫射和粘稠鼻液除外）"
+        set HeroSkill_Tips[i * 4 + 4] = "黏性燃油、秘法箭、暗影剧毒和弧形闪电每施放2次才会触发1次战意。"
         set i = 53 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "wispharvest"), 'A27F', 0, 'Y209')
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "tranquility"), 'A27G', 0, 'Y210')
@@ -813,6 +812,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         //	set HeroSkill_Disabled[i * 4 + 4] = true
         set i = 55 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "steal"), 'A2JB', 0, 'Y217')
+        set HeroSkill_Tips[i * 4 + 1] = "建筑和守卫不计入敌人数量。酒仙的元素分身、拥有抗性皮肤的召唤单位以及树人、幽灵狼、幼蛛等召唤单位不受额外伤害。"
         call RegisterHeroSkill(i * 4 + 2, "", 'A2J2', 0, 'Y218')
         call RegisterHeroSkill(SKILL_INDEX_MOMENT_OF_COURAGE, null, 'A2EY', 0, 'Y219')
         set HeroSkill_IsPassive[SKILL_INDEX_MOMENT_OF_COURAGE] = true
@@ -950,7 +950,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         set s = SaveSkillOrder(i * 4 + 1, "HXMomianwange")
         call RegisterHeroSkill(i * 4 + 2, null, 'A0SS', 'QP1W', 'Y286')
         set HeroSkill_IsPassive[i * 4 + 2] = true
-        set HeroSkill_BalanceOffDisabledTips[i * 4 + 2] = "远程模型使用盛宴只造成/回复 1.75/2.75/3.75/4.75% 生命值的伤害"
+        set HeroSkill_BalanceOffDisabledTips[i * 4 + 2] = "远程英雄使用盛宴时，额外伤害和生命回复量均降低至目标当前生命值的2.75%/3.75%/4.75%/5.75%。"
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, GetAbilityOrder('A194')), 'A194', 0, 'Y287')
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "decouple"), 'A0SW', 0, 'Y288')
         set i = 73 - 1
@@ -989,6 +989,9 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         set HeroSkill_IsPassive[i * 4 + 2] = true
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, "bash"), 'A0G5', 'QP1X', 'Y311')
         set HeroSkill_IsPassive[i * 4 + 3] = true
+        if Mode__BalanceOff then
+            set HeroSkill_Tips[i * 4 + 3] = "移除巨力重击的内置冷却时间。"
+        endif
         call RegisterHeroSkill(i * 4 + 4, "", 'A0G4', 'A1D8', 'Y312')
         set i = 79 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "tankloadpilot"), 'A1QW', 0, 'Y313')
@@ -1049,11 +1052,11 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "impale"), 'A0HW', 0, 'Y337')
         call RegisterHeroSkill(i * 4 + 2, null, 'A0FX', 'QP19', 'Y338')
         set HeroSkill_IsPassive[i * 4 + 2] = true
-        set HeroSkill_RearmCombosDisabledTips[i * 4 + 2] = "远程英雄和幻象只造成一半的荒芜伤害"
         call RegisterHeroSkill(i * 4 + 3, null, 'A0NA', 'QP20', 'Y339')
         set HeroSkill_IsPassive[i * 4 + 3] = true
         set HeroSkill_RearmCombosDisabledTips[i * 4 + 3] = "力量模型只折射 8/10/12/14% 的伤害"
         call RegisterHeroSkill(SKILL_INDEX_HAUNT, SaveSkillOrder(i * 4 + 4, "r18"), 'A0H9', 0, 'Y340')
+        set HeroSkill_Tips[i * 4 + 4] = "鬼影触发荒芜时，只造成正常荒芜伤害的37.5%。"
         call HeroSkillAddSubAbilitiesById(SKILL_INDEX_HAUNT, HAUNT_REALITY_ABILITY_ID)
         set HeroSkill_HasMultipleAbilities[SKILL_INDEX_HAUNT] = true
         set i = 86 - 1
@@ -1066,7 +1069,8 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, GetAbilityOrder('A0OJ')), 'A0OJ', 0, 'Y346')
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, "r19"), 'A0IF', 'QP1A', 'Y347')
         set HeroSkill_IsPassive[i * 4 + 3] = true
-        set HeroSkill_RearmCombosDisabledTips[i * 4 + 3] = "若同时学习了球状闪电，则精气光环触发时只恢复8/10/12/14%的最大魔法"
+        set HeroSkill_Tips[i * 4 + 3] = "若同时学习了秘法天球，则自动施放的秘法天球命中时，有10%/20%/30%/40%的概率回复自身最大魔法值25%的魔法。触发概率取决于精气光环的等级。"
+        set HeroSkill_RearmCombosDisabledTips[i * 4 + 3] = "学有球状闪电的英雄通过施放技能触发精气光环时，魔法回复量降低至自身最大魔法值的8%/10%/12%/14%。不影响秘法天球自动攻击的魔法回复效果。"
         call RegisterHeroSkill(i * 4 + 4, "", 'A0OK', 'A1VW', 'Y348')
         set i = 88 - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "autodispelon"), 'A0J5', 0, 'Y349')
@@ -1161,6 +1165,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "silence"), 'A07M', 0, 'Y410')
         call RegisterHeroSkill(i * 4 + 3, null, 'A02C', 0, 'Y411')
         set HeroSkill_IsPassive[i * 4 + 3] = true
+        set HeroSkill_Tips[i * 4 + 3] = "粘稠鼻液、刺针扫射、黏性燃油、秘法箭、暗影剧毒和弧形闪电每施放2次，才会进行1次巫术精研的触发判定。"
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "locustswarm"), 'A04N', 0, 'Y412')
         if ExtraSkillsCount == 2 then
             set HeroSkill_Tips[i * 4 + 4] = "该技能在此模式下会减少对建筑25%伤害"
@@ -1232,7 +1237,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, GetAbilityOrder('A2T5')), 'A2T5', 0, 'Y454')
         call RegisterHeroSkill(i * 4 + 3, "", 'A2SG', 0, 'Y455')
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "lavamonster"), 'A2TF', 0, 'Y456')
-        set i = 113 - 1
+        set i = HERO_INDEX_LOBSTROKK - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, GetAbilityOrder('A1PH')), 'A1PH', 0, 'Y458')
         call RegisterHeroSkill(i * 4 + 2, null, 'A33Q', 'A33R', 'Y459')
         set HeroSkill_IsPassive[i * 4 + 2] = true
@@ -1263,18 +1268,18 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
             call AddControlSkillIndex(i * 4 + 4)
             call ExecuteFunc("PreloadKael_Ability")
         endif
-        set i = 117 - 1
+        set i = HERO_INDEX_FORMLESS - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "unload"), 'A40K', 'A40S', 'Y500')
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "unloadall"), 'A40L', 'A40T', 'Y501')
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, "unloadallcorpses"), 'A40M', 'A40U', 'Y502')
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "undeadbuild"), 'A40N', 'A40V', 'Y503')
         //set HeroSkill_Disabled[i * 4 + 4] = true	无形
-        set i = 118 - 1
+        set i = HERO_INDEX_CHAOS_SPACE_ORC - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "lavamonster"), 'A0QV', 0, 'Y614')
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "carrionscarabs")+ SaveSkillOrder(i * 4 + 2, "carrionscarabsoff")+ SaveSkillOrder(i * 4 + 2, "carrionscarabson"), 'A43Y', 0, 'Y615')
         call RegisterHeroSkill(i * 4 + 3, SaveSkillOrder(i * 4 + 3, "carrionscarabs")+ SaveSkillOrder(i * 4 + 3, "carrionscarabsoff")+ SaveSkillOrder(i * 4 + 3, "carrionscarabson"), 'A00T', 0, 'Y616')
         call RegisterHeroSkill(i * 4 + 4, SaveSkillOrder(i * 4 + 4, "renew"), 'A46J', 0, 'Y61K')
-        set i = 119 - 1
+        set i = HERO_INDEX_OGRE_LORD - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "soulburn"), 'A0EC', 0, 'Y329')
         call RegisterHeroSkill(i * 4 + 2, SaveSkillOrder(i * 4 + 2, "lumber2gold"), 'A44U', 0, 'Y618')
         //set HeroSkill_Disabled[i * 4 + 2] = true	下注
@@ -1285,7 +1290,7 @@ library HeroSkillDefine requires SkillSystem, AbilityCustomOrderId
         set HeroSkill_IsPassive[i * 4 + 3] = true
         call RegisterHeroSkill(i * 4 + 4, null, 'A440', 'QP25', 'Y617')
         set HeroSkill_IsPassive[i * 4 + 4] = true
-        set i = 120 - 1
+        set i = HERO_INDEX_DIABLO_CAR - 1
         call RegisterHeroSkill(i * 4 + 1, SaveSkillOrder(i * 4 + 1, "volcano"), 'A451', 0, 'Y61C')
         call RegisterHeroSkill(i * 4 + 2, "", 'A454', 0, 'Y61D')
         call RegisterHeroSkill(i * 4 + 3, null, 'A45B', 'QP26', 'Y61E')
