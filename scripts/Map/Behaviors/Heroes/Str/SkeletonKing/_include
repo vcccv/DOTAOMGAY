@@ -1,0 +1,5 @@
+#include "SkeletonKing.j"
+#include "HellfireBlast.j"
+#include "VampiricAura.j"
+#include "MortalStrike.j"
+#include "Reincarnation.j"

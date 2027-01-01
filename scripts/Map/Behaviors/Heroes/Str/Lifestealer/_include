@@ -1,0 +1,5 @@
+#include "Lifestealer.j"
+#include "Rage.j"
+#include "Feast.j"
+#include "OpenWounds.j"
+#include "Infest.j"

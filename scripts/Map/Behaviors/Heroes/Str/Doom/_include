@@ -1,0 +1,5 @@
+#include "Doom.j"
+#include "Devour.j"
+#include "ScorchedEarth.j"
+#include "LVLDeath.j"
+#include "DoomCurse.j"

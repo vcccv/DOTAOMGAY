@@ -1,0 +1,5 @@
+#include "ChaosKotoBeast.j"
+#include "Spit.j"
+#include "Trample.j"
+#include "KotoDigest.j"
+#include "WarDrumsPower.j"

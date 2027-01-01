@@ -1,0 +1,6 @@
+#include "EarthSpiritHero.j"
+#include "BoulderSmash.j"
+#include "RollingBoulder.j"
+#include "GeomagneticGrip.j"
+#include "Magnetize.j"
+#include "StoneRemnant.j"
