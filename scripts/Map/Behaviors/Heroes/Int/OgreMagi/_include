@@ -1,0 +1,5 @@
+#include "OgreMagi.j"
+#include "Fireblast.j"
+#include "Ignite.j"
+#include "Bloodlust.j"
+#include "Multicast.j"
