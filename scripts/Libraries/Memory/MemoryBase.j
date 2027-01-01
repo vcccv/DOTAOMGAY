@@ -688,7 +688,7 @@ library MemoryBase initializer Init
     endfunction
 
     function this_call_0 takes integer pfuncaddr, integer arg1 returns integer
-        return fast_call_1( pfuncaddr, 0 )
+        return fast_call_1( pfuncaddr, arg1 )
     endfunction
     
     function this_call_1 takes integer pfuncaddr, integer arg1 returns integer

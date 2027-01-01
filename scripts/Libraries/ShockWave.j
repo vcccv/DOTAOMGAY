@@ -450,7 +450,7 @@ library ShockwaveLib /*
         static if thistype.OnCollide.exists then
             private static method ShockwaveActionUnit takes Shockwave node returns nothing
                 local unit first
-                call GroupEnumUnitsInRange(GROUP, node.x, node.y, node.radius, null)
+                call GroupEnumUnitsInRange(GROUP, node.x, node.y, node.radius + MAX_UNIT_COLLISION, null)
                 loop
                     set first = FirstOfGroup(GROUP)
                     exitwhen first == null
