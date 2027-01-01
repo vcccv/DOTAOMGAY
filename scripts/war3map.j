@@ -240,7 +240,6 @@ globals
 	integer GroupsDebugCount = 0
 	real array Chat_times
 	
-	integer it_jys
 	integer fakeJys
 	integer array jys_count
 	// 哈希表
@@ -3380,7 +3379,7 @@ function TFE takes unit u returns nothing
 	loop
 		set it = UnitItemInSlot(u, i)
 		set id = GetItemIndex(it)
-		if id == I9V or id == AVV or id == AEV or id == AXV or id == AOV or id == ARV or id == Item_HelmOfTheDominator or id == AKV or id == ALV or id == AMV or id == Item_HandOfMidas or id == A6V or id == NVV or id == NZV then
+		if id == Item_BlackKingBar10 or id == Item_BlackKingBar9 or id == Item_BlackKingBar8 or id == Item_BlackKingBar7 or id == Item_BlackKingBar6 or id == Item_BlackKingBar5 or id == Item_HelmOfTheDominator or id == Item_NecronomiconLevel1 or id == Item_NecronomiconLevel2 or id == Item_NecronomiconLevel3 or id == Item_HandOfMidas or id == Item_RefresherOrb or id == Item_ArcaneRing or id == Item_ArcaneBoots then
 			set TGE[i] = GetItemTypeId(it)
 			set THE[i] = GetItemPlayer(it)
 			call RemoveItem(it)
@@ -3476,7 +3475,7 @@ function GetUnitMissProbability takes unit whichUnit returns integer
 					if GetUnitAbilityLevel(whichUnit,'AIev') > 0 then
 						set probability = probability * .65
 					endif
-				elseif GetItemIndex(it) == RXV or GetItemIndex(it) == N1V then
+				elseif GetItemIndex(it) == Item_TalismanOfEvasion or GetItemIndex(it) == Item_HeavenHalberd then
 					// 闪避护符和天堂之戟 25%
 					set probability = probability * .75
 				endif
@@ -11592,9 +11591,9 @@ function YUX takes nothing returns nothing
 	if XEV > 1 then
 		call UnitRemoveAbility(Roshan,'A0K2')
 		call UnitAddAbility(Roshan,'A0Q6')
-		call UnitAddItem(Roshan, CreateItem(ItemRealId[R7V], 0, 0))
+		call UnitAddItem(Roshan, CreateItem(ItemRealId[Item_Cheese_Roshan], 0, 0))
 	endif
-	call UnitAddItem(Roshan, CreateItem(ItemRealId[AAV], 0, 0))
+	call UnitAddItem(Roshan, CreateItem(ItemRealId[Item_AegisOfTheImmortal_Roshan], 0, 0))
 	call YKX()
 endfunction
 function YWX takes nothing returns boolean
@@ -11874,8 +11873,8 @@ function ZEX takes nothing returns nothing
 		set id = GetIssuedOrderId()
 		if id >=852008 and id <= 852013 then
 			set id = GetItemIndexEx(UnitItemInSlot(GetTriggerUnit(), id -852008))
-			// and not( id == I9V or id == AVV or id == AEV or id == AXV or id == AOV or id == ARV ) 让信使能用BKB
-			if id != Item_HealingSalve and id != Item_ClarityPotion and id != RPV and id != Item_SmokeOfDeceit then
+			// and not( id == Item_BlackKingBar10 or id == Item_BlackKingBar9 or id == Item_BlackKingBar8 or id == Item_BlackKingBar7 or id == Item_BlackKingBar6 or id == Item_BlackKingBar5 ) 让信使能用BKB
+			if id != Item_HealingSalve and id != Item_ClarityPotion and id != Item_EnchantedMango and id != Item_SmokeOfDeceit then
 				call EXStopUnit(GetTriggerUnit())
 			endif
 		elseif id !='h085' and id != 852663 and id != 851973 and id !='h0DE' and id !='h0BV' and id != 852252 and id != 852247 and id != 852246 and id != 852100 and(GetIssuedOrderId()< 852002 or GetIssuedOrderId()>852013) then
@@ -12619,7 +12618,7 @@ function VFO takes player whichPlayer, unit whichUnit, integer VGO, integer i0, 
 	endif
 	call EnableTrigger(C3V)
 	if IsPlayerAlly(LocalPlayer, whichPlayer) then
-		if VGO == I4V then
+		if VGO == Item_Mekansm then
 			call DisplayTimedTextToPlayer(LocalPlayer, 0, 0, 4, PlayerColorHex[GetPlayerId(whichPlayer)] +(PlayersName[GetPlayerId((whichPlayer))]) + "|r |c00ffff00" + GetObjectName('n0LX') + "|r")
 		elseif VGO == Item_DivineRapier_Original then
 			call DisplayTimedTextToPlayer(LocalPlayer, 0, 0, 4, PlayerColorHex[GetPlayerId(whichPlayer)] +(PlayersName[GetPlayerId((whichPlayer))]) + "|r |c00ffff00" + GetObjectName('n0LY') + "|r")
@@ -13025,7 +13024,7 @@ function EQO takes unit ESO, unit ETO returns boolean
 		return false
 	endif
 	set itemIndex = GetItemIndexBySellUnit(ETO)
-	if itemIndex == Item_ObserverWard or itemIndex == Item_GemOfTrueSight or itemIndex == Item_SmokeOfDeceit or itemIndex == it_jys then
+	if itemIndex == Item_ObserverWard or itemIndex == Item_GemOfTrueSight or itemIndex == Item_SmokeOfDeceit or itemIndex == Item_TomeOfKnowledge then
 		return true
 	endif
 	return false
@@ -13138,7 +13137,7 @@ function E6O takes unit u returns unit
 	return LoadUnitHandle(OtherHashTable, GetHandleId(p),'COUR'+ 1)
 endfunction
 function E7O takes integer id returns boolean
-	return id == NZV or id == I3V or id == X0V or id == X1V or id == OOV or id == OKV or id == X7V or id == OBV or id == RXV or id == OIV or id == X2V or id == OCV or id == OUV or id == OTV
+	return id == Item_ArcaneBoots or id == Item_SoulBooster or id == Item_DemonEdge or id == Item_Eaglehorn or id == Item_MesserschmidtReaver or id == Item_SacredRelic or id == Item_Hyperstone or id == Item_PlateMail or id == Item_TalismanOfEvasion or id == Item_MysticStaff or id == Item_EnergyBooster or id == Item_PointBooster or id == Item_VitalityBooster or id == Item_UltimateOrb
 endfunction
 function E8O takes unit u, integer id returns boolean
 	local unit d = E6O(u)
@@ -13175,7 +13174,7 @@ function XEO takes unit u returns boolean
 endfunction
 function XXO takes item it returns boolean
 	local integer id = GetItemIndexEx(it)
-	return id == OQV or id == OTV or id == XPV or id == XQV or id == XTV or id == XWV or id == X6V or id == Item_KelenDagger or id == OXV or id == ODV or id == OFV or id == OHV or id == OJV or id == OLV or id == OMV or id == Item_MagicStick or id == RVV or id == RXV or id == OWV or id == Item_TownPortalScroll or id == X2V or id == XMV or id == XKV or id == XZV or id == XYV or id == ONV
+	return id == Item_StoutShieldMelee or id == Item_UltimateOrb or id == Item_GlovesOfHaste or id == Item_BootsOfElvenskin or id == Item_BeltOfGiantStrength or id == Item_BladesOfAttack or id == Item_HelmOfIronWill or id == Item_KelenDagger or id == Item_MaskOfDeath or id == Item_Quarterstaff or id == Item_RingOfHealth or id == Item_RingOfRegeneration or id == Item_RobeOfTheMagi or id == Item_SlippersOfAgility or id == Item_SobiMask or id == Item_MagicStick or id == Item_QuellingBladeMelee or id == Item_TalismanOfEvasion or id == Item_VoidStone or id == Item_TownPortalScroll or id == Item_EnergyBooster or id == Item_BootsOfSpeed or id == Item_OrbOfVenomMelee or id == Item_Chainmail or id == Item_Broadsword or id == Item_PlaneswalkerCloak
 endfunction
 // 快速合成
 function UnitOnFastCombine takes unit KKX, integer XRO, player p returns nothing
@@ -13515,7 +13514,7 @@ function XFO takes nothing returns boolean
 	if GetUnitPointValue(u)>= 200 then
 		call XNO()
 		if IsPlayerAlly(p, ETO) or(GameHasObservers and(p == ObserverPlayer1 or p == ObserverPlayer2)) then
-			if unitTypeId == R5V then
+			if unitTypeId == Item_AnimalCourier then
 				call PingMinimapEx(GetUnitX(u), GetUnitY(u), 3, 255, 255, 255, false)
 				call DisplayTimedTextToPlayer(p, 0, 0, 20, PlayerColorHex[pid] +(PlayersName[pid]) + "|r |c00ffff00" + GetObjectName('n0HU') + "|r")
 			elseif unitTypeId == Recipe_FlyingCourier and WN then
@@ -13529,7 +13528,7 @@ function XFO takes nothing returns boolean
 			elseif unitTypeId == Item_SentryWard then
 				call PingMinimapEx(GetUnitX(u), GetUnitY(u), 3, 255, 255, 255, false)
 				call DisplayTimedTextToPlayer(p, 0, 0, 4, PlayerColorHex[pid] +(PlayersName[pid]) + "|r |c00ffff00" + GetObjectName('n0KQ') + "|r")
-			elseif unitTypeId == B4V then
+			elseif unitTypeId == Recipe_UrnOfShadows then
 				call PingMinimapEx(GetUnitX(u), GetUnitY(u), 3, 255, 255, 255, false)
 				call DisplayTimedTextToPlayer(p, 0, 0, 4, PlayerColorHex[pid] +(PlayersName[pid]) + "|r |c00ffff00" + GetObjectName('n0KT') + "|r")
 			elseif unitTypeId == Item_GemOfTrueSight then
@@ -13538,7 +13537,7 @@ function XFO takes nothing returns boolean
 			elseif unitTypeId == Item_SmokeOfDeceit then
 				call PingMinimapEx(GetUnitX(u), GetUnitY(u), 3, 255, 255, 255, false)
 				call DisplayTimedTextToPlayer(p, 0, 0, 4, PlayerColorHex[pid] +(PlayersName[pid]) + "|r |c00ffff00" + GetObjectName('n0LP') + "|r")
-			elseif unitTypeId == it_jys then
+			elseif unitTypeId == Item_TomeOfKnowledge then
 				call PingMinimapEx(GetUnitX(u), GetUnitY(u), 3, 255, 255, 255, false)
 				call DisplayTimedTextToPlayer(p, 0, 0, 4, PlayerColorHex[pid] +(PlayersName[pid]) + "|r |c00ffff00购买了知识之书|r")
 			endif
@@ -13555,7 +13554,7 @@ function XFO takes nothing returns boolean
 	return false
 endfunction
 function XHO takes integer XJO returns boolean
-	return XJO == A4V or XJO == A3V or XJO == REV or XJO == RVV or XJO == OSV or XJO == OQV or XJO == NSV or XJO == NQV or XJO == A9V or XJO == A8V or XJO == XLV or XJO == XKV or XJO == ABV or XJO == ANV
+	return XJO == Item_EyeOfSkadiRanged or XJO == Item_EyeOfSkadiMelee or XJO == Item_QuellingBladeRanged or XJO == Item_QuellingBladeMelee or XJO == Item_StoutShieldRanged or XJO == Item_StoutShieldMelee or XJO == Item_PoorManShieldRanged or XJO == Item_PoorManShieldMelee or XJO == Item_VanguardRanged or XJO == Item_VanguardMelee or XJO == Item_OrbOfVenomRanged or XJO == Item_OrbOfVenomMelee or XJO == Item_MantaStyleRanged or XJO == Item_MantaStyleMelee
 endfunction
 function XKO takes unit u, item it returns nothing
 	local integer unitTypeId = GetUnitTypeId(u)
@@ -13565,48 +13564,48 @@ function XKO takes unit u, item it returns nothing
 		return
 	endif
 	if IsUnitType(u, UNIT_TYPE_MELEE_ATTACKER) or IsUnitType(u, UNIT_TYPE_HERO) == false then
-		if TZE == A4V then
+		if TZE == Item_EyeOfSkadiRanged then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[A3V], p, false, 1)
-		elseif TZE == OSV then
+			call TDE(u, ItemRealId[Item_EyeOfSkadiMelee], p, false, 1)
+		elseif TZE == Item_StoutShieldRanged then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[OQV], p, false, 1)
-		elseif TZE == NSV then
+			call TDE(u, ItemRealId[Item_StoutShieldMelee], p, false, 1)
+		elseif TZE == Item_PoorManShieldRanged then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[NQV], p, false, 1)
-		elseif TZE == A9V then
+			call TDE(u, ItemRealId[Item_PoorManShieldMelee], p, false, 1)
+		elseif TZE == Item_VanguardRanged then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[A8V], p, false, 1)
-		elseif TZE == XLV then
+			call TDE(u, ItemRealId[Item_VanguardMelee], p, false, 1)
+		elseif TZE == Item_OrbOfVenomRanged then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[XKV], p, false, 1)
+			call TDE(u, ItemRealId[Item_OrbOfVenomMelee], p, false, 1)
 		endif
 	else
-		if TZE == A3V then
+		if TZE == Item_EyeOfSkadiMelee then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[A4V], p, false, 1)
-		elseif TZE == OQV then
+			call TDE(u, ItemRealId[Item_EyeOfSkadiRanged], p, false, 1)
+		elseif TZE == Item_StoutShieldMelee then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[OSV], p, false, 1)
-		elseif TZE == NQV then
+			call TDE(u, ItemRealId[Item_StoutShieldRanged], p, false, 1)
+		elseif TZE == Item_PoorManShieldMelee then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[NSV], p, false, 1)
-		elseif TZE == A8V then
+			call TDE(u, ItemRealId[Item_PoorManShieldRanged], p, false, 1)
+		elseif TZE == Item_VanguardMelee then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[A9V], p, false, 1)
-		elseif TZE == XKV then
+			call TDE(u, ItemRealId[Item_VanguardRanged], p, false, 1)
+		elseif TZE == Item_OrbOfVenomMelee then
 			set p = GetItemPlayer(it)
 			call SilentRemoveItem(it)
-			call TDE(u, ItemRealId[XLV], p, false, 1)
+			call TDE(u, ItemRealId[Item_OrbOfVenomRanged], p, false, 1)
 		endif
 	endif
 endfunction
@@ -13641,7 +13640,7 @@ function XLO takes unit whichUnit, item whichItem returns boolean
 	endif
 	call DisableTrigger(UnitManipulatItemTrig)
 	// 动力鞋
-	if (itemIndex == ICV or itemIndex == IBV or itemIndex == IDV) and(GZX(tempUnit, ItemRealId[ICV], whichItem) != null or GZX(tempUnit, ItemRealId[IBV], whichItem) != null or GZX(tempUnit, ItemRealId[IDV], whichItem) != null) then
+	if (itemIndex == Item_PowerTreadsStrength or itemIndex == Item_PowerTreadsAgility or itemIndex == Item_PowerTreadsIntelligence) and(GZX(tempUnit, ItemRealId[Item_PowerTreadsStrength], whichItem) != null or GZX(tempUnit, ItemRealId[Item_PowerTreadsAgility], whichItem) != null or GZX(tempUnit, ItemRealId[Item_PowerTreadsIntelligence], whichItem) != null) then
 		call InterfaceErrorForPlayer(GetOwningPlayer(tempUnit), GetObjectName('n02L'))
 		set TempPlayer = GetItemPlayer(whichItem)
 		call RemoveItem(whichItem)
@@ -13670,32 +13669,32 @@ function XLO takes unit whichUnit, item whichItem returns boolean
 		call SetItemUserData(TempItem, 1)
 	endif
 	// bkb 重设次数
-	if (itemIndex == I9V or itemIndex == AVV or itemIndex == AEV or itemIndex == AXV or itemIndex == AOV or itemIndex == ARV) then
+	if (itemIndex == Item_BlackKingBar10 or itemIndex == Item_BlackKingBar9 or itemIndex == Item_BlackKingBar8 or itemIndex == Item_BlackKingBar7 or itemIndex == Item_BlackKingBar6 or itemIndex == Item_BlackKingBar5) then
 		set i = LoadInteger(OtherHashTable, GetHandleId(GetOwningPlayer(tempUnit)), '0BKB')
-		if i == 0 and itemIndex != I9V then
+		if i == 0 and itemIndex != Item_BlackKingBar10 then
 			set TempPlayer = GetItemPlayer(whichItem)
 			call SilentRemoveItem(whichItem)
-			call TDE(whichUnit, ItemRealId[I9V], TempPlayer, false, 1)
-		elseif i == 9 and itemIndex != AVV then
+			call TDE(whichUnit, ItemRealId[Item_BlackKingBar10], TempPlayer, false, 1)
+		elseif i == 9 and itemIndex != Item_BlackKingBar9 then
 			set TempPlayer = GetItemPlayer(whichItem)
 			call SilentRemoveItem(whichItem)
-			call TDE(whichUnit, ItemRealId[AVV], TempPlayer, false, 1)
-		elseif i == 8 and itemIndex != AEV then
+			call TDE(whichUnit, ItemRealId[Item_BlackKingBar9], TempPlayer, false, 1)
+		elseif i == 8 and itemIndex != Item_BlackKingBar8 then
 			set TempPlayer = GetItemPlayer(whichItem)
 			call SilentRemoveItem(whichItem)
-			call TDE(whichUnit, ItemRealId[AEV], TempPlayer, false, 1)
-		elseif i == 7 and itemIndex != AXV then
+			call TDE(whichUnit, ItemRealId[Item_BlackKingBar8], TempPlayer, false, 1)
+		elseif i == 7 and itemIndex != Item_BlackKingBar7 then
 			set TempPlayer = GetItemPlayer(whichItem)
 			call SilentRemoveItem(whichItem)
-			call TDE(whichUnit, ItemRealId[AXV], TempPlayer, false, 1)
-		elseif i == 6 and itemIndex != AOV then
+			call TDE(whichUnit, ItemRealId[Item_BlackKingBar7], TempPlayer, false, 1)
+		elseif i == 6 and itemIndex != Item_BlackKingBar6 then
 			set TempPlayer = GetItemPlayer(whichItem)
 			call SilentRemoveItem(whichItem)
-			call TDE(whichUnit, ItemRealId[AOV], TempPlayer, false, 1)
-		elseif i == 5 and itemIndex != ARV then
+			call TDE(whichUnit, ItemRealId[Item_BlackKingBar6], TempPlayer, false, 1)
+		elseif i == 5 and itemIndex != Item_BlackKingBar5 then
 			set TempPlayer = GetItemPlayer(whichItem)
 			call SilentRemoveItem(whichItem)
-			call TDE(whichUnit, ItemRealId[ARV], TempPlayer, false, 1)
+			call TDE(whichUnit, ItemRealId[Item_BlackKingBar5], TempPlayer, false, 1)
 		endif
 	endif
 	// 原始圣剑
@@ -14156,7 +14155,7 @@ function ManipulatItemDelayOnExpired takes nothing returns boolean
 			if GetItemUserData(whichItem)==-500 then
 				call RemoveItem(whichItem)
 			elseif not IsItemOwned(whichItem) then
-				if GetItemType(whichItem) == ITEM_TYPE_ARTIFACT or IsItemChargedByIndex(itemIndex) or itemIndex == Item_HealingSalve or itemIndex == Item_ClarityPotion or itemIndex == Item_AncientTangoOfEssifation or itemIndex == it_jys then
+				if GetItemType(whichItem) == ITEM_TYPE_ARTIFACT or IsItemChargedByIndex(itemIndex) or itemIndex == Item_HealingSalve or itemIndex == Item_ClarityPotion or itemIndex == Item_AncientTangoOfEssifation or itemIndex == Item_TomeOfKnowledge then
 					set charged = true
 				endif
 
@@ -14272,7 +14271,7 @@ function OHO takes nothing returns nothing
 	set t = null
 endfunction
 function OKO takes item it returns boolean
-	return ItemRealId[GetItemIndexEx(it)]== ItemRealId[OFV]
+	return ItemRealId[GetItemIndexEx(it)]== ItemRealId[Item_RingOfHealth]
 endfunction
 function OLO takes player p, item it returns nothing
 	local timer t
@@ -14374,37 +14373,37 @@ function OnManipulatItem takes nothing returns boolean
 	if (IsUnitType(u, UNIT_TYPE_HERO) or IsUnitSpiritBear(u)) and not IsUnitIllusion(u) then
 		if GetTriggerEventId() == EVENT_PLAYER_UNIT_PICKUP_ITEM then
 			// call ItemSystem_OnPickup(u, GetManipulatedItem())
-			if i == ItemRealId[Item_TheButterfly]or i == ItemRealId[RXV]or i == ItemRealId[AWV]or i == ItemRealId[N1V]or i == ItemRealId[RJV] or i == ItemRealId[Item_DivineRapier_Original] then
+			if i == ItemRealId[Item_TheButterfly]or i == ItemRealId[Item_TalismanOfEvasion]or i == ItemRealId[Item_MonkeyKingBarActivated]or i == ItemRealId[Item_HeavenHalberd]or i == ItemRealId[Item_SolarCrest] or i == ItemRealId[Item_DivineRapier_Original] then
 				if i == ItemRealId[Item_TheButterfly] then
 					call EnableAttackEffectByTime(2, 0)
-				elseif i == ItemRealId[RXV] then
+				elseif i == ItemRealId[Item_TalismanOfEvasion] then
 					call EnableAttackEffectByTime(6, 0)
-				elseif i == ItemRealId[N1V] then
+				elseif i == ItemRealId[Item_HeavenHalberd] then
 					call EnableAttackEffectByTime(3, 0)
-				elseif i == ItemRealId[RJV] then
+				elseif i == ItemRealId[Item_SolarCrest] then
 					call EnableAttackEffectByTime(5, 0)
-				elseif i == ItemRealId[AWV] or i == ItemRealId[Item_DivineRapier_Original] then
+				elseif i == ItemRealId[Item_MonkeyKingBarActivated] or i == ItemRealId[Item_DivineRapier_Original] then
 					call EnableAttackEffectByTime(17, 0)
 				endif
 			endif
-			if i == ItemRealId[OXV] or i == ItemRealId[I1V] or i == ItemRealId[Item_HelmOfTheDominator] or i == ItemRealId[Item_Satanic]  then
+			if i == ItemRealId[Item_MaskOfDeath] or i == ItemRealId[Item_MaskOfMadness] or i == ItemRealId[Item_HelmOfTheDominator] or i == ItemRealId[Item_Satanic]  then
 				call OOZ()
 			endif
-			if i == ItemRealId[OYV] then
+			if i == ItemRealId[Item_Javelin] then
 				set CDV[id] = CDV[id] + 1
 			//elseif i == ItemRealId[Item_KelenDagger] then
 				//set KelenDaggerCount = KelenDaggerCount + 1
 				//set PlayerKelenDaggerCount[id] = PlayerKelenDaggerCount[id] + 1
 				//call ItemKelenDaggerOnPickup(u, it)
-			elseif i == ItemRealId[AWV]or i == ItemRealId[AYV] then
+			elseif i == ItemRealId[Item_MonkeyKingBarActivated]or i == ItemRealId[Item_MonkeyKingBarDeactivated] then
 				call ExecuteFunc("OPO")
 			elseif i == ItemRealId[Item_Bloodstone] then
 				set CZV = CZV + 1
 				set CGV[id] = CGV[id] + 1
-			elseif i == ItemRealId[IQV]or(i) == ItemRealId[N2V] then
+			elseif i == ItemRealId[Item_CraniumBasher]or(i) == ItemRealId[Item_AbyssalBlade] then
 				set CHV[id] = CHV[id] + 1
 				call ExecuteFunc("OPO")
-			elseif i == ItemRealId[I6V] or i == ItemRealId[it_fj] then
+			elseif i == ItemRealId[Item_StygianDesolator] or i == ItemRealId[Item_Nullifier] then
 				call OOO()
 			//elseif i == ItemRealId[Item_HeartOfTarrasque] then
 			//	set HeartOfTarrasqueCount = HeartOfTarrasqueCount + 1
@@ -14420,13 +14419,13 @@ function OnManipulatItem takes nothing returns boolean
 				endif
 				set it = null
 				call EnableTrigger(UnitManipulatItemTrig)
-			elseif i == ItemRealId[I5V] then
+			elseif i == ItemRealId[Item_SangeAndYasha] then
 				set CKV[id] = CKV[id] + 1
-			elseif i == ItemRealId[IPV] then
+			elseif i == ItemRealId[Item_Sange] then
 				set CLV[id] = CLV[id] + 1
-			elseif i == ItemRealId[N1V] then
+			elseif i == ItemRealId[Item_HeavenHalberd] then
 				set C1V[id] = C1V[id] + 1
-			elseif i == ItemRealId[RLV] then
+			elseif i == ItemRealId[Item_SilverEdge] then
 				set C1Z[id] = C1Z[id] + 1
 				call OCO()
 			//elseif i == ItemRealId[Item_TranquilBoots] then
@@ -14434,24 +14433,24 @@ function OnManipulatItem takes nothing returns boolean
 			//	set C8V[id] = C8V[id] + 1
 			elseif i == ItemRealId[Item_OctarineCore] then //玲珑心
 				set HasOctarineCore = true
-			elseif i == ItemRealId[it_hyzr] then
+			elseif i == ItemRealId[Item_EchoSabre] then
 				call XHYZR()
-			elseif i == ItemRealId[RVV]or i == ItemRealId[REV] then
+			elseif i == ItemRealId[Item_QuellingBladeMelee]or i == ItemRealId[Item_QuellingBladeRanged] then
 				call X9O()
 			elseif i == ItemRealId[Item_DiffusalBladeLevel1Charged] or i == ItemRealId[Item_DiffusalBladeLevel2Charged]or id == ItemRealId[Item_DiffusalBladeLevel1Empty] then
 				call OEO()
-			elseif i == ItemRealId[A3V]or i == ItemRealId[A4V] then
+			elseif i == ItemRealId[Item_EyeOfSkadiMelee]or i == ItemRealId[Item_EyeOfSkadiRanged] then
 				call ONO()
-			elseif i == ItemRealId[XKV]or i == ItemRealId[XLV] then
+			elseif i == ItemRealId[Item_OrbOfVenomMelee]or i == ItemRealId[Item_OrbOfVenomRanged] then
 				call OIO()
-			elseif i == ItemRealId[NEV]or i == ItemRealId[ITV] then	//漩涡and雷神之锤
+			elseif i == ItemRealId[Item_Mjollnir]or i == ItemRealId[Item_Maelstrom] then	//漩涡and雷神之锤
 				call X7O()
 			elseif i == ItemRealId[Item_TheButterfly] then
 				if HaveSavedHandle(HY, GetHandleId(u),'AIev') == false then
 					call UnitAddPermanentAbility(u,'A431')
 					call UnitMakeAbilityPermanent(u, true,'AIev')
 				endif
-			elseif i == ItemRealId[NOV] then
+			elseif i == ItemRealId[Item_VladmirOffering] then
 				call OFO()
 			elseif i == ItemRealId[Item_DragonLance] or i == ItemRealId[Item_HurricanePike] then //拾取魔龙枪
 				if not IsUnitSpiritBear(u) then
@@ -14466,7 +14465,7 @@ function OnManipulatItem takes nothing returns boolean
 			endif
 		elseif GetTriggerEventId() == EVENT_PLAYER_UNIT_DROP_ITEM then
 			// call ItemSystem_OnDrop(u, GetManipulatedItem())
-			if i == ItemRealId[OYV] then
+			if i == ItemRealId[Item_Javelin] then
 				set CDV[id] = CDV[id]-1
 			//elseif i == ItemRealId[Item_KelenDagger] then
 				//set PlayerKelenDaggerCount[id] = PlayerKelenDaggerCount[id]-1
@@ -14478,9 +14477,9 @@ function OnManipulatItem takes nothing returns boolean
 			elseif i == ItemRealId[Item_Bloodstone] then
 				set CGV[id] = CGV[id]-1
 				set CZV = CZV -1
-			elseif i == ItemRealId[IQV]or(i) == ItemRealId[N2V] then
+			elseif i == ItemRealId[Item_CraniumBasher]or(i) == ItemRealId[Item_AbyssalBlade] then
 				set CHV[id] = CHV[id]-1
-				if CHV[id]< 1 or GZX(u, ItemRealId[IQV], GetManipulatedItem()) == null or GZX(u, ItemRealId[N2V], GetManipulatedItem()) == null then
+				if CHV[id]< 1 or GZX(u, ItemRealId[Item_CraniumBasher], GetManipulatedItem()) == null or GZX(u, ItemRealId[Item_AbyssalBlade], GetManipulatedItem()) == null then
 					call UnitRemoveAbility(u,'A174')
 				endif
 			//elseif i == ItemRealId[Item_HeartOfTarrasque] then
@@ -15054,85 +15053,85 @@ function DisassembleItems takes nothing returns nothing
 		set it = UnitItemInSlot(u, i)
 		set TZE = GetItemIndexEx(it)
 		set p = GetItemPlayer(it)
-		if TZE == IEV then
+		if TZE == Item_Perseverance then
 			call RemoveItem(it)
-			call RKO(p, 1, OFV, x, y)
-			call RKO(p, 1, OWV, x, y)
-		elseif TZE == IRV or TZE == IIV then
+			call RKO(p, 1, Item_RingOfHealth, x, y)
+			call RKO(p, 1, Item_VoidStone, x, y)
+		elseif TZE == Item_RingOfBasiliusNormal or TZE == Item_RingOfBasiliusHeroes then
 			call RemoveItem(it)
-			call RKO(p, 1, OGV, x, y)
-			call RKO(p, 1, OMV, x, y)
+			call RKO(p, 1, Item_RingOfProtection, x, y)
+			call RKO(p, 1, Item_SobiMask, x, y)
 		elseif TZE == Item_ShivaGuard or TZE == Item_ShivaGuard_CourierEdition then
 			call RemoveItem(it)
-			call RKO(p, 1, OBV, x, y)
-			call RKO(p, 1, OIV, x, y)
-			call RKO(p, 1, B_V, x, y)
-		elseif (TZE) == NEV then
+			call RKO(p, 1, Item_PlateMail, x, y)
+			call RKO(p, 1, Item_MysticStaff, x, y)
+			call RKO(p, 1, Recipe_ShivaGuard, x, y)
+		elseif (TZE) == Item_Mjollnir then
 			call RemoveItem(it)
-			call RKO(p, 1, X7V, x, y)
-			call RKO(p, 1, ITV, x, y)
-			call RKO(p, 1, B3V, x, y)
-		elseif TZE == NZV then
+			call RKO(p, 1, Item_Hyperstone, x, y)
+			call RKO(p, 1, Item_Maelstrom, x, y)
+			call RKO(p, 1, Recipe_Mjollnir, x, y)
+		elseif TZE == Item_ArcaneBoots then
 			call RemoveItem(it)
-			call RKO(p, 1, XMV, x, y)
-			call RKO(p, 1, X2V, x, y)
+			call RKO(p, 1, Item_BootsOfSpeed, x, y)
+			call RKO(p, 1, Item_EnergyBooster, x, y)
 		elseif TZE == Item_HelmOfTheDominator or TZE == Item_HelmOfTheDominator_CourierEdition then
 			call RemoveItem(it)
-			call RKO(p, 1, X6V, x, y)
-			call RKO(p, 1, OXV, x, y)
-		elseif TZE == ANV or TZE == ABV then
+			call RKO(p, 1, Item_HelmOfIronWill, x, y)
+			call RKO(p, 1, Item_MaskOfDeath, x, y)
+		elseif TZE == Item_MantaStyleMelee or TZE == Item_MantaStyleRanged then
 			call RemoveItem(it)
-			call RKO(p, 1, IMV, x, y)
-			call RKO(p, 1, OTV, x, y)
-			call RKO(p, 1, BGV, x, y)
-		elseif TZE == ROV then
+			call RKO(p, 1, Item_Yasha, x, y)
+			call RKO(p, 1, Item_UltimateOrb, x, y)
+			call RKO(p, 1, Recipe_MantaStyle, x, y)
+		elseif TZE == Item_EtherealBlade then
 			call RemoveItem(it)
-			call RKO(p, 1, X1V, x, y)
-			call RKO(p, 1, NTV, x, y)
-		elseif TZE == I5V then
+			call RKO(p, 1, Item_Eaglehorn, x, y)
+			call RKO(p, 1, Item_GhostScepter, x, y)
+		elseif TZE == Item_SangeAndYasha then
 			call RemoveItem(it)
-			call RKO(p, 1, IPV, x, y)
-			call RKO(p, 1, IMV, x, y)
-		elseif TZE == RUV or TZE == RWV then
+			call RKO(p, 1, Item_Sange, x, y)
+			call RKO(p, 1, Item_Yasha, x, y)
+		elseif TZE == Item_RingOfAquilaNormal or TZE == Item_RingOfAquilaHeroes then
 			call RemoveItem(it)
-			call RKO(p, 1, IKV, x, y)
-			call RKO(p, 1, IRV, x, y)
-		elseif TZE == N2V then
+			call RKO(p, 1, Item_WraithBand, x, y)
+			call RKO(p, 1, Item_RingOfBasiliusNormal, x, y)
+		elseif TZE == Item_AbyssalBlade then
 			call RemoveItem(it)
-			call RKO(p, 1, IQV, x, y)
-			call RKO(p, 1, OKV, x, y)
-		elseif TZE == RJV then
+			call RKO(p, 1, Item_CraniumBasher, x, y)
+			call RKO(p, 1, Item_SacredRelic, x, y)
+		elseif TZE == Item_SolarCrest then
 			call RemoveItem(it)
-			call RKO(p, 1, N_V, x, y)
-			call RKO(p, 1, RXV, x, y)
-		elseif TZE == RQV then
+			call RKO(p, 1, Item_MedallionOfCourage, x, y)
+			call RKO(p, 1, Item_TalismanOfEvasion, x, y)
+		elseif TZE == Item_GlimmerCape then
 			call RemoveItem(it)
-			call RKO(p, 1, ONV, x, y)
-			call RKO(p, 1, XGV, x, y)
-		elseif TZE == RGV then
+			call RKO(p, 1, Item_PlaneswalkerCloak, x, y)
+			call RKO(p, 1, Item_ShadowAmulet, x, y)
+		elseif TZE == Item_LotusOrb then
 			call RemoveItem(it)
-			call RKO(p, 1, RHV, x, y)
-			call RKO(p, 1, XZV, x, y)
-			call RKO(p, 1, XZV, x, y)
-			call RKO(p, 1, IEV, x, y)
-		elseif TZE == N1V then
+			call RKO(p, 1, Recipe_LotusOrb, x, y)
+			call RKO(p, 1, Item_Chainmail, x, y)
+			call RKO(p, 1, Item_Chainmail, x, y)
+			call RKO(p, 1, Item_Perseverance, x, y)
+		elseif TZE == Item_HeavenHalberd then
 			call RemoveItem(it)
-			call RKO(p, 1, IPV, x, y)
-			call RKO(p, 1, RXV, x, y)
+			call RKO(p, 1, Item_Sange, x, y)
+			call RKO(p, 1, Item_TalismanOfEvasion, x, y)
 		elseif TZE == Item_MoonShard then
 			call RemoveItem(it)
-			call RKO(p, 1, X7V, x, y)
-			call RKO(p, 1, X7V, x, y)
-		elseif TZE == IBV or TZE == IDV or TZE == ICV then
+			call RKO(p, 1, Item_Hyperstone, x, y)
+			call RKO(p, 1, Item_Hyperstone, x, y)
+		elseif TZE == Item_PowerTreadsAgility or TZE == Item_PowerTreadsIntelligence or TZE == Item_PowerTreadsStrength then
 			call RemoveItem(it)
-			call RKO(p, 1, XMV, x, y)
-			call RKO(p, 1, XPV, x, y)
-			if TZE == IBV then
-				call RKO(p, 1, XQV, x, y)
-			elseif TZE == ICV then
-				call RKO(p, 1, XTV, x, y)
+			call RKO(p, 1, Item_BootsOfSpeed, x, y)
+			call RKO(p, 1, Item_GlovesOfHaste, x, y)
+			if TZE == Item_PowerTreadsAgility then
+				call RKO(p, 1, Item_BootsOfElvenskin, x, y)
+			elseif TZE == Item_PowerTreadsStrength then
+				call RKO(p, 1, Item_BeltOfGiantStrength, x, y)
 			else
-				call RKO(p, 1, OJV, x, y)
+				call RKO(p, 1, Item_RobeOfTheMagi, x, y)
 			endif
 		endif
 		set i = i + 1
@@ -15381,7 +15380,7 @@ function IMO takes nothing returns nothing
 	loop
 	exitwhen x > IQO
 		set i = UnitItemInSlot(IPO, x)
-		if GetItemIndex(i) == OYV and GetUnitPseudoRandom(IPO,'JAVL', 20) and IsUnitCloaked(IPO) == false then
+		if GetItemIndex(i) == Item_Javelin and GetUnitPseudoRandom(IPO,'JAVL', 20) and IsUnitCloaked(IPO) == false then
 			if IsUnitSpiritBear(IPO) then
 				if ILO(IPO) == false then
 					if not IsUnitWard(GetTriggerUnit()) then
@@ -15599,16 +15598,16 @@ function I7O takes nothing returns boolean
 	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_DisabledTranquilBoots]) != null then
 		set level = 4
 	endif
-	if GZX(whichUnit, ItemRealId[XMV], GetManipulatedItem()) != null then
+	if GZX(whichUnit, ItemRealId[Item_BootsOfSpeed], GetManipulatedItem()) != null then
 		set level = 2
 	endif
-	if GZX(whichUnit, ItemRealId[NKV], GetManipulatedItem()) != null then
+	if GZX(whichUnit, ItemRealId[Item_PhaseBoots], GetManipulatedItem()) != null then
 		set level = 2
 	endif
-	if GZX(whichUnit, ItemRealId[IBV], GetManipulatedItem()) != null or GZX(whichUnit, ItemRealId[ICV], GetManipulatedItem()) != null or GZX(whichUnit, ItemRealId[IDV], GetManipulatedItem()) != null then
+	if GZX(whichUnit, ItemRealId[Item_PowerTreadsAgility], GetManipulatedItem()) != null or GZX(whichUnit, ItemRealId[Item_PowerTreadsStrength], GetManipulatedItem()) != null or GZX(whichUnit, ItemRealId[Item_PowerTreadsIntelligence], GetManipulatedItem()) != null then
 		set level = 2
 	endif
-	if GZX(whichUnit, ItemRealId[NZV], GetManipulatedItem()) != null then
+	if GZX(whichUnit, ItemRealId[Item_ArcaneBoots], GetManipulatedItem()) != null then
 		set level = 3
 	endif
 	if GZX(whichUnit, ItemRealId[Item_TranquilBoots], GetManipulatedItem()) != null then
@@ -15636,16 +15635,16 @@ function I9O takes nothing returns boolean
 	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_DisabledTranquilBoots]) != null then
 		set level = 4
 	endif
-	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[XMV]) != null then
+	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_BootsOfSpeed]) != null then
 		set level = 2
 	endif
-	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[NKV]) != null then
+	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_PhaseBoots]) != null then
 		set level = 2
 	endif
-	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[IBV]) != null or GetItemOfTypeFromUnit(whichUnit, ItemRealId[ICV]) != null or GetItemOfTypeFromUnit(whichUnit, ItemRealId[IDV]) != null then
+	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_PowerTreadsAgility]) != null or GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_PowerTreadsStrength]) != null or GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_PowerTreadsIntelligence]) != null then
 		set level = 2
 	endif
-	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[NZV]) != null then
+	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_ArcaneBoots]) != null then
 		set level = 3
 	endif
 	if GetItemOfTypeFromUnit(whichUnit, ItemRealId[Item_TranquilBoots]) != null then
@@ -15909,7 +15908,7 @@ function AFO takes nothing returns boolean
 		exitwhen i > 5
 			set WNE = UnitItemInSlot(u, i)
 			set itemIndex = GetItemIndex(WNE)
-			if itemIndex == AQV then
+			if itemIndex == Item_DisabledLinkenSphere then
 				set TempPlayer = GetItemPlayer(WNE)
 				call RemoveItem(WNE)
 				set dummyCaster = CreateUnit(GetOwningPlayer(u),'e00E', GetUnitX(u), GetUnitY(u), 0)
@@ -15955,12 +15954,12 @@ function AGO takes unit u returns nothing
 	exitwhen i > 5
 		set WNE = UnitItemInSlot(u, i)
 		set itemIndex = GetItemIndex(WNE)
-		if itemIndex == Item_LinkenSphere or itemIndex == AQV then
+		if itemIndex == Item_LinkenSphere or itemIndex == Item_DisabledLinkenSphere then
 			set TempPlayer = GetItemPlayer(WNE)
 			call RemoveItem(WNE)
 			set dummyCaster = CreateUnit(GetOwningPlayer(u),'e00E', GetUnitX(u), GetUnitY(u), 0)
 			call UnitAddAbility(dummyCaster,'AInv')
-			set RIO = UnitAddItemById(dummyCaster, ItemRealId[AQV])
+			set RIO = UnitAddItemById(dummyCaster, ItemRealId[Item_DisabledLinkenSphere])
 			call UnitUseItem(dummyCaster, RIO)
 			set TempItem = ADO(u, RIO, i)
 			call SetItemPlayer(RIO, TempPlayer, false)
@@ -17229,12 +17228,12 @@ function GSE takes nothing returns nothing
 		endif
 	elseif GetSpellTargetUnit() != null then
 		if IsUnitAlly(GetTriggerUnit(), GetOwningPlayer(GetSpellTargetUnit())) and(IsUnitType(GetSpellTargetUnit(), UNIT_TYPE_HERO) or IsUnitSpiritBear(GetSpellTargetUnit())) then
-			call UnitAddItemById(GetSpellTargetUnit(), ItemPowerUpId[R1V])
+			call UnitAddItemById(GetSpellTargetUnit(), ItemPowerUpId[Item_BorrowedAncientTangoOfEssifation])
 		elseif IsUnitEnemy(GetTriggerUnit(), GetOwningPlayer(GetSpellTargetUnit())) and(GetUnitTypeId(GetSpellTargetUnit())=='oeye' or GetUnitTypeId(GetSpellTargetUnit())=='o004') then
 			call NTO(230)
 			call IOX(GetTriggerUnit(), GetSpellTargetUnit(), 2, 500, .0)
 		else
-			call CreateItem(ItemPowerUpId[R1V], GetUnitX(GetSpellTargetUnit()), GetUnitY(GetSpellTargetUnit()))
+			call CreateItem(ItemPowerUpId[Item_BorrowedAncientTangoOfEssifation], GetUnitX(GetSpellTargetUnit()), GetUnitY(GetSpellTargetUnit()))
 		endif
 	endif
 endfunction
@@ -19267,30 +19266,30 @@ function F0O takes integer itemIndex returns nothing
 	local unit 	 whichUnit 	   = GetTriggerUnit()
 	local item 	 manipulatedItem = GetManipulatedItem()
 	local player p
-	if itemIndex == IRV then
-		call FZO(whichUnit, IIV, 1, manipulatedItem)
-	elseif itemIndex == IIV then
-		call FZO(whichUnit, IRV, 1, manipulatedItem)
-	elseif itemIndex == RUV then
-		call FZO(whichUnit, RWV, 1, manipulatedItem)
-	elseif itemIndex == RWV then
-		call FZO(whichUnit, RUV, 1, manipulatedItem)
-	elseif itemIndex == AWV then
-		call FZO(whichUnit, AYV, 1, manipulatedItem)
-	elseif itemIndex == AYV then
-		call FZO(whichUnit, AWV, 1, manipulatedItem)
+	if itemIndex == Item_RingOfBasiliusNormal then
+		call FZO(whichUnit, Item_RingOfBasiliusHeroes, 1, manipulatedItem)
+	elseif itemIndex == Item_RingOfBasiliusHeroes then
+		call FZO(whichUnit, Item_RingOfBasiliusNormal, 1, manipulatedItem)
+	elseif itemIndex == Item_RingOfAquilaNormal then
+		call FZO(whichUnit, Item_RingOfAquilaHeroes, 1, manipulatedItem)
+	elseif itemIndex == Item_RingOfAquilaHeroes then
+		call FZO(whichUnit, Item_RingOfAquilaNormal, 1, manipulatedItem)
+	elseif itemIndex == Item_MonkeyKingBarActivated then
+		call FZO(whichUnit, Item_MonkeyKingBarDeactivated, 1, manipulatedItem)
+	elseif itemIndex == Item_MonkeyKingBarDeactivated then
+		call FZO(whichUnit, Item_MonkeyKingBarActivated, 1, manipulatedItem)
 	endif
-	if itemIndex == AZV then
-		call FZO(whichUnit, A_V, 1, manipulatedItem)
-	elseif itemIndex == A_V then
-		call FZO(whichUnit, AZV, 1, manipulatedItem)
+	if itemIndex == Item_RadianceActivated then
+		call FZO(whichUnit, Item_RadianceDeactivated, 1, manipulatedItem)
+	elseif itemIndex == Item_RadianceDeactivated then
+		call FZO(whichUnit, Item_RadianceActivated, 1, manipulatedItem)
 	endif
-	if itemIndex == IBV then
-		call FZO(whichUnit, ICV, 1, manipulatedItem)
-	elseif itemIndex == ICV then
-		call FZO(whichUnit, IDV, 1, manipulatedItem)
-	elseif itemIndex == IDV then
-		call FZO(whichUnit, IBV, 1, manipulatedItem)
+	if itemIndex == Item_PowerTreadsAgility then
+		call FZO(whichUnit, Item_PowerTreadsStrength, 1, manipulatedItem)
+	elseif itemIndex == Item_PowerTreadsStrength then
+		call FZO(whichUnit, Item_PowerTreadsIntelligence, 1, manipulatedItem)
+	elseif itemIndex == Item_PowerTreadsIntelligence then
+		call FZO(whichUnit, Item_PowerTreadsAgility, 1, manipulatedItem)
 	endif
 	if itemIndex == Item_DiffusalBladeLevel1Charged and GetItemCharges(manipulatedItem) == 0 then
 		call FZO(whichUnit, Item_DiffusalBladeLevel1Empty, 1, manipulatedItem)
@@ -19309,20 +19308,20 @@ function F1O takes integer itemIndex returns nothing
 	local integer i = LoadInteger(OtherHashTable, GetHandleId(p),'0BKB')
 	local integer F2O = 0
 	if i == 0 then
-		set F2O = AVV
+		set F2O = Item_BlackKingBar9
 	elseif i == 9 then
-		set F2O = AEV
+		set F2O = Item_BlackKingBar8
 	elseif i == 8 then
-		set F2O = AXV
+		set F2O = Item_BlackKingBar7
 	elseif i == 7 then
-		set F2O = AOV
+		set F2O = Item_BlackKingBar6
 	elseif i == 6 then
-		set F2O = ARV
+		set F2O = Item_BlackKingBar5
 	endif
-	if itemIndex == ARV then
+	if itemIndex == Item_BlackKingBar5 then
 		call SetItemCharges(it, 5)
 	endif
-	if itemIndex == I9V or itemIndex == AVV or itemIndex == AEV or itemIndex == AXV or itemIndex == AOV then
+	if itemIndex == Item_BlackKingBar10 or itemIndex == Item_BlackKingBar9 or itemIndex == Item_BlackKingBar8 or itemIndex == Item_BlackKingBar7 or itemIndex == Item_BlackKingBar6 then
 		call FZO(u, F2O, 1, it)
 		if i == 0 then
 			call SaveInteger(OtherHashTable, GetHandleId(p),'0BKB', 9)
@@ -19383,7 +19382,7 @@ function F5O takes integer itemIndex returns nothing
 	local unit whichUnit = GetTriggerUnit()
 	local item UWV = GetManipulatedItem()
 	local trigger t
-	if (itemIndex == ANV or itemIndex == ABV) and(LoadBoolean(HY,(GetHandleId(whichUnit)), 129)) then
+	if (itemIndex == Item_MantaStyleMelee or itemIndex == Item_MantaStyleRanged) and(LoadBoolean(HY,(GetHandleId(whichUnit)), 129)) then
 		set t = CreateTrigger()
 		call TriggerRegisterTimerEvent(t, .41, false)
 		call TriggerAddCondition(t, Condition(function F4O))
@@ -19457,9 +19456,9 @@ function F9O takes nothing returns boolean
 	if GetUnitTypeId(whichUnit)!='e00E' and (GetUnitAbilityLevel(whichUnit,'A0A5')> 0 or IsUnitSpiritBear(whichUnit)) then
 		call SpiritBearOnUseItem(whichUnit, whichItem)
 	endif
-	if itemIndex == ADV or itemIndex == AFV or itemIndex == AGV or itemIndex == AHV or itemIndex == AJV then
+	if itemIndex == Item_DagonLevel1 or itemIndex == Item_DagonLevel2 or itemIndex == Item_DagonLevel3 or itemIndex == Item_DagonLevel4 or itemIndex == Item_DagonLevel5 then
 		call SetItemCharges(whichItem, GetItemCharges(whichItem) + 1)
-	elseif itemId == ItemRealId[RPV] or itemId == ItemRealId[Item_IronwoodBranch] or itemId == ItemRealId[Item_MoonShard] then
+	elseif itemId == ItemRealId[Item_EnchantedMango] or itemId == ItemRealId[Item_IronwoodBranch] or itemId == ItemRealId[Item_MoonShard] then
 		// 使用芒果 树枝 银月 那就删了
 		call RemoveItem(whichItem)
 	// elseif itemId == ItemRealId[Item_AghanimScepterGiftable] then
@@ -22562,12 +22561,12 @@ function OnUnitAttacked takes nothing returns boolean
 	elseif IsUnitType(GetAttacker(), UNIT_TYPE_HERO) or IsUnitSpiritBear(GetAttacker()) then
 		set b = IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE) == false and IsUnitIllusion(GetAttacker()) == false
 		set FGV = GetPlayerId(GetOwningPlayer(GetAttacker()))
-		if CDV[FGV]> 0 and b and GetUnitTypeId(GetTriggerUnit())!='n00L'and GYX(GetAttacker(), ItemRealId[OYV]) then
+		if CDV[FGV]> 0 and b and GetUnitTypeId(GetTriggerUnit())!='n00L'and GYX(GetAttacker(), ItemRealId[Item_Javelin]) then
 			call IMO()
 		endif
-		if CKV[FGV]> 0 and b and GYX(GetAttacker(), ItemRealId[I5V]) then
+		if CKV[FGV]> 0 and b and GYX(GetAttacker(), ItemRealId[Item_SangeAndYasha]) then
 			call IUO()
-		elseif (CLV[FGV]> 0 or C1V[FGV]> 0 or C1Z[FGV]> 0) and b and(GYX(GetAttacker(), ItemRealId[IPV]) or GYX(GetAttacker(), ItemRealId[RLV]) or GYX(GetAttacker(), ItemRealId[N1V])) then
+		elseif (CLV[FGV]> 0 or C1V[FGV]> 0 or C1Z[FGV]> 0) and b and(GYX(GetAttacker(), ItemRealId[Item_Sange]) or GYX(GetAttacker(), ItemRealId[Item_SilverEdge]) or GYX(GetAttacker(), ItemRealId[Item_HeavenHalberd])) then
 			call I_O()
 		endif
 	elseif GetUnitAbilityLevel(GetAttacker(),'A17S')> 0 and IsUnitType(GetTriggerUnit(), UNIT_TYPE_STRUCTURE) == false then
@@ -28065,8 +28064,8 @@ function OCR takes nothing returns nothing
 endfunction
 function InitShopItemCooldown takes nothing returns nothing
 	// 游戏开始时添加经验书
-	call StartSellUnitCooldown(SentinelPigKing, ItemSellDummyId[it_jys], -1000. + 60 * 10. + GetGameTime())
-	call StartSellUnitCooldown(ScourgePigKing , ItemSellDummyId[it_jys], -1000. + 60 * 10. + GetGameTime())
+	call StartSellUnitCooldown(SentinelPigKing, ItemSellDummyId[Item_TomeOfKnowledge], -1000. + 60 * 10. + GetGameTime())
+	call StartSellUnitCooldown(ScourgePigKing , ItemSellDummyId[Item_TomeOfKnowledge], -1000. + 60 * 10. + GetGameTime())
 endfunction
 function OFR takes nothing returns boolean
 	return GetUnitTypeId(GetFilterUnit())=='n00C' or GetUnitTypeId(GetFilterUnit())=='ntav'
@@ -48768,25 +48767,25 @@ function SMI takes unit SPI, unit trigUnit returns nothing
 	call DisableTrigger(UnitManipulatItemTrig)
 	loop
 	exitwhen i > 5
-		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[XMV]) then
+		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[Item_BootsOfSpeed]) then
 			set SQI = true
 		endif
 		if (GetItemTypeId(UnitItemInSlot(trigUnit, i)))==(ItemRealId[Item_BootsOfTravel]) then
 			set SSI = true
 		endif
-		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[IDV]) then
+		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[Item_PowerTreadsIntelligence]) then
 			set STI = true
 		endif
-		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[ICV]) then
+		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[Item_PowerTreadsStrength]) then
 			set SUI = true
 		endif
-		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[IBV]) then
+		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[Item_PowerTreadsAgility]) then
 			set SWI = true
 		endif
-		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[NKV]) then
+		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[Item_PhaseBoots]) then
 			set SYI = true
 		endif
-		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[NZV]) then
+		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[Item_ArcaneBoots]) then
 			set SZI = true
 		endif
 		if GetItemTypeId(UnitItemInSlot(trigUnit, i))==(ItemRealId[Item_TranquilBoots]) then
@@ -48802,19 +48801,19 @@ function SMI takes unit SPI, unit trigUnit returns nothing
 	elseif S_I then
 		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_TranquilBoots]), 0, 0))
 	elseif SZI then
-		call UnitAddItem(SPI, CreateItem((ItemRealId[NZV]), 0, 0))
+		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_ArcaneBoots]), 0, 0))
 	elseif SYI then
-		call UnitAddItem(SPI, CreateItem((ItemRealId[NKV]), 0, 0))
+		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_PhaseBoots]), 0, 0))
 	elseif SWI then
-		call UnitAddItem(SPI, CreateItem((ItemRealId[IBV]), 0, 0))
+		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_PowerTreadsAgility]), 0, 0))
 	elseif SUI then
-		call UnitAddItem(SPI, CreateItem((ItemRealId[ICV]), 0, 0))
+		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_PowerTreadsStrength]), 0, 0))
 	elseif STI then
-		call UnitAddItem(SPI, CreateItem((ItemRealId[IDV]), 0, 0))
+		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_PowerTreadsIntelligence]), 0, 0))
 	elseif SSI then
 		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_BootsOfTravel]), 0, 0))
 	elseif SQI then
-		call UnitAddItem(SPI, CreateItem((ItemRealId[XMV]), 0, 0))
+		call UnitAddItem(SPI, CreateItem((ItemRealId[Item_BootsOfSpeed]), 0, 0))
 	endif
 	call EnableTrigger(t)
 	call EnableTrigger(UnitManipulatItemTrig)
@@ -48855,7 +48854,7 @@ function S1I takes nothing returns nothing
 		call EnableTrigger(GetTriggeringTrigger())
 		return
 	endif
-	if not(GetItemTypeId(GetManipulatedItem())==(ItemRealId[XMV]) or(GetItemTypeId(GetManipulatedItem()))==(ItemRealId[Item_BootsOfTravel]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[IDV]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[ICV]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[IBV]) or(GetItemTypeId(GetManipulatedItem()))==(ItemRealId[NKV]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[NZV]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_TranquilBoots]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_DisabledTranquilBoots])) then
+	if not(GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_BootsOfSpeed]) or(GetItemTypeId(GetManipulatedItem()))==(ItemRealId[Item_BootsOfTravel]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_PowerTreadsIntelligence]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_PowerTreadsStrength]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_PowerTreadsAgility]) or(GetItemTypeId(GetManipulatedItem()))==(ItemRealId[Item_PhaseBoots]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_ArcaneBoots]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_TranquilBoots]) or GetItemTypeId(GetManipulatedItem())==(ItemRealId[Item_DisabledTranquilBoots])) then
 		call EnableTrigger(GetTriggeringTrigger())
 		return
 	endif
@@ -48866,7 +48865,7 @@ function S1I takes nothing returns nothing
 	loop
 	exitwhen i > 5
 		set JCX = GetItemTypeId(UnitItemInSlot(S3I, i))
-		if JCX ==(ItemRealId[XMV]) then
+		if JCX ==(ItemRealId[Item_BootsOfSpeed]) then
 			set S5I = S5I + 1
 			if (not(S4I and JCX == GetItemTypeId(GetManipulatedItem()))) or(S5I > 1 and JCX == GetItemTypeId(GetManipulatedItem())) then
 				set SQI = true
@@ -48878,31 +48877,31 @@ function S1I takes nothing returns nothing
 				set SSI = true
 			endif
 		endif
-		if JCX ==(ItemRealId[IDV]) then
+		if JCX ==(ItemRealId[Item_PowerTreadsIntelligence]) then
 			set S7I = S7I + 1
 			if (not(S4I and JCX == GetItemTypeId(GetManipulatedItem()))) or(S7I > 1 and JCX == GetItemTypeId(GetManipulatedItem())) then
 				set STI = true
 			endif
 		endif
-		if JCX ==(ItemRealId[ICV]) then
+		if JCX ==(ItemRealId[Item_PowerTreadsStrength]) then
 			set S8I = S8I + 1
 			if (not(S4I and JCX == GetItemTypeId(GetManipulatedItem()))) or(S8I > 1 and JCX == GetItemTypeId(GetManipulatedItem())) then
 				set SUI = true
 			endif
 		endif
-		if JCX ==(ItemRealId[IBV]) then
+		if JCX ==(ItemRealId[Item_PowerTreadsAgility]) then
 			set S9I = S9I + 1
 			if (not(S4I and JCX == GetItemTypeId(GetManipulatedItem()))) or(S9I > 1 and JCX == GetItemTypeId(GetManipulatedItem())) then
 				set SWI = true
 			endif
 		endif
-		if (JCX)==(ItemRealId[NKV]) then
+		if (JCX)==(ItemRealId[Item_PhaseBoots]) then
 			set TVI = TVI + 1
 			if (not(S4I and JCX == GetItemTypeId(GetManipulatedItem()))) or(TVI > 1 and JCX == GetItemTypeId(GetManipulatedItem())) then
 				set SYI = true
 			endif
 		endif
-		if JCX ==(ItemRealId[NZV]) then
+		if JCX ==(ItemRealId[Item_ArcaneBoots]) then
 			set TEI = TEI + 1
 			if (not(S4I and JCX == GetItemTypeId(GetManipulatedItem()))) or(TEI > 1 and JCX == GetItemTypeId(GetManipulatedItem())) then
 				set SZI = true
@@ -48955,59 +48954,59 @@ function S1I takes nothing returns nothing
 			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_TranquilBoots]), 0, 0))
 		endif
 	elseif SZI then
-		call UnitAddItem(S3X, CreateItem((ItemRealId[NZV]), 0, 0))
+		call UnitAddItem(S3X, CreateItem((ItemRealId[Item_ArcaneBoots]), 0, 0))
 		if S4X != null then
-			call UnitAddItem(S4X, CreateItem((ItemRealId[NZV]), 0, 0))
+			call UnitAddItem(S4X, CreateItem((ItemRealId[Item_ArcaneBoots]), 0, 0))
 		endif
 		if S5X != null then
-			call UnitAddItem(S5X, CreateItem((ItemRealId[NZV]), 0, 0))
+			call UnitAddItem(S5X, CreateItem((ItemRealId[Item_ArcaneBoots]), 0, 0))
 		endif
 		if S6X != null then
-			call UnitAddItem(S6X, CreateItem((ItemRealId[NZV]), 0, 0))
+			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_ArcaneBoots]), 0, 0))
 		endif
 	elseif SYI then
-		call UnitAddItem(S3X, CreateItem((ItemRealId[NKV]), 0, 0))
+		call UnitAddItem(S3X, CreateItem((ItemRealId[Item_PhaseBoots]), 0, 0))
 		if S4X != null then
-			call UnitAddItem(S4X, CreateItem((ItemRealId[NKV]), 0, 0))
+			call UnitAddItem(S4X, CreateItem((ItemRealId[Item_PhaseBoots]), 0, 0))
 		endif
 		if S5X != null then
-			call UnitAddItem(S5X, CreateItem((ItemRealId[NKV]), 0, 0))
+			call UnitAddItem(S5X, CreateItem((ItemRealId[Item_PhaseBoots]), 0, 0))
 		endif
 		if S6X != null then
-			call UnitAddItem(S6X, CreateItem((ItemRealId[NKV]), 0, 0))
+			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_PhaseBoots]), 0, 0))
 		endif
 	elseif SWI then
-		call UnitAddItem(S3X, CreateItem((ItemRealId[IBV]), 0, 0))
+		call UnitAddItem(S3X, CreateItem((ItemRealId[Item_PowerTreadsAgility]), 0, 0))
 		if S4X != null then
-			call UnitAddItem(S4X, CreateItem((ItemRealId[IBV]), 0, 0))
+			call UnitAddItem(S4X, CreateItem((ItemRealId[Item_PowerTreadsAgility]), 0, 0))
 		endif
 		if S5X != null then
-			call UnitAddItem(S5X, CreateItem((ItemRealId[IBV]), 0, 0))
+			call UnitAddItem(S5X, CreateItem((ItemRealId[Item_PowerTreadsAgility]), 0, 0))
 		endif
 		if S6X != null then
-			call UnitAddItem(S6X, CreateItem((ItemRealId[IBV]), 0, 0))
+			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_PowerTreadsAgility]), 0, 0))
 		endif
 	elseif SUI then
-		call UnitAddItem(S3X, CreateItem((ItemRealId[ICV]), 0, 0))
+		call UnitAddItem(S3X, CreateItem((ItemRealId[Item_PowerTreadsStrength]), 0, 0))
 		if S4X != null then
-			call UnitAddItem(S4X, CreateItem((ItemRealId[ICV]), 0, 0))
+			call UnitAddItem(S4X, CreateItem((ItemRealId[Item_PowerTreadsStrength]), 0, 0))
 		endif
 		if S5X != null then
-			call UnitAddItem(S5X, CreateItem((ItemRealId[ICV]), 0, 0))
+			call UnitAddItem(S5X, CreateItem((ItemRealId[Item_PowerTreadsStrength]), 0, 0))
 		endif
 		if S6X != null then
-			call UnitAddItem(S6X, CreateItem((ItemRealId[ICV]), 0, 0))
+			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_PowerTreadsStrength]), 0, 0))
 		endif
 	elseif STI then
-		call UnitAddItem(S3X, CreateItem((ItemRealId[IDV]), 0, 0))
+		call UnitAddItem(S3X, CreateItem((ItemRealId[Item_PowerTreadsIntelligence]), 0, 0))
 		if S4X != null then
-			call UnitAddItem(S4X, CreateItem((ItemRealId[IDV]), 0, 0))
+			call UnitAddItem(S4X, CreateItem((ItemRealId[Item_PowerTreadsIntelligence]), 0, 0))
 		endif
 		if S5X != null then
-			call UnitAddItem(S5X, CreateItem((ItemRealId[IDV]), 0, 0))
+			call UnitAddItem(S5X, CreateItem((ItemRealId[Item_PowerTreadsIntelligence]), 0, 0))
 		endif
 		if S6X != null then
-			call UnitAddItem(S6X, CreateItem((ItemRealId[IDV]), 0, 0))
+			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_PowerTreadsIntelligence]), 0, 0))
 		endif
 	elseif SSI then
 		call UnitAddItem(S3X, CreateItem((ItemRealId[Item_BootsOfTravel]), 0, 0))
@@ -49021,15 +49020,15 @@ function S1I takes nothing returns nothing
 			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_BootsOfTravel]), 0, 0))
 		endif
 	elseif SQI then
-		call UnitAddItem(S3X, CreateItem((ItemRealId[XMV]), 0, 0))
+		call UnitAddItem(S3X, CreateItem((ItemRealId[Item_BootsOfSpeed]), 0, 0))
 		if S4X != null then
-			call UnitAddItem(S4X, CreateItem((ItemRealId[XMV]), 0, 0))
+			call UnitAddItem(S4X, CreateItem((ItemRealId[Item_BootsOfSpeed]), 0, 0))
 		endif
 		if S5X != null then
-			call UnitAddItem(S5X, CreateItem((ItemRealId[XMV]), 0, 0))
+			call UnitAddItem(S5X, CreateItem((ItemRealId[Item_BootsOfSpeed]), 0, 0))
 		endif
 		if S6X != null then
-			call UnitAddItem(S6X, CreateItem((ItemRealId[XMV]), 0, 0))
+			call UnitAddItem(S6X, CreateItem((ItemRealId[Item_BootsOfSpeed]), 0, 0))
 		endif
 	endif
 	call EnableTrigger(GetTriggeringTrigger())
@@ -61491,7 +61490,7 @@ function YUV takes nothing returns nothing
 	call DisableTrigger(UnitManipulatItemTrig)
 	loop
 	exitwhen i > 5
-		if UnitItemInSlot(whichUnit, i) != null and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_AegisOfTheImmortal]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[A6V]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_ObserverWard]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_SentryWard]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_SmokeOfDeceit] then
+		if UnitItemInSlot(whichUnit, i) != null and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_AegisOfTheImmortal]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_RefresherOrb]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_ObserverWard]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_SentryWard]and GetItemTypeId(UnitItemInSlot(whichUnit, i)) != ItemRealId[Item_SmokeOfDeceit] then
 			set it = CreateItem(GetItemTypeId(UnitItemInSlot(whichUnit, i)), 0, 0)
 			if GetItemCharges(UnitItemInSlot(whichUnit, i))> 0 then
 				call SetItemCharges(it, GetItemCharges(UnitItemInSlot(whichUnit, i)))
@@ -64719,17 +64718,17 @@ endfunction
 function YTA takes nothing returns boolean
 	if GetTriggerEventId() == EVENT_PLAYER_UNIT_PICKUP_ITEM then
 		if GetItemType(GetManipulatedItem()) == ITEM_TYPE_PERMANENT then
-			if GetItemIndex(GetManipulatedItem()) == AZV then
+			if GetItemIndex(GetManipulatedItem()) == Item_RadianceActivated then
 				call PickRadianceItem(GetTriggerUnit())
-			elseif GetItemIndex(GetManipulatedItem()) == RTV then
+			elseif GetItemIndex(GetManipulatedItem()) == Item_GuardianGreaves then
 				// 卫士胫甲
 				call PickGuardianGreavesItem(GetTriggerUnit())
-			elseif GetItemIndex(GetManipulatedItem()) == NPV then
+			elseif GetItemIndex(GetManipulatedItem()) == Item_KhadgarPipeOfInsight then
 				call SetAllPlayerAbilityUnavailable('A3AX')
 				call PickPipeItem(GetTriggerUnit())
 			endif
 		endif
-	elseif UnitInventorySize(GetSummonedUnit())> 0 and GetItemOfTypeFromUnit(GetSummonedUnit(), ItemRealId[AZV]) != null then
+	elseif UnitInventorySize(GetSummonedUnit())> 0 and GetItemOfTypeFromUnit(GetSummonedUnit(), ItemRealId[Item_RadianceActivated]) != null then
 		// 幻象获得辉耀
 		call PickRadianceItem(GetSummonedUnit())
 	endif
@@ -64749,135 +64748,135 @@ function YUA takes unit u, item it, integer JOX returns nothing
 		set i = i + 1
 	exitwhen i > 5
 	endloop
-	if SQV == it_hyzr or SQV == IEV or SQV == Item_MoonShard or SQV == N1V or SQV == IRV or SQV == IIV or SQV == NZV or SQV == Item_HelmOfTheDominator or SQV == Item_HelmOfTheDominator_CourierEdition or SQV == ROV or SQV == I5V or SQV == RUV or SQV == RWV or SQV == N2V or SQV == RQV or SQV == RJV or SQV == I1V then
+	if SQV == Item_EchoSabre or SQV == Item_Perseverance or SQV == Item_MoonShard or SQV == Item_HeavenHalberd or SQV == Item_RingOfBasiliusNormal or SQV == Item_RingOfBasiliusHeroes or SQV == Item_ArcaneBoots or SQV == Item_HelmOfTheDominator or SQV == Item_HelmOfTheDominator_CourierEdition or SQV == Item_EtherealBlade or SQV == Item_SangeAndYasha or SQV == Item_RingOfAquilaNormal or SQV == Item_RingOfAquilaHeroes or SQV == Item_AbyssalBlade or SQV == Item_GlimmerCape or SQV == Item_SolarCrest or SQV == Item_MaskOfMadness then
 		set YYA = 2
-	elseif SQV == Item_DragonLance or SQV == Item_ShivaGuard or SQV == IBV or SQV == ICV or SQV == IDV or SQV == Item_ShivaGuard_CourierEdition or SQV == NEV or SQV == ANV or SQV == ABV or SQV == NKV or SQV == A8V or SQV == A9V or SQV == NQV or SQV == NSV or SQV == Item_TranquilBoots or SQV == RCV or SQV == ISV or SQV == Item_TheButterfly or SQV == AWV then
+	elseif SQV == Item_DragonLance or SQV == Item_ShivaGuard or SQV == Item_PowerTreadsAgility or SQV == Item_PowerTreadsStrength or SQV == Item_PowerTreadsIntelligence or SQV == Item_ShivaGuard_CourierEdition or SQV == Item_Mjollnir or SQV == Item_MantaStyleMelee or SQV == Item_MantaStyleRanged or SQV == Item_PhaseBoots or SQV == Item_VanguardMelee or SQV == Item_VanguardRanged or SQV == Item_PoorManShieldMelee or SQV == Item_PoorManShieldRanged or SQV == Item_TranquilBoots or SQV == Item_RodOfAtos or SQV == Item_BladeMail or SQV == Item_TheButterfly or SQV == Item_MonkeyKingBarActivated then
 		set YYA = 3
-	elseif SQV == NNV or SQV == I7V or SQV == RGV then
+	elseif SQV == Item_HoodOfDefiance or SQV == Item_BattleFury or SQV == Item_LotusOrb then
 		set YYA = 4
 	endif
 	if YWA >= YYA then
 		call DisableTrigger(UnitManipulatItemTrig)
 		set p = GetItemPlayer(it)
 		call RemoveItem(it)
-		if SQV == IEV then
-			call TDE(u, ItemRealId[OFV], p, false, 1)
-			call TDE(u, ItemRealId[OWV], p, false, 1)
-		elseif SQV == IRV or SQV == IIV then
-			call TDE(u, ItemRealId[OGV], p, false, 1)
-			call TDE(u, ItemRealId[OMV], p, false, 1)
-		elseif SQV == it_hyzr then //回音战刃
-			call TDE(u, ItemRealId[IHV], p, false, 1)
-			call TDE(u, ItemRealId[OAV], p, false, 1)
+		if SQV == Item_Perseverance then
+			call TDE(u, ItemRealId[Item_RingOfHealth], p, false, 1)
+			call TDE(u, ItemRealId[Item_VoidStone], p, false, 1)
+		elseif SQV == Item_RingOfBasiliusNormal or SQV == Item_RingOfBasiliusHeroes then
+			call TDE(u, ItemRealId[Item_RingOfProtection], p, false, 1)
+			call TDE(u, ItemRealId[Item_SobiMask], p, false, 1)
+		elseif SQV == Item_EchoSabre then //回音战刃
+			call TDE(u, ItemRealId[Item_OblivionStaff], p, false, 1)
+			call TDE(u, ItemRealId[Item_OgreAxe], p, false, 1)
 		elseif SQV == Item_DragonLance then //魔龙枪
 			//call Item_dragonlance(true)
 			if ( GetItemOfTypeFromUnit(u, ItemRealId[Item_DragonLance]) == null ) and ( GetItemOfTypeFromUnit(u, ItemRealId[Item_HurricanePike]) == null ) then
 				//call MCBZZ(GetOwningPlayer(u), 0, u)
 			endif
-			call TDE(u, ItemRealId[OAV], p, false, 1)
-			call TDE(u, ItemRealId[XQV], p, false, 1)
-			call TDE(u, ItemRealId[XQV], p, false, 1)
+			call TDE(u, ItemRealId[Item_OgreAxe], p, false, 1)
+			call TDE(u, ItemRealId[Item_BootsOfElvenskin], p, false, 1)
+			call TDE(u, ItemRealId[Item_BootsOfElvenskin], p, false, 1)
 		elseif SQV == Item_ShivaGuard or SQV == Item_ShivaGuard_CourierEdition then
-			call TDE(u, ItemRealId[OBV], p, false, 1)
-			call TDE(u, ItemRealId[OIV], p, false, 1)
-			call TDE(u, ItemRealId[B_V], p, false, 1)
-		elseif SQV == NEV then
-			call TDE(u, ItemRealId[X7V], p, false, 1)
-			call TDE(u, ItemRealId[ITV], p, false, 1)
-			call TDE(u, ItemRealId[B3V], p, false, 1)
-		elseif SQV == NZV then
-			call TDE(u, ItemRealId[XMV], p, false, 1)
-			call TDE(u, ItemRealId[X2V], p, false, 1)
+			call TDE(u, ItemRealId[Item_PlateMail], p, false, 1)
+			call TDE(u, ItemRealId[Item_MysticStaff], p, false, 1)
+			call TDE(u, ItemRealId[Recipe_ShivaGuard], p, false, 1)
+		elseif SQV == Item_Mjollnir then
+			call TDE(u, ItemRealId[Item_Hyperstone], p, false, 1)
+			call TDE(u, ItemRealId[Item_Maelstrom], p, false, 1)
+			call TDE(u, ItemRealId[Recipe_Mjollnir], p, false, 1)
+		elseif SQV == Item_ArcaneBoots then
+			call TDE(u, ItemRealId[Item_BootsOfSpeed], p, false, 1)
+			call TDE(u, ItemRealId[Item_EnergyBooster], p, false, 1)
 		elseif SQV == Item_TheButterfly then //蝴蝶
-			call TDE(u, ItemRealId[X1V], p, false, 1)
-			call TDE(u, ItemRealId[RXV], p, false, 1)
-			call TDE(u, ItemRealId[ODV], p, false, 1)
-		elseif SQV == AWV then //金箍棒
-			call TDE(u, ItemRealId[X0V], p, false, 1)
-			call TDE(u, ItemRealId[OYV], p, false, 1)
-			call TDE(u, ItemRealId[OYV], p, false, 1)
-		elseif SQV == ISV then //刃甲
-			call TDE(u, ItemRealId[XYV], p, false, 1)
-			call TDE(u, ItemRealId[OJV], p, false, 1)
-			call TDE(u, ItemRealId[XZV], p, false, 1)
-		elseif SQV == RCV then //阿托斯之棍
-			call TDE(u, ItemRealId[OUV], p, false, 1)
-			call TDE(u, ItemRealId[OPV], p, false, 1)
-			call TDE(u, ItemRealId[OPV], p, false, 1)
+			call TDE(u, ItemRealId[Item_Eaglehorn], p, false, 1)
+			call TDE(u, ItemRealId[Item_TalismanOfEvasion], p, false, 1)
+			call TDE(u, ItemRealId[Item_Quarterstaff], p, false, 1)
+		elseif SQV == Item_MonkeyKingBarActivated then //金箍棒
+			call TDE(u, ItemRealId[Item_DemonEdge], p, false, 1)
+			call TDE(u, ItemRealId[Item_Javelin], p, false, 1)
+			call TDE(u, ItemRealId[Item_Javelin], p, false, 1)
+		elseif SQV == Item_BladeMail then //刃甲
+			call TDE(u, ItemRealId[Item_Broadsword], p, false, 1)
+			call TDE(u, ItemRealId[Item_RobeOfTheMagi], p, false, 1)
+			call TDE(u, ItemRealId[Item_Chainmail], p, false, 1)
+		elseif SQV == Item_RodOfAtos then //阿托斯之棍
+			call TDE(u, ItemRealId[Item_VitalityBooster], p, false, 1)
+			call TDE(u, ItemRealId[Item_StaffOfWizardry], p, false, 1)
+			call TDE(u, ItemRealId[Item_StaffOfWizardry], p, false, 1)
 		elseif SQV == Item_TranquilBoots then //绿鞋
-			call TDE(u, ItemRealId[OGV], p, false, 1)
-			call TDE(u, ItemRealId[XMV], p, false, 1)
-			call TDE(u, ItemRealId[OHV], p, false, 1)
+			call TDE(u, ItemRealId[Item_RingOfProtection], p, false, 1)
+			call TDE(u, ItemRealId[Item_BootsOfSpeed], p, false, 1)
+			call TDE(u, ItemRealId[Item_RingOfRegeneration], p, false, 1)
 		elseif SQV == Item_HelmOfTheDominator or SQV == Item_HelmOfTheDominator_CourierEdition then
-			call TDE(u, ItemRealId[X6V], p, false, 1)
-			call TDE(u, ItemRealId[OXV], p, false, 1)
-		elseif SQV == ANV or SQV == ABV then //分身斧
-			call TDE(u, ItemRealId[IMV], p, false, 1)
-			call TDE(u, ItemRealId[OTV], p, false, 1)
-			call TDE(u, ItemRealId[BGV], p, false, 1)
-		elseif SQV == NQV or SQV == NSV then
-			call TDE(u, ItemRealId[OQV], p, false, 1)
-			call TDE(u, ItemRealId[OLV], p, false, 1)
-			call TDE(u, ItemRealId[OLV], p, false, 1)
-		elseif SQV == ROV then
-			call TDE(u, ItemRealId[X1V], p, false, 1)
-			call TDE(u, ItemRealId[NTV], p, false, 1)
-		elseif SQV == I5V then
-			call TDE(u, ItemRealId[IPV], p, false, 1)
-			call TDE(u, ItemRealId[IMV], p, false, 1)
-		elseif SQV == RUV or SQV == RWV then
-			call TDE(u, ItemRealId[IKV], p, false, 1)
-			call TDE(u, ItemRealId[IRV], p, false, 1)
-		elseif SQV == N2V then
-			call TDE(u, ItemRealId[IQV], p, false, 1)
-			call TDE(u, ItemRealId[OKV], p, false, 1)
-		elseif SQV == RGV then
-			call TDE(u, ItemRealId[IEV], p, false, 1)
-			call TDE(u, ItemRealId[XZV], p, false, 1)
-			call TDE(u, ItemRealId[XZV], p, false, 1)
-			call TDE(u, ItemRealId[RHV], p, false, 1)
-		elseif SQV == RQV then
-			call TDE(u, ItemRealId[ONV], p, false, 1)
-			call TDE(u, ItemRealId[XGV], p, false, 1)
-		elseif SQV == RJV then
-			call TDE(u, ItemRealId[RXV], p, false, 1)
-			call TDE(u, ItemRealId[N_V], p, false, 1)
-		elseif SQV == N1V then
-			call TDE(u, ItemRealId[RXV], p, false, 1)
-			call TDE(u, ItemRealId[IPV], p, false, 1)
+			call TDE(u, ItemRealId[Item_HelmOfIronWill], p, false, 1)
+			call TDE(u, ItemRealId[Item_MaskOfDeath], p, false, 1)
+		elseif SQV == Item_MantaStyleMelee or SQV == Item_MantaStyleRanged then //分身斧
+			call TDE(u, ItemRealId[Item_Yasha], p, false, 1)
+			call TDE(u, ItemRealId[Item_UltimateOrb], p, false, 1)
+			call TDE(u, ItemRealId[Recipe_MantaStyle], p, false, 1)
+		elseif SQV == Item_PoorManShieldMelee or SQV == Item_PoorManShieldRanged then
+			call TDE(u, ItemRealId[Item_StoutShieldMelee], p, false, 1)
+			call TDE(u, ItemRealId[Item_SlippersOfAgility], p, false, 1)
+			call TDE(u, ItemRealId[Item_SlippersOfAgility], p, false, 1)
+		elseif SQV == Item_EtherealBlade then
+			call TDE(u, ItemRealId[Item_Eaglehorn], p, false, 1)
+			call TDE(u, ItemRealId[Item_GhostScepter], p, false, 1)
+		elseif SQV == Item_SangeAndYasha then
+			call TDE(u, ItemRealId[Item_Sange], p, false, 1)
+			call TDE(u, ItemRealId[Item_Yasha], p, false, 1)
+		elseif SQV == Item_RingOfAquilaNormal or SQV == Item_RingOfAquilaHeroes then
+			call TDE(u, ItemRealId[Item_WraithBand], p, false, 1)
+			call TDE(u, ItemRealId[Item_RingOfBasiliusNormal], p, false, 1)
+		elseif SQV == Item_AbyssalBlade then
+			call TDE(u, ItemRealId[Item_CraniumBasher], p, false, 1)
+			call TDE(u, ItemRealId[Item_SacredRelic], p, false, 1)
+		elseif SQV == Item_LotusOrb then
+			call TDE(u, ItemRealId[Item_Perseverance], p, false, 1)
+			call TDE(u, ItemRealId[Item_Chainmail], p, false, 1)
+			call TDE(u, ItemRealId[Item_Chainmail], p, false, 1)
+			call TDE(u, ItemRealId[Recipe_LotusOrb], p, false, 1)
+		elseif SQV == Item_GlimmerCape then
+			call TDE(u, ItemRealId[Item_PlaneswalkerCloak], p, false, 1)
+			call TDE(u, ItemRealId[Item_ShadowAmulet], p, false, 1)
+		elseif SQV == Item_SolarCrest then
+			call TDE(u, ItemRealId[Item_TalismanOfEvasion], p, false, 1)
+			call TDE(u, ItemRealId[Item_MedallionOfCourage], p, false, 1)
+		elseif SQV == Item_HeavenHalberd then
+			call TDE(u, ItemRealId[Item_TalismanOfEvasion], p, false, 1)
+			call TDE(u, ItemRealId[Item_Sange], p, false, 1)
 		elseif SQV == Item_MoonShard then
-			call TDE(u, ItemRealId[X7V], p, false, 1)
-			call TDE(u, ItemRealId[X7V], p, false, 1)
-		elseif SQV == I1V then
-			call TDE(u, ItemRealId[ODV], p, false, 1)
-			call TDE(u, ItemRealId[OXV], p, false, 1)
-		elseif SQV == NKV then
-			call TDE(u, ItemRealId[XWV], p, false, 1)
-			call TDE(u, ItemRealId[XWV], p, false, 1)
-			call TDE(u, ItemRealId[XMV], p, false, 1)
-		elseif SQV == A8V or SQV == A9V then
-			call TDE(u, ItemRealId[OUV], p, false, 1)
-			call TDE(u, ItemRealId[OFV], p, false, 1)
-			call TDE(u, ItemRealId[OSV], p, false, 1)
-		elseif SQV == I7V then
-			call TDE(u, ItemRealId[IEV], p, false, 1)
-			call TDE(u, ItemRealId[XYV], p, false, 1)
-			call TDE(u, ItemRealId[X_V], p, false, 1)
-			call TDE(u, ItemRealId[REV], p, false, 1)
-		elseif SQV == NNV then
-			call TDE(u, ItemRealId[OHV], p, false, 1)
-			call TDE(u, ItemRealId[OHV], p, false, 1)
-			call TDE(u, ItemRealId[OFV], p, false, 1)
-			call TDE(u, ItemRealId[ONV], p, false, 1)
-		elseif SQV == IBV or SQV == IDV or SQV == ICV then
-			call TDE(u, ItemRealId[XMV], p, false, 1)
-			call TDE(u, ItemRealId[XPV], p, false, 1)
-			if SQV == IBV then
-				call TDE(u, ItemRealId[XQV], p, false, 1)
-			elseif SQV == ICV then
-				call TDE(u, ItemRealId[XTV], p, false, 1)
+			call TDE(u, ItemRealId[Item_Hyperstone], p, false, 1)
+			call TDE(u, ItemRealId[Item_Hyperstone], p, false, 1)
+		elseif SQV == Item_MaskOfMadness then
+			call TDE(u, ItemRealId[Item_Quarterstaff], p, false, 1)
+			call TDE(u, ItemRealId[Item_MaskOfDeath], p, false, 1)
+		elseif SQV == Item_PhaseBoots then
+			call TDE(u, ItemRealId[Item_BladesOfAttack], p, false, 1)
+			call TDE(u, ItemRealId[Item_BladesOfAttack], p, false, 1)
+			call TDE(u, ItemRealId[Item_BootsOfSpeed], p, false, 1)
+		elseif SQV == Item_VanguardMelee or SQV == Item_VanguardRanged then
+			call TDE(u, ItemRealId[Item_VitalityBooster], p, false, 1)
+			call TDE(u, ItemRealId[Item_RingOfHealth], p, false, 1)
+			call TDE(u, ItemRealId[Item_StoutShieldRanged], p, false, 1)
+		elseif SQV == Item_BattleFury then
+			call TDE(u, ItemRealId[Item_Perseverance], p, false, 1)
+			call TDE(u, ItemRealId[Item_Broadsword], p, false, 1)
+			call TDE(u, ItemRealId[Item_Claymore], p, false, 1)
+			call TDE(u, ItemRealId[Item_QuellingBladeRanged], p, false, 1)
+		elseif SQV == Item_HoodOfDefiance then
+			call TDE(u, ItemRealId[Item_RingOfRegeneration], p, false, 1)
+			call TDE(u, ItemRealId[Item_RingOfRegeneration], p, false, 1)
+			call TDE(u, ItemRealId[Item_RingOfHealth], p, false, 1)
+			call TDE(u, ItemRealId[Item_PlaneswalkerCloak], p, false, 1)
+		elseif SQV == Item_PowerTreadsAgility or SQV == Item_PowerTreadsIntelligence or SQV == Item_PowerTreadsStrength then
+			call TDE(u, ItemRealId[Item_BootsOfSpeed], p, false, 1)
+			call TDE(u, ItemRealId[Item_GlovesOfHaste], p, false, 1)
+			if SQV == Item_PowerTreadsAgility then
+				call TDE(u, ItemRealId[Item_BootsOfElvenskin], p, false, 1)
+			elseif SQV == Item_PowerTreadsStrength then
+				call TDE(u, ItemRealId[Item_BeltOfGiantStrength], p, false, 1)
 			else
-				call TDE(u, ItemRealId[OJV], p, false, 1)
+				call TDE(u, ItemRealId[Item_RobeOfTheMagi], p, false, 1)
 			endif
 		endif
 		call EnableTrigger(UnitManipulatItemTrig)
@@ -64888,7 +64887,7 @@ function YUA takes unit u, item it, integer JOX returns nothing
 endfunction
 function Bke takes item it returns boolean
 	local integer id = GetItemIndexEx(it)
-	if id == it_hyzr or id == Item_DragonLance or id == IEV or id == IBV or id == ICV or id == IDV or id == Item_MoonShard or id == IRV or id == IIV or id == Item_ShivaGuard or id == Item_ShivaGuard_CourierEdition or id == NEV or id == NZV or id == N1V or id == Item_HelmOfTheDominator or id == Item_HelmOfTheDominator_CourierEdition or id == ANV or id == ABV or id == ROV or id == I5V or id == RUV or id == RWV or id == N2V or id == RGV or id == RQV or id == RJV or id == NKV or id == I1V or id == I7V or id == A8V or id == A9V or id == NNV or id == NQV or id == NSV or id == Item_TranquilBoots or id == RCV or id == ISV or id == Item_TheButterfly or id == AWV then
+	if id == Item_EchoSabre or id == Item_DragonLance or id == Item_Perseverance or id == Item_PowerTreadsAgility or id == Item_PowerTreadsStrength or id == Item_PowerTreadsIntelligence or id == Item_MoonShard or id == Item_RingOfBasiliusNormal or id == Item_RingOfBasiliusHeroes or id == Item_ShivaGuard or id == Item_ShivaGuard_CourierEdition or id == Item_Mjollnir or id == Item_ArcaneBoots or id == Item_HeavenHalberd or id == Item_HelmOfTheDominator or id == Item_HelmOfTheDominator_CourierEdition or id == Item_MantaStyleMelee or id == Item_MantaStyleRanged or id == Item_EtherealBlade or id == Item_SangeAndYasha or id == Item_RingOfAquilaNormal or id == Item_RingOfAquilaHeroes or id == Item_AbyssalBlade or id == Item_LotusOrb or id == Item_GlimmerCape or id == Item_SolarCrest or id == Item_PhaseBoots or id == Item_MaskOfMadness or id == Item_BattleFury or id == Item_VanguardMelee or id == Item_VanguardRanged or id == Item_HoodOfDefiance or id == Item_PoorManShieldMelee or id == Item_PoorManShieldRanged or id == Item_TranquilBoots or id == Item_RodOfAtos or id == Item_BladeMail or id == Item_TheButterfly or id == Item_MonkeyKingBarActivated then
 		return true
 	endif
 	return false
@@ -65161,13 +65160,13 @@ function UnitIssuedItemOrder takes nothing returns nothing // 发布物品命令
 		// 不指向单位的操作
 		if id == Item_TownPortalScroll or id == Item_BootsOfTravel or id == Item_BootsOfTravelUpgraded then // tp
 			call ZEA(whichUnit, it)
-		elseif id == Item_DisabledKelenDagger or id == AQV or id == Item_DisabledTranquilBoots or id == Item_DisabledHeartOfTarrasque then // 禁止使用破碎的物品?
+		elseif id == Item_DisabledKelenDagger or id == Item_DisabledLinkenSphere or id == Item_DisabledTranquilBoots or id == Item_DisabledHeartOfTarrasque then // 禁止使用破碎的物品?
 			if GetUnitTypeId(whichUnit) !='e00E'then 
 				call EXStopUnit(whichUnit)
 			endif
 		endif
 	else	// 指向单位
-		if id == Item_AncientTangoOfEssifation or id == R1V then
+		if id == Item_AncientTangoOfEssifation or id == Item_BorrowedAncientTangoOfEssifation then
 			call SetUnitAbilityLevel(whichUnit,'Aeat', 1)
 			call SetUnitAbilityLevel(whichUnit,'A2VG', 1)
 			// 如果吃了 真眼或者假眼 技能提升为2级 双倍恢复效果
@@ -65203,7 +65202,7 @@ function UnitIssuedItemOrder takes nothing returns nothing // 发布物品命令
 					endif
 				endif
 			endif
-		elseif id == RVV or id == REV or id == I7V then
+		elseif id == Item_QuellingBladeMelee or id == Item_QuellingBladeRanged or id == Item_BattleFury then
 			// 拆地雷 真假眼时 射程提高
 			if (GetUnitTypeId(targetUnit)=='oeye' or GetUnitTypeId(targetUnit)=='o004' or IsUnitGoblinLandMine(targetUnit)) then
 				call SetUnitAbilityLevel(whichUnit,'A1FD', 2)
@@ -65216,7 +65215,7 @@ function UnitIssuedItemOrder takes nothing returns nothing // 发布物品命令
 				call EXStopUnit(whichUnit)
 				call InterfaceErrorForPlayer(trigPlayer, GetObjectName('TX13'))
 			endif
-		elseif id == NMV or id == Item_HurricanePike then
+		elseif id == Item_ForceStaff or id == Item_HurricanePike then
 			// 推推 不能对肉山和敌对魔免单位使用
 			call SetUnitAbilityLevel(whichUnit,'A3U8', 1)
 			if GetOwningPlayer(targetUnit) != trigPlayer then
@@ -66180,43 +66179,43 @@ endfunction
 function Init_ItemsAbilityAndOrder takes nothing returns nothing
 	//call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_IronwoodBranch],'AZSZ')
 	//call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_IronwoodBranch], "carrionswarm")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[A7V],'AChx')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[A7V], "hex")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[NJV],'A0FD')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[NJV], "soulburn")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_GuinsooScytheOfVyse],'AChx')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_GuinsooScytheOfVyse], "hex")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_OrchidMalevolence],'A0FD')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_OrchidMalevolence], "soulburn")
 	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_Bloodthorn],'A3TP')
 	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_Bloodthorn], "soulburn")
 	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_EulScepterOfDivinity],'A1T7')
 	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_EulScepterOfDivinity], "channel")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[NMV],'A19M')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[NMV], "852609")
-	call SaveBoolean(AbilityDataHashTable,'A3E9', ItemRealId[NMV], true)
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[ADV],'A02O')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[ADV], "fingerofdeath")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[AFV],'A08Y')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[AFV], "fingerofdeath")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[AGV],'A08Z')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[AGV], "fingerofdeath")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[AHV],'A090')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[AHV], "fingerofdeath")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[AJV],'A092')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[AJV], "fingerofdeath")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[RCV],'A2K3')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[RCV], "852171")
-	call SaveBoolean(AbilityDataHashTable,'A3E9', ItemRealId[RCV], true)
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[N2V],'A2K7')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[N2V], "thunderbolt")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[ROV],'A1QD')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[ROV], "creepheal")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_ForceStaff],'A19M')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_ForceStaff], "852609")
+	call SaveBoolean(AbilityDataHashTable,'A3E9', ItemRealId[Item_ForceStaff], true)
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel1],'A02O')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel1], "fingerofdeath")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel2],'A08Y')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel2], "fingerofdeath")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel3],'A08Z')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel3], "fingerofdeath")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel4],'A090')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel4], "fingerofdeath")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel5],'A092')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_DagonLevel5], "fingerofdeath")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_RodOfAtos],'A2K3')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_RodOfAtos], "852171")
+	call SaveBoolean(AbilityDataHashTable,'A3E9', ItemRealId[Item_RodOfAtos], true)
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_AbyssalBlade],'A2K7')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_AbyssalBlade], "thunderbolt")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_EtherealBlade],'A1QD')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_EtherealBlade], "creepheal")
 	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_DiffusalBladeLevel1Charged],'AIpg')
 	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_DiffusalBladeLevel1Charged], "purge")
 	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_DiffusalBladeLevel2Charged],'AIpg')
 	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_DiffusalBladeLevel2Charged], "purge")
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[N1V],'A2K4')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[N1V], "852609")
-	call SaveBoolean(AbilityDataHashTable,'A3E9', ItemRealId[N1V], true)
-	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[it_fj],'A3W8')
-	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[it_fj], "creepheal")
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_HeavenHalberd],'A2K4')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_HeavenHalberd], "852609")
+	call SaveBoolean(AbilityDataHashTable,'A3E9', ItemRealId[Item_HeavenHalberd], true)
+	call SaveInteger(AbilityDataHashTable,'A3E9', ItemRealId[Item_Nullifier],'A3W8')
+	call SaveStr(AbilityDataHashTable,'A3E9', ItemRealId[Item_Nullifier], "creepheal")
 endfunction
 function Init_UnitsTypeSightData takes nothing returns nothing
 	call SaveInteger(SightDataHashTable,'ugho', SightHash, 850)
@@ -67727,7 +67726,7 @@ function jys_changeDesc takes integer team returns nothing
 	local string s = "使用后直接获得%d经验。再次使用将额外增加135点经验。|n|n|cFF99CCFF商店最大储量：|r 3|n|cFF99CCFF商店刷新时间：|r 10 分钟|n|n|cFF99CCFF开局后10分钟才可购买|r"
 	if (team == 0 and IsPlayerSentinel(LocalPlayer)) or(team == 1 and IsPlayerScourge(LocalPlayer)) then
 		set s = StringReplace(s, "%d", I2S(jys_calc(team)))
-		call YDWESetItemDataString(ItemRealId[it_jys], 3, s)
+		call YDWESetItemDataString(ItemRealId[Item_TomeOfKnowledge], 3, s)
 	endif
 endfunction
 
@@ -69102,9 +69101,9 @@ endfunction
 	if XEV > 1 then
 		call UnitRemoveAbility(Roshan,'A0K2')
 		call UnitAddAbility(Roshan,'A0Q6')
-		call UnitAddItem(Roshan, CreateItem(ItemRealId[R7V], 0, 0))
+		call UnitAddItem(Roshan, CreateItem(ItemRealId[Item_Cheese_Roshan], 0, 0))
 	endif
-	call UnitAddItem(Roshan, CreateItem(ItemRealId[AAV], 0, 0))
+	call UnitAddItem(Roshan, CreateItem(ItemRealId[Item_AegisOfTheImmortal_Roshan], 0, 0))
 	call YKX()
 	call PauseUnit(CreateUnit(Player(12),'o00G', GetUnitX(Roshan), GetUnitY(Roshan), 0), true)
 

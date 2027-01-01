@@ -379,12 +379,12 @@ scope DrowRanger
                 call TGA(u, t, 5)
             endif
         endif
-        if GetItemOfTypeFromUnit(u, ItemRealId[I5V])!= null then	//散夜对剑
-            if GetUnitPseudoRandom(u, ItemRealId[I5V], 16) then
+        if GetItemOfTypeFromUnit(u, ItemRealId[Item_SangeAndYasha])!= null then	//散夜对剑
+            if GetUnitPseudoRandom(u, ItemRealId[Item_SangeAndYasha], 16) then
                 call ISO(t)
             endif
-        elseif GetItemOfTypeFromUnit(u, ItemRealId[IPV])!= null or GetItemOfTypeFromUnit(u, ItemRealId[RLV])!= null or GetItemOfTypeFromUnit(u, ItemRealId[N1V])!= null then
-            if GetUnitPseudoRandom(u, ItemRealId[IPV], 15) then	//散华和天堂之戟和白银之锋
+        elseif GetItemOfTypeFromUnit(u, ItemRealId[Item_Sange])!= null or GetItemOfTypeFromUnit(u, ItemRealId[Item_SilverEdge])!= null or GetItemOfTypeFromUnit(u, ItemRealId[Item_HeavenHalberd])!= null then
+            if GetUnitPseudoRandom(u, ItemRealId[Item_Sange], 15) then	//散华和天堂之戟和白银之锋
                 call IYO(t)
             endif
         endif
